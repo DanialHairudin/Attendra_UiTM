@@ -19,9 +19,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Keeps the Register screen's data alive when the screen rotates: the seed lists
- * from the database and the user's choices (role, programme, part, group, clubs).
- * Text fields don't need to be here; Android restores typed text by itself.
+ * Keeps the Register screen's data alive when the screen rotates: the seed lists from the database
+ * and the user's choices (role, programme, part, group, clubs).
  */
 public class RegisterViewModel extends ViewModel {
 
@@ -42,6 +41,8 @@ public class RegisterViewModel extends ViewModel {
     public Programme programme;
     public int part; // 0 = not chosen
     public String groupId;
+    /** The track the student picked (only when the group doesn't set one). */
+    public String trackId;
     /** Ordered set so the saved clubs keep the order they appear on screen. */
     public final Set<String> selectedClubs = new LinkedHashSet<>();
 
@@ -49,16 +50,12 @@ public class RegisterViewModel extends ViewModel {
     private final MutableLiveData<Boolean> submitting = new MutableLiveData<>(false);
     /** Set once, when the account is created: the email to show on the Verify screen. */
     private final MutableLiveData<String> registeredEmail = new MutableLiveData<>();
-    /** Latest register error. Cleared after the screen has shown it. */
+    /** Latest register error. */
     private final MutableLiveData<String> registerError = new MutableLiveData<>();
 
     private final AuthRepository auth = new AuthRepository();
 
-    /**
-     * Runs the register flow here instead of in the Fragment. The ViewModel
-     * survives rotation, so the result still arrives if the screen rotates while
-     * "Creating account…" is showing.
-     */
+    /** Runs the register flow here instead of in the Fragment. */
     public void register(Registration r) {
         if (Boolean.TRUE.equals(submitting.getValue())) return;
         submitting.setValue(true);
@@ -101,14 +98,13 @@ public class RegisterViewModel extends ViewModel {
         return seedError;
     }
 
-    /** Loads programmes, groups and clubs once. Safe to call again after an error. */
+    /** Loads programmes, groups and clubs once. */
     public void loadSeedIfNeeded() {
         SeedState current = seedState.getValue();
         if (current == SeedState.LOADING || current == SeedState.READY) return;
         seedState.setValue(SeedState.LOADING);
 
-        // The three reads run one after another. That keeps the code simple, and
-        // the data is small.
+        // The three reads run one after another.
         seed.loadProgrammes(new Callback<List<Programme>>() {
             @Override
             public void onSuccess(List<Programme> result) {
@@ -158,7 +154,26 @@ public class RegisterViewModel extends ViewModel {
         return programme == null ? 0 : programme.parts;
     }
 
-    /** Groups for the chosen programme and part, e.g. CS2405A, CS2405B, CS2405C. */
+    /** True when the chosen programme splits into tracks at the chosen part. */
+    public boolean needsTrack() {
+        return programme != null && programme.hasTracksIn(part);
+    }
+
+    /** The track the chosen group follows, e.g. "BIG_DATA", or null if the student picks. */
+    public String groupTrack() {
+        for (Group g : allGroups) if (g.id.equals(groupId)) return g.track;
+        return null;
+    }
+
+    /** Track IDs of the chosen programme, sorted (e.g. BIG_DATA, CREATIVE_IT, IT_INFRASTRUCTURE). */
+    public List<String> trackIds() {
+        List<String> ids = new ArrayList<>();
+        if (programme != null && programme.tracks != null) ids.addAll(programme.tracks.keySet());
+        java.util.Collections.sort(ids);
+        return ids;
+    }
+
+    /** Groups for the chosen programme and part, e.g. CDCS2405A, CDCS2405B, CDCS2405C. */
     public List<Group> groupsForSelection() {
         List<Group> result = new ArrayList<>();
         if (programme == null || part == 0) return result;

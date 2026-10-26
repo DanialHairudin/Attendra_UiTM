@@ -1,15 +1,17 @@
 package com.attendra.uitm.model;
 
-/**
- * One row of /groups (seed data). The id is the node key, e.g. "CS2405A"
- * = programme CS240, part 5, letter A.
- */
+import androidx.annotation.Nullable;
+
+/** One row of /groups (seed data). */
 public class Group {
-    /** Node key. Not stored inside the node, so we fill it in after reading. */
+    /** Node key. */
     public String id;
     public String programme;
     public int part;
     public String letter;
+    /** The track the whole group follows, e.g. "BIG_DATA". Null when students pick their own. */
+    @Nullable
+    public String track;
 
     public Group() {
     }

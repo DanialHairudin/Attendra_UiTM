@@ -6,15 +6,12 @@ import android.util.Patterns;
 
 import androidx.annotation.Nullable;
 
-import com.attendra.uitm.BuildConfig;
 import com.attendra.uitm.R;
 import com.attendra.uitm.model.Registration;
 
-/**
- * Form checks for the Auth screens. Each method returns null when the value is
- * fine, or a short message to show under the field. The wording lives in
- * res/values/strings.xml (the error_* strings).
- */
+import java.util.Locale;
+
+/** Form checks for the Auth screens. */
 public final class Validators {
 
     public static final int MIN_PASSWORD = 8;
@@ -39,31 +36,23 @@ public final class Validators {
         return null;
     }
 
-    /**
-     * Email check on Register. When BuildConfig.REQUIRE_UITM_EMAIL is true (release),
-     * students must use @student.uitm.edu.my and lecturers @uitm.edu.my.
-     * It is false in debug so Gmail can be used for testing.
-     */
+    /** Email check on Register (always on in every build). */
     @Nullable
     public static String registerEmail(String s, String role) {
         String basic = email(s);
         if (basic != null) return basic;
-        if (BuildConfig.REQUIRE_UITM_EMAIL) {
-            String lower = s.toLowerCase();
-            if (Registration.ROLE_STUDENT.equals(role) && !lower.endsWith(STUDENT_DOMAIN)) {
-                return str(R.string.error_email_student_domain, STUDENT_DOMAIN);
-            }
-            if (Registration.ROLE_LECTURER.equals(role) && !lower.endsWith(STAFF_DOMAIN)) {
-                return str(R.string.error_email_staff_domain, STAFF_DOMAIN);
+        String lower = s.toLowerCase(Locale.ROOT);
+        if (Registration.ROLE_STUDENT.equals(role)) {
+            if (!lower.endsWith(STUDENT_DOMAIN)) return str(R.string.error_email_student_domain);
+        } else {
+            if (!lower.endsWith(STAFF_DOMAIN) || lower.endsWith(STUDENT_DOMAIN)) {
+                return str(R.string.error_email_staff_domain);
             }
         }
         return null;
     }
 
-    /**
-     * Turns what the user typed after "+60" into digits only. A leading 0 is
-     * dropped, so "012-345 6789" and "12-345 6789" both become "123456789".
-     */
+    /** Turns what the user typed after "+60" into digits only. */
     public static String phoneDigits(String s) {
         String digits = s.replaceAll("[^0-9]", "");
         if (digits.startsWith("0")) digits = digits.substring(1);

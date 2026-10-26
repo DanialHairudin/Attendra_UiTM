@@ -1,7 +1,11 @@
 package com.attendra.uitm.ui.auth;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
@@ -14,16 +18,19 @@ import com.attendra.uitm.R;
 import com.attendra.uitm.data.AuthRepository;
 import com.attendra.uitm.data.Callback;
 import com.attendra.uitm.databinding.FragmentLoginBinding;
+import com.attendra.uitm.databinding.SheetTesterBinding;
+import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.util.HomeRouter;
+import com.attendra.uitm.util.TestAccounts;
 import com.attendra.uitm.util.Validators;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
 
-/**
- * Log in with email + password (CLAUDE.md section 4):
- * - email not verified → Verify email screen
- * - verified → read users/{uid}/role → LecturerMain or StudentMain
- */
+/** Log in with email + password. */
 public class LoginFragment extends Fragment {
+
+    /** How long the logo must be held to open the tester panel. */
+    private static final long TESTER_HOLD_MS = 2_000;
 
     private FragmentLoginBinding binding;
     private final AuthRepository auth = new AuthRepository();
@@ -48,6 +55,58 @@ public class LoginFragment extends Fragment {
         });
         binding.btnForgot.setOnClickListener(v -> host().showForgotPassword());
         binding.btnToRegister.setOnClickListener(v -> host().showRegister());
+
+        // Hidden tester panel.
+        if (TestAccounts.enabled()) setUpTesterPanel();
+    }
+
+    // ------------------------------------------------- tester panel (DEBUG only)
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable openTesterPanel = this::showTesterPanel;
+
+    /** Holding the logo for TESTER_HOLD_MS opens "Tester access". */
+    @SuppressLint("ClickableViewAccessibility") // Hidden debug-only gesture, not a real control
+    private void setUpTesterPanel() {
+        binding.imgLogo.setOnTouchListener((v, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    handler.postDelayed(openTesterPanel, TESTER_HOLD_MS);
+                    return true;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    handler.removeCallbacks(openTesterPanel);
+                    return true;
+                default:
+                    return true;
+            }
+        });
+    }
+
+    private void showTesterPanel() {
+        if (binding == null) return;
+        BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
+        SheetTesterBinding sheetBinding = SheetTesterBinding.inflate(getLayoutInflater());
+        sheetBinding.btnTestLecturer.setOnClickListener(v -> {
+            sheet.dismiss();
+            loginAsTester(Registration.ROLE_LECTURER);
+        });
+        sheetBinding.btnTestStudent.setOnClickListener(v -> {
+            sheet.dismiss();
+            loginAsTester(Registration.ROLE_STUDENT);
+        });
+        sheet.setContentView(sheetBinding.getRoot());
+        sheet.show();
+    }
+
+    private void loginAsTester(String role) {
+        if (!TestAccounts.available(role)) {
+            Snackbar.make(binding.getRoot(), R.string.tester_missing, Snackbar.LENGTH_LONG).show();
+            return;
+        }
+        binding.layoutEmail.setError(null);
+        binding.layoutPassword.setError(null);
+        login(TestAccounts.email(role), TestAccounts.password(role));
     }
 
     private void attemptLogin() {
@@ -61,15 +120,23 @@ public class LoginFragment extends Fragment {
         binding.layoutPassword.setError(passwordError);
         if (emailError != null || passwordError != null) return;
 
+        login(email, password);
+    }
+
+    /**
+     * Signs in and routes: Verify screen if unverified, the Preferred Name Page if no name was
+     * picked yet, otherwise the role's dashboard.
+     */
+    private void login(String email, String password) {
         setLoading(true);
-        auth.login(email, password, new Callback<String>() {
+        auth.login(email, password, new Callback<AuthRepository.Route>() {
             @Override
-            public void onSuccess(String result) {
-                if (binding == null) return; // screen was closed meanwhile
-                if (AuthRepository.UNVERIFIED.equals(result)) {
+            public void onSuccess(AuthRepository.Route route) {
+                if (binding == null) return; // Screen was closed meanwhile
+                if (route.unverified) {
                     host().showVerify(email, false);
                 } else {
-                    HomeRouter.openHome(requireActivity(), result);
+                    HomeRouter.open(requireActivity(), route);
                 }
             }
 
@@ -106,6 +173,7 @@ public class LoginFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        handler.removeCallbacks(openTesterPanel);
         binding = null;
     }
 }

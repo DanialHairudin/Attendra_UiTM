@@ -3,8 +3,10 @@ package com.attendra.uitm.util;
 import android.app.Activity;
 import android.content.Intent;
 
+import com.attendra.uitm.data.AuthRepository;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.ui.lecturer.LecturerMainActivity;
+import com.attendra.uitm.ui.settings.PreferredNameActivity;
 import com.attendra.uitm.ui.splash.SplashActivity;
 import com.attendra.uitm.ui.student.StudentMainActivity;
 
@@ -14,7 +16,22 @@ public final class HomeRouter {
     private HomeRouter() {
     }
 
-    /** Opens LecturerMain or StudentMain depending on users/{uid}/role. */
+    /**
+     * Follows a verified user's route: the Preferred Name Page first if they have not picked a name
+     * yet, otherwise their dashboard.
+     */
+    public static void open(Activity from, AuthRepository.Route route) {
+        if (route.needsName) {
+            Intent intent = PreferredNameActivity.firstTimeIntent(from, route.role);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            from.startActivity(intent);
+            from.finish();
+        } else {
+            openHome(from, route.role);
+        }
+    }
+
+    /** Opens LecturerMain or StudentMain depending on roles/{uid}. */
     public static void openHome(Activity from, String role) {
         Class<?> target = Registration.ROLE_LECTURER.equals(role)
                 ? LecturerMainActivity.class
@@ -27,8 +44,8 @@ public final class HomeRouter {
         start(from, SplashActivity.class);
     }
 
-    // NEW_TASK + CLEAR_TASK removes every screen behind the new one, so pressing
-    // Back on the home screen can't return to Login (or Login to a home screen).
+    // NEW_TASK + CLEAR_TASK removes every screen behind the new one, so pressing Back on the home
+    // screen can't return to Login (or Login to a home screen).
     private static void start(Activity from, Class<?> target) {
         Intent intent = new Intent(from, target);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

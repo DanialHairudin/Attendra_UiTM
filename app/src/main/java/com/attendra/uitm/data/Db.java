@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.attendra.uitm.BuildConfig;
 import com.attendra.uitm.R;
@@ -18,11 +19,7 @@ import com.google.firebase.database.ValueEventListener;
 
 import java.util.Map;
 
-/**
- * Single place that opens the Realtime Database. The URL is passed explicitly
- * (BuildConfig.DATABASE_URL) so the app does not depend on google-services.json
- * containing it.
- */
+/** Single place that opens the Realtime Database. */
 public final class Db {
 
     /** How long a one-time read may take before we report an error. */
@@ -33,22 +30,31 @@ public final class Db {
     private Db() {
     }
 
-    public static FirebaseDatabase get() {
-        return FirebaseDatabase.getInstance(BuildConfig.DATABASE_URL);
+    /** Debug + -PuseEmulators=true only: the one instance pointed at the local emulator. */
+    private static FirebaseDatabase emulator;
+
+    public static synchronized FirebaseDatabase get() {
+        if (!BuildConfig.USE_EMULATORS) return FirebaseDatabase.getInstance(BuildConfig.DATABASE_URL);
+        // Kept, because getInstance() after useEmulator() would hand back a new live instance.
+        if (emulator == null) {
+            emulator = FirebaseDatabase.getInstance(BuildConfig.DATABASE_URL);
+            emulator.useEmulator(BuildConfig.EMULATOR_HOST, 9000);
+        }
+        return emulator;
     }
 
     public static DatabaseReference root() {
         return get().getReference();
     }
 
-    /**
-     * Reads a path once, with a timeout.
-     *
-     * The Realtime Database SDK never says "can't connect" (offline, or a wrong
-     * database URL). It just waits forever, which would leave a screen stuck on
-     * "Loading…". So after READ_TIMEOUT_MS we stop listening and call onError.
-     * The `done` flag makes sure the callback runs only once, whichever comes first.
-     */
+    /** A value as text, or null if it is missing. */
+    @Nullable
+    public static String text(DataSnapshot snapshot) {
+        Object value = snapshot.getValue();
+        return value == null ? null : String.valueOf(value);
+    }
+
+    /** Reads a path once, with a timeout. */
     public static void readOnce(Query query, Callback<DataSnapshot> callback) {
         final boolean[] done = {false};
         final ValueEventListener listener = new ValueEventListener() {
@@ -75,13 +81,7 @@ public final class Db {
         query.addListenerForSingleValueEvent(listener);
     }
 
-    /**
-     * Multi-path write (updateChildren) with the same timeout as readOnce.
-     *
-     * Offline, Firebase keeps a write queued and only finishes it once the server
-     * answers. On timeout we call purgeOutstandingWrites() so the queued write is
-     * thrown away and can't sneak in later, after we've told the user it failed.
-     */
+    /** Multi-path write (updateChildren) with the same timeout as readOnce. */
     public static void write(Map<String, Object> updates, Callback<Void> callback) {
         final boolean[] done = {false};
         MAIN.postDelayed(() -> {

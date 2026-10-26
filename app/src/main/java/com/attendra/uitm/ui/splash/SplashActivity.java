@@ -15,14 +15,7 @@ import com.attendra.uitm.util.HomeRouter;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseUser;
 
-/**
- * First screen (launcher).
- *
- * - Already signed in and verified → skip straight to the right home screen.
- * - Signed in but NOT verified (e.g. the app was closed on the Verify screen)
- *   → sign out, so only verified users are ever kept signed in.
- * - Otherwise show the logo with "Get started" (Log in) and "Create an account".
- */
+/** First screen (launcher). */
 public class SplashActivity extends BaseActivity {
 
     private final AuthRepository auth = new AuthRepository();
@@ -42,18 +35,19 @@ public class SplashActivity extends BaseActivity {
 
         FirebaseUser user = auth.currentUser();
         if (user == null) return;
-        if (!user.isEmailVerified()) {
-            auth.signOut();
-            return;
-        }
 
         // Hide the buttons while the role loads, so they don't flash before routing.
         setButtonsVisible(false);
-        auth.loadRole(user, new Callback<String>() {
+        auth.resolveHome(user, new Callback<AuthRepository.Route>() {
             @Override
-            public void onSuccess(String role) {
-                if (isFinishing()) return; // user left the splash meanwhile
-                HomeRouter.openHome(SplashActivity.this, role);
+            public void onSuccess(AuthRepository.Route route) {
+                if (isFinishing()) return; // User left the splash meanwhile
+                if (route.unverified) {
+                    auth.signOut();
+                    setButtonsVisible(true);
+                    return;
+                }
+                HomeRouter.open(SplashActivity.this, route);
             }
 
             @Override

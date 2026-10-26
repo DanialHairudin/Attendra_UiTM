@@ -10,22 +10,14 @@ import com.attendra.uitm.model.Registration;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
-/**
- * Wraps Firebase Authentication (Email/Password only) for the Auth screens.
- */
+/** Wraps Firebase Authentication (Email/Password only) for the Auth screens. */
 public class AuthRepository {
-
-    /**
-     * Returned by login() instead of a role when the password was right but the
-     * email is not verified yet.
-     */
-    public static final String UNVERIFIED = "unverified";
 
     private final FirebaseAuth auth = FirebaseAuth.getInstance();
     private final UserRepository users = new UserRepository();
 
     public AuthRepository() {
-        // Verification and reset emails follow the phone's language.
+        // Password reset emails follow the phone's language.
         auth.useAppLanguage();
     }
 
@@ -38,17 +30,7 @@ public class AuthRepository {
         auth.signOut();
     }
 
-    /**
-     * Register flow from CLAUDE.md section 4:
-     * 1. createUserWithEmailAndPassword
-     * 2. write the profile + indexes in one multi-path update
-     * 3. sendEmailVerification
-     *
-     * If step 2 fails, the new Auth account is deleted again. Otherwise the
-     * email would be "taken" by an account that has no profile and can never log in.
-     * The user stays signed in afterwards so the Verify screen can resend the
-     * email and reload the user.
-     */
+    /** Register flow. */
     public void register(Registration r, Callback<Void> callback) {
         auth.createUserWithEmailAndPassword(r.email, r.password)
                 .addOnSuccessListener(result -> {
@@ -60,16 +42,28 @@ public class AuthRepository {
                     users.createProfile(user.getUid(), r, new Callback<Void>() {
                         @Override
                         public void onSuccess(Void unused) {
-                            // A failed send is not fatal: the Verify screen has Resend.
-                            user.sendEmailVerification();
                             callback.onSuccess(null);
                         }
 
                         @Override
                         public void onError(String message) {
-                            user.delete().addOnCompleteListener(t -> {
-                                auth.signOut();
-                                callback.onError(str(R.string.error_save_profile, message));
+                            if (!r.isStudent()) {
+                                undoSignUp(user, str(R.string.error_save_profile, message), callback);
+                                return;
+                            }
+                            // A taken student ID is the likely cause; say so plainly.
+                            users.isStudentIdTaken(r.studentId, user.getUid(), new Callback<Boolean>() {
+                                @Override
+                                public void onSuccess(Boolean taken) {
+                                    undoSignUp(user, taken
+                                            ? str(R.string.error_student_id_taken)
+                                            : str(R.string.error_save_profile, message), callback);
+                                }
+
+                                @Override
+                                public void onError(String ignored) {
+                                    undoSignUp(user, str(R.string.error_save_profile, message), callback);
+                                }
                             });
                         }
                     });
@@ -77,30 +71,76 @@ public class AuthRepository {
                 .addOnFailureListener(e -> callback.onError(AuthErrors.message(e)));
     }
 
-    /**
-     * Log in, then decide where to go. onSuccess receives:
-     * - UNVERIFIED if the email is not verified (caller shows the Verify screen), or
-     * - the role ("lecturer" / "student") read from users/{uid}/role.
-     */
-    public void login(String email, String password, Callback<String> callback) {
+    /** Removes the half-made account so the email can be used again, then reports the error. */
+    private void undoSignUp(FirebaseUser user, String error, Callback<Void> callback) {
+        user.delete().addOnCompleteListener(t -> {
+            auth.signOut();
+            callback.onError(error);
+        });
+    }
+
+    /** Where a signed-in user should go next. */
+    public static final class Route {
+        /** "lecturer" or "student", from roles/{uid}. */
+        public final String role;
+        /** Email not verified yet → the caller shows the Verify screen. */
+        public final boolean unverified;
+        /** No preferred name yet → the Preferred Name Page before the dashboard. */
+        public final boolean needsName;
+
+        Route(String role, boolean unverified, boolean needsName) {
+            this.role = role;
+            this.unverified = unverified;
+            this.needsName = needsName;
+        }
+    }
+
+    /** Log in, then work out where to go (see resolveHome). */
+    public void login(String email, String password, Callback<Route> callback) {
         auth.signInWithEmailAndPassword(email, password)
                 .addOnSuccessListener(result -> {
                     FirebaseUser user = result.getUser();
                     if (user == null) {
                         callback.onError(str(R.string.error_login_failed));
-                    } else if (!user.isEmailVerified()) {
-                        callback.onSuccess(UNVERIFIED);
                     } else {
-                        loadRole(user, callback);
+                        resolveHome(user, callback);
                     }
                 })
                 .addOnFailureListener(e -> callback.onError(AuthErrors.message(e)));
     }
 
     /**
-     * Reads the signed-in user's role. If the account has no profile (or no role),
-     * it signs out and reports an error, so nobody lands in the app half set up.
+     * Works out where a signed-in user should go: Verify screen, Preferred Name Page, or the
+     * dashboard for their role.
      */
+    public void resolveHome(FirebaseUser user, Callback<Route> callback) {
+        loadRole(user, new Callback<String>() {
+            @Override
+            public void onSuccess(String role) {
+                users.loadAccountState(user.getUid(), role, new Callback<UserRepository.AccountState>() {
+                    @Override
+                    public void onSuccess(UserRepository.AccountState s) {
+                        TestWorld.remember(user.getUid(), s.isTest);
+                        boolean unverified = !s.emailVerified && !s.isTest;
+                        boolean needsName = !s.isTest && !s.hasPreferredName;
+                        callback.onSuccess(new Route(role, unverified, needsName));
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        callback.onError(message);
+                    }
+                });
+            }
+
+            @Override
+            public void onError(String message) {
+                callback.onError(message);
+            }
+        });
+    }
+
+    /** Reads the signed-in user's role from roles/{uid}. */
     public void loadRole(FirebaseUser user, Callback<String> callback) {
         users.getRole(user.getUid(), new Callback<String>() {
             @Override
@@ -120,41 +160,7 @@ public class AuthRepository {
         });
     }
 
-    public void resendVerification(Callback<Void> callback) {
-        FirebaseUser user = auth.getCurrentUser();
-        if (user == null) {
-            callback.onError(str(R.string.error_session_ended));
-            return;
-        }
-        user.sendEmailVerification()
-                .addOnSuccessListener(unused -> callback.onSuccess(null))
-                .addOnFailureListener(e -> callback.onError(AuthErrors.message(e)));
-    }
-
-    /**
-     * user.reload() fetches the latest account state from Firebase. Without it,
-     * isEmailVerified() keeps returning the old value even after the link is clicked.
-     * Returns true if the email is now verified.
-     */
-    public void reloadAndCheckVerified(Callback<Boolean> callback) {
-        FirebaseUser user = auth.getCurrentUser();
-        if (user == null) {
-            callback.onError(str(R.string.error_session_ended));
-            return;
-        }
-        user.reload()
-                .addOnSuccessListener(unused -> {
-                    FirebaseUser fresh = auth.getCurrentUser();
-                    callback.onSuccess(fresh != null && fresh.isEmailVerified());
-                })
-                .addOnFailureListener(e -> callback.onError(AuthErrors.message(e)));
-    }
-
-    /**
-     * Sends a password reset link. With email enumeration protection on (the
-     * Firebase default), this succeeds even if no account uses the email, so the
-     * screen must not claim that the account exists.
-     */
+    /** Sends a password reset link. */
     public void sendPasswordReset(String email, Callback<Void> callback) {
         auth.sendPasswordResetEmail(email)
                 .addOnSuccessListener(unused -> callback.onSuccess(null))

@@ -3,31 +3,97 @@ package com.attendra.uitm.data;
 
 import com.attendra.uitm.model.Registration;
 import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.Query;
 import com.google.firebase.database.ServerValue;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-/** Reads and writes /users/{uid} and the index nodes that hang off a user. */
+/** Reads and writes a user's account data. */
 public class UserRepository {
 
+    /** "lecturers" or "students": the profile node for a role. */
+    public static String profileNode(String role) {
+        return Registration.ROLE_LECTURER.equals(role) ? "lecturers" : "students";
+    }
+
+    /** lecturers/{uid} or students/{uid}, for a live listener. */
+    public static DatabaseReference profileRef(String uid, String role) {
+        return Db.root().child(profileNode(role)).child(uid);
+    }
+
+    /** Where a user's clubs are listed. */
+    public static Query clubsQuery(String uid, String role) {
+        return Registration.ROLE_LECTURER.equals(role)
+                ? Db.root().child("clubAdvisors")
+                : Db.root().child("studentClubs").child(uid);
+    }
+
     /**
-     * Writes the new user's profile and every index node in ONE multi-path
-     * updateChildren() call. Either all paths are written or none are, so the
-     * indexes can never get out of sync with the profile (CLAUDE.md section 7).
-     *
-     * Student writes:
-     *   users/{uid}, studentsByGroup/{groupId}/{uid},
-     *   studentClubs/{uid}/{clubId}, clubMembers/{clubId}/{uid}
-     * Lecturer writes:
-     *   users/{uid}, clubAdvisors/{clubId}/{uid}
+     * Joins or leaves a club (student), or starts or stops advising it (lecturer), in ONE
+     * updateChildren so the indexes stay in sync.
+     */
+    public void setClub(String uid, String role, String clubId, boolean on,
+                        Callback<Void> callback) {
+        Object value = on ? Boolean.TRUE : null;
+        Map<String, Object> updates = new HashMap<>();
+        if (Registration.ROLE_LECTURER.equals(role)) {
+            updates.put("clubAdvisors/" + clubId + "/" + uid, value);
+        } else {
+            updates.put("studentClubs/" + uid + "/" + clubId, value);
+            updates.put("clubMembers/" + clubId + "/" + uid, value);
+        }
+        Db.write(updates, callback);
+    }
+
+    /** Saves {lecturers|students}/{uid}/phone, e.g. "+60123456789". */
+    public void setPhone(String uid, String role, String phone, Callback<Void> callback) {
+        Map<String, Object> updates = new HashMap<>();
+        updates.put(profileNode(role) + "/" + uid + "/phone", phone);
+        Db.write(updates, callback);
+    }
+
+    /** How long after sign-up a student may change their track (once). Matches the rules. */
+    public static final long TRACK_CHANGE_WINDOW_MS = 7L * 24 * 60 * 60 * 1000;
+
+    /**
+     * Student only: the track they picked, e.g. "BIG_DATA" (when their group doesn't set one).
+     * The first pick is free; replacing a track also stamps trackChangedAt, which locks it for good.
+     */
+    public void setTrack(String uid, String track, boolean isChange, Callback<Void> callback) {
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("students/" + uid + "/track", track);
+        if (isChange) updates.put("students/" + uid + "/trackChangedAt", ServerValue.TIMESTAMP);
+        Db.write(updates, callback);
+    }
+
+    /** Club IDs (sorted) from a clubsQuery() snapshot. */
+    public static List<String> clubIds(DataSnapshot snapshot, String uid, String role) {
+        List<String> ids = new ArrayList<>();
+        for (DataSnapshot club : snapshot.getChildren()) {
+            boolean mine = Registration.ROLE_LECTURER.equals(role)
+                    ? Boolean.TRUE.equals(club.child(uid).getValue(Boolean.class))
+                    : Boolean.TRUE.equals(club.getValue(Boolean.class));
+            if (mine) ids.add(club.getKey());
+        }
+        Collections.sort(ids);
+        return ids;
+    }
+
+    /**
+     * Writes the new user's role, profile and every index node in ONE multi-path updateChildren()
+     * call.
      */
     public void createProfile(String uid, Registration r, Callback<Void> callback) {
         Map<String, Object> profile = new HashMap<>();
-        profile.put("role", r.role);
         profile.put("name", r.name);
         profile.put("email", r.email);
         profile.put("phone", r.phone);
+        profile.put("emailVerified", false);
         profile.put("createdAt", ServerValue.TIMESTAMP);
 
         Map<String, Object> updates = new HashMap<>();
@@ -36,6 +102,9 @@ public class UserRepository {
             profile.put("programme", r.programme);
             profile.put("part", r.part);
             profile.put("groupId", r.groupId);
+            if (r.track != null) profile.put("track", r.track);
+            // Claims the student ID; the rules allow each ID to be claimed only once.
+            updates.put("studentIds/" + r.studentId, uid);
             updates.put("studentsByGroup/" + r.groupId + "/" + uid, true);
             for (String clubId : r.clubIds) {
                 updates.put("studentClubs/" + uid + "/" + clubId, true);
@@ -47,19 +116,66 @@ public class UserRepository {
                 updates.put("clubAdvisors/" + clubId + "/" + uid, true);
             }
         }
-        updates.put("users/" + uid, profile);
+        updates.put("roles/" + uid, r.role);
+        updates.put(profileNode(r.role) + "/" + uid, profile);
 
         Db.write(updates, callback);
     }
 
-    /** Reads users/{uid}/role. Returns null in onSuccess if the user has no profile. */
-    public void getRole(String uid, Callback<String> callback) {
-        readString("users/" + uid + "/role", callback);
+    /** True if studentIds/{studentId} is already claimed by an account other than {@code uid}. */
+    public void isStudentIdTaken(String studentId, String uid, Callback<Boolean> callback) {
+        readString("studentIds/" + studentId, new Callback<String>() {
+            @Override
+            public void onSuccess(String owner) {
+                callback.onSuccess(owner != null && !owner.equals(uid));
+            }
+
+            @Override
+            public void onError(String message) {
+                callback.onError(message);
+            }
+        });
     }
 
-    /** Reads users/{uid}/name (used by the placeholder home screens). */
-    public void getName(String uid, Callback<String> callback) {
-        readString("users/" + uid + "/name", callback);
+    /** Reads roles/{uid}. */
+    public void getRole(String uid, Callback<String> callback) {
+        readString("roles/" + uid, callback);
+    }
+
+    /** Reads {lecturers|students}/{uid}/name (used by the placeholder home screens). */
+    public void getName(String uid, String role, Callback<String> callback) {
+        readString(profileNode(role) + "/" + uid + "/name", callback);
+    }
+
+    /** What login needs to know about a profile to decide where to go. */
+    public static final class AccountState {
+        public boolean emailVerified;
+        /** Test accounts skip verification and the Preferred Name Page. */
+        public boolean isTest;
+        public boolean hasPreferredName;
+    }
+
+    /** Reads {lecturers|students}/{uid} once. */
+    public void loadAccountState(String uid, String role, Callback<AccountState> callback) {
+        Db.readOnce(Db.root().child(profileNode(role)).child(uid),
+                new Callback<DataSnapshot>() {
+                    @Override
+                    public void onSuccess(DataSnapshot profile) {
+                        AccountState state = new AccountState();
+                        state.emailVerified = Boolean.TRUE.equals(
+                                profile.child("emailVerified").getValue(Boolean.class));
+                        state.isTest = Boolean.TRUE.equals(
+                                profile.child("isTest").getValue(Boolean.class));
+                        String preferred = profile.child("preferredName").getValue(String.class);
+                        state.hasPreferredName = preferred != null && !preferred.trim().isEmpty();
+                        callback.onSuccess(state);
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        callback.onError(message);
+                    }
+                });
     }
 
     private void readString(String path, Callback<String> callback) {

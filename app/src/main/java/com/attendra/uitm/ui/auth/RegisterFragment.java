@@ -13,7 +13,6 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.attendra.uitm.BuildConfig;
 import com.attendra.uitm.R;
 import com.attendra.uitm.databinding.FragmentRegisterBinding;
 import com.attendra.uitm.model.Club;
@@ -28,16 +27,9 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
-/**
- * Register screen (CLAUDE.md section 4). One form with a Student | Lecturer toggle.
- *
- * Student: student ID, programme → part → group cascade, clubs they join.
- * Lecturer: staff ID, clubs they advise.
- * Both: name, email, phone, password + confirm.
- *
- * Programmes, groups and clubs come from the seed nodes in the database.
- */
+/** Register screen. */
 public class RegisterFragment extends Fragment {
 
     private FragmentRegisterBinding binding;
@@ -65,7 +57,6 @@ public class RegisterFragment extends Fragment {
         setRole(vm.role);
 
         // Long programme names wrap onto up to 3 lines instead of being cut off.
-        // setSingleLine(false) resets maxLines, so maxLines is set after it.
         binding.inputProgramme.setSingleLine(false);
         binding.inputProgramme.setMaxLines(3);
 
@@ -81,7 +72,7 @@ public class RegisterFragment extends Fragment {
         vm.getRegisterError().observe(getViewLifecycleOwner(), message -> {
             if (message == null) return;
             Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
-            vm.clearRegisterError(); // show it once, not again after rotation
+            vm.clearRegisterError(); // Show it once, not again after rotation
         });
 
         vm.getSeedState().observe(getViewLifecycleOwner(), this::onSeedState);
@@ -105,13 +96,10 @@ public class RegisterFragment extends Fragment {
         binding.txtLabelClubs.setText(student
                 ? R.string.label_clubs_student : R.string.label_clubs_lecturer);
 
-        // The example always shows the UiTM format for the chosen role. The
-        // UiTM-specific label only appears when that domain is actually
-        // required (release builds); debug builds also accept Gmail.
+        // The UiTM email domain is required for both roles, so the label and example always show
+        // the right format.
         binding.inputEmail.setHint(student ? R.string.hint_email_student : R.string.hint_email_staff);
-        if (BuildConfig.REQUIRE_UITM_EMAIL) {
-            binding.txtLabelEmail.setText(student ? R.string.label_email_student : R.string.label_email_staff);
-        }
+        binding.txtLabelEmail.setText(student ? R.string.label_email_student : R.string.label_email_staff);
 
         // Errors on fields that just got hidden would be confusing later.
         binding.layoutStudentId.setError(null);
@@ -141,6 +129,7 @@ public class RegisterFragment extends Fragment {
                 bindProgrammeDropdown();
                 bindPartDropdown();
                 bindGroupDropdown();
+                bindTrack();
                 bindClubChips();
                 break;
             case ERROR:
@@ -156,7 +145,6 @@ public class RegisterFragment extends Fragment {
 
     // In each dropdown below, the chosen item is read from the clicked row itself
     // (parent.getItemAtPosition), never looked up by position in another list.
-    // The field and the list rows both use the adapter's label, so they match.
 
     private void bindProgrammeDropdown() {
         DropdownAdapter<Programme> adapter =
@@ -174,10 +162,12 @@ public class RegisterFragment extends Fragment {
             vm.programme = chosen;
             vm.part = 0;
             vm.groupId = null;
+            vm.trackId = null; // Tracks belong to a programme
             binding.inputPart.setText("", false);
             binding.inputGroup.setText("", false);
             bindPartDropdown();
             bindGroupDropdown();
+            bindTrack();
         });
     }
 
@@ -195,6 +185,7 @@ public class RegisterFragment extends Fragment {
             vm.groupId = null;
             binding.inputGroup.setText("", false);
             bindGroupDropdown();
+            bindTrack();
         });
         updateCascadeEnabled();
     }
@@ -206,11 +197,42 @@ public class RegisterFragment extends Fragment {
             Group chosen = (Group) parent.getItemAtPosition(position);
             vm.groupId = chosen.id;
             binding.layoutGroup.setError(null);
+            bindTrack();
         });
         if (vm.programme != null && vm.part != 0 && groups.isEmpty()) {
             binding.layoutGroup.setError(getString(R.string.error_no_groups));
         }
         updateCascadeEnabled();
+    }
+
+    /**
+     * Track dropdown, shown only when the chosen part has tracks. If the group already follows a
+     * track (e.g. CDCS2306A is Big Data) it's filled in and locked; otherwise the student picks.
+     */
+    private void bindTrack() {
+        boolean show = vm.needsTrack();
+        binding.groupTrack.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (!show) return;
+
+        List<String> ids = vm.trackIds();
+        DropdownAdapter<String> adapter = new DropdownAdapter<>(requireContext(), ids,
+                id -> vm.programme.trackLabel(id));
+        binding.inputTrack.setAdapter(adapter);
+        String locked = vm.groupTrack();
+        if (locked != null) {
+            binding.inputTrack.setText(vm.programme.trackLabel(locked), false);
+            binding.layoutTrack.setEnabled(false);
+            binding.layoutTrack.setError(null);
+            binding.txtTrackNote.setText(R.string.track_note_group);
+            return;
+        }
+        binding.inputTrack.setText(vm.trackId != null ? vm.programme.trackLabel(vm.trackId) : "", false);
+        binding.layoutTrack.setEnabled(true);
+        binding.txtTrackNote.setText(R.string.track_note_pick);
+        binding.inputTrack.setOnItemClickListener((parent, v, position, id) -> {
+            vm.trackId = (String) parent.getItemAtPosition(position);
+            binding.layoutTrack.setError(null);
+        });
     }
 
     /** Part unlocks after a programme is chosen; Group unlocks after a part is chosen. */
@@ -219,11 +241,11 @@ public class RegisterFragment extends Fragment {
         binding.layoutGroup.setEnabled(vm.programme != null && vm.part != 0);
     }
 
-    /** One pill per club. Pills are one line and scroll sideways (CLAUDE.md section 3). */
+    /** One pill per club. */
     private void bindClubChips() {
         binding.chipsClubs.removeAllViews();
         for (Club club : vm.clubs) {
-            Chip chip = new Chip(requireContext()); // picks up Widget.Attendra.Pill from the theme
+            Chip chip = new Chip(requireContext()); // Picks up Widget.Attendra.Pill from the theme
             chip.setText(club.shortName);
             chip.setContentDescription(club.name);
             chip.setCheckable(true);
@@ -244,7 +266,7 @@ public class RegisterFragment extends Fragment {
         Registration r = new Registration();
         r.role = vm.role;
         r.name = text(binding.inputName.getText()).replaceAll("\\s+", " ");
-        r.email = text(binding.inputEmail.getText()).toLowerCase();
+        r.email = text(binding.inputEmail.getText()).toLowerCase(Locale.ROOT);
         String phoneInput = text(binding.inputPhone.getText());
         r.phone = "+60" + Validators.phoneDigits(phoneInput);
         r.password = raw(binding.inputPassword.getText());
@@ -252,14 +274,13 @@ public class RegisterFragment extends Fragment {
         r.clubIds.addAll(vm.selectedClubs);
 
         // Each check puts its message under the field (or clears it when OK).
-        // The first field with a problem gets focus.
         TextInputLayout firstError = null;
         firstError = check(binding.layoutName, Validators.name(r.name), firstError);
         if (r.isStudent()) {
             r.studentId = text(binding.inputStudentId.getText());
             firstError = check(binding.layoutStudentId, Validators.studentId(r.studentId), firstError);
         } else {
-            r.staffId = text(binding.inputStaffId.getText()).toUpperCase();
+            r.staffId = text(binding.inputStaffId.getText()).toUpperCase(Locale.ROOT);
             firstError = check(binding.layoutStaffId, Validators.staffId(r.staffId), firstError);
         }
         firstError = check(binding.layoutEmail, Validators.registerEmail(r.email, r.role), firstError);
@@ -271,10 +292,17 @@ public class RegisterFragment extends Fragment {
                     vm.part == 0 ? getString(R.string.error_choose_part) : null, firstError);
             firstError = check(binding.layoutGroup,
                     vm.groupId == null ? getString(R.string.error_choose_group) : null, firstError);
+            // Only asked when the part has tracks and the group doesn't already set one.
+            boolean pickTrack = vm.needsTrack() && vm.groupId != null && vm.groupTrack() == null;
+            if (vm.needsTrack()) {
+                firstError = check(binding.layoutTrack, pickTrack && vm.trackId == null
+                        ? getString(R.string.error_choose_track) : null, firstError);
+            }
             if (vm.programme != null) {
                 r.programme = vm.programme.code;
                 r.part = vm.part;
                 r.groupId = vm.groupId;
+                r.track = pickTrack ? vm.trackId : null;
             }
         }
         firstError = check(binding.layoutPassword, Validators.password(r.password), firstError);
