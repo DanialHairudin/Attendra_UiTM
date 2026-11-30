@@ -49,6 +49,7 @@ public class LiveCheckInMap {
     }
 
     /** Draw the venue and its radius (from the session). */
+    // Based on: osmdroid Polygon.pointsAsCircle (circle around a point) - https://github.com/osmdroid/osmdroid/blob/master/osmdroid-android/src/main/java/org/osmdroid/views/overlay/Polygon.java
     public void setVenue(double lat, double lng, double radiusM) {
         venue = new GeoPoint(lat, lng);
         circle.setPoints(Polygon.pointsAsCircle(venue, radiusM));
@@ -57,6 +58,7 @@ public class LiveCheckInMap {
     }
 
     /** Replace all dots. */
+    // Based on: osmdroid wiki "Markers, Lines and Polygons (Java)" (new Marker(map)) - https://github.com/osmdroid/osmdroid/wiki/Markers,-Lines-and-Polygons-(Java)
     public void setPoints(List<CheckInPoint> points) {
         for (Marker m : markers.values()) { m.closeInfoWindow(); map.getOverlays().remove(m); }
         markers.clear();

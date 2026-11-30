@@ -363,6 +363,7 @@ public class SessionReportPage extends BasePage {
         }
 
         // SECTION 3: open the share sheet
+        // Based on: Android docs "Send simple data to other apps" (ACTION_SEND + EXTRA_STREAM) - https://developer.android.com/training/sharing/send
         Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
         Intent send = new Intent(Intent.ACTION_SEND)
                 .setType("text/csv")

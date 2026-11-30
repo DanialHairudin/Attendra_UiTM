@@ -138,6 +138,7 @@ public class CheckInPage extends BasePage {
             });
 
     /** Android's own permission prompt (fine + coarse, never background). */
+    // Based on: Android docs "Request location permissions" (RequestMultiplePermissions) - https://developer.android.com/develop/sensors-and-location/location/permissions/runtime
     private final ActivityResultLauncher<String[]> askLocation = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), new ActivityResultCallback<Map<String, Boolean>>() {
                 @Override
@@ -169,6 +170,7 @@ public class CheckInPage extends BasePage {
         }
         uid = user.getUid();
         deviceHash = PhoneCheckPage.deviceHash(this);
+        // Based on: Android docs "Retrieve the current location" (getFusedLocationProviderClient) - https://developer.android.com/develop/sensors-and-location/location/retrieve-current
         fused = LocationServices.getFusedLocationProviderClient(this);
 
         binding.btnBack.setOnClickListener(new View.OnClickListener() {
@@ -412,6 +414,7 @@ public class CheckInPage extends BasePage {
             return;
         }
         float[] d = new float[1];
+        // Based on: Android API reference Location.distanceBetween - https://developer.android.com/reference/android/location/Location
         Location.distanceBetween(me.getLatitude(), me.getLongitude(), session.lat, session.lng, d);
         binding.txtMyDistance.setText(getString(R.string.map_my_distance, Math.round(d[0])));
     }
@@ -598,6 +601,7 @@ public class CheckInPage extends BasePage {
      * 5. ONE fresh fix: high accuracy, never a cached old location (maxUpdateAge 0), and at most 15
      * s.
      */
+    // Based on: android/platform-samples CurrentLocationScreen (getCurrentLocation + CancellationTokenSource) - https://github.com/android/platform-samples/blob/main/samples/location/src/main/java/com/example/platform/location/currentLocation/CurrentLocationScreen.kt
     @SuppressLint("MissingPermission") // Checked in step 3 just before this
     private void getFreshFix(Session s) {
         showBusy(R.string.check_in_step_location);
@@ -654,6 +658,7 @@ public class CheckInPage extends BasePage {
 
         // 8. Our own point-in-circle check (no GeofencingClient).
         float[] result = new float[1];
+        // Based on: Android API reference Location.distanceBetween - https://developer.android.com/reference/android/location/Location
         Location.distanceBetween(lat, lng, s.lat, s.lng, result);
         double distance = result[0];
         if (distance > s.radius) {

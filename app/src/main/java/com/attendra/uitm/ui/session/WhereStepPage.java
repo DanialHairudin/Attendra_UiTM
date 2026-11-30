@@ -56,6 +56,7 @@ public class WhereStepPage extends BaseStepPage {
     private boolean settingSearchText;
 
     /** Android's own location permission prompt (foreground only). */
+    // Based on: Android docs "Request location permissions" (RequestMultiplePermissions) - https://developer.android.com/develop/sensors-and-location/location/permissions/runtime
     private final ActivityResultLauncher<String[]> askLocation = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), new ActivityResultCallback<Map<String, Boolean>>() {
                 @Override

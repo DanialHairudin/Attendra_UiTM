@@ -4,7 +4,7 @@ Plain-English notes for explaining the code in the FYP presentation. One part pe
 
 ---
 
-## Prompt 0: Simple coding style (whole app)
+## Simple coding style (whole app)
 
 The app does the same things as before. Only the way the code is written changed. The database, the
 security rules, the layouts, the texts and the screens were not touched.
@@ -91,7 +91,7 @@ Android only allows small letters and _ in XML file names. The full list is in `
 
 ---
 
-## Prompt A: One phone per student account
+## One phone per student account
 
 Idea: Google Forms "Limit to 1 response", but one student account per phone. Lecturers and the
 tester accounts are not checked.
@@ -140,55 +140,58 @@ The phone then looks like a new phone. Publish the new rules and the new APK at 
 
 ---
 
-## Prompt B: Recurring weekly sessions
+## Recurring weeks - how it works and what to change
 
-Idea: Moodle Attendance "Repeat the session above as follows", Google Calendar "Repeat weekly".
+The LECTURER picks and edits the weeks. There is no university calendar in the database (no
+`semesters` node). `util/SemesterUtil` only makes labels such as "March–August 2026" for teaching
+assignments; recurring weeks do not use it.
 
-### Files changed
+### How it works
 
-| File | What changed |
-|---|---|
-| `when_step_page.xml`, `WhenStepPage`, `CreateSessionViewModel` | "Repeat weekly", "Until" spinner, one tick per week |
-| `ReviewStepPage` | "Repeats weekly" row; saves the series |
-| `data/SessionJava` | `createSeries`, `writeSeries`, `cancelWeeks` |
-| `data/AttendanceJava` | `closeOverdue` closes past sessions one after another |
-| `LecturerHomePage`, `HistoryPage` | Auto-close with a Toast; History has "Upcoming" and the cancel menu |
-| `LiveMonitorPage` | No Mark / Close buttons before a future week starts |
-| `NotificationsPage`, `StudentMainPage` | A notification is shown and counted only after `showAt` |
+1. Time step (`WhenStepPage.setUpRepeat`, `renderRepeat`, `editWeek`): the "Repeat weekly" switch.
+   The date field becomes "Date of Week 1"; "Number of weeks" is 1 to 20 (default 14).
+2. The week list (`util/RecurringWeeks.build`): one row per week, all ticked. Week n = Week 1 date
+   + (n - 1) weeks at the same time. Unticking keeps the numbers (Week 8 off, next is Week 9).
+3. [Edit] (`ui/session/WeekTimePicker.show`): date, then opens, then closes for ONE week.
+   `RecurringWeeks.edit` saves it and the row shows "(changed)".
+4. Review (`ReviewStepPage.repeatText`): "13 sessions will be created: Week 1, ..., 7, 9, ...
+   (Week 8 skipped)".
+5. Create (`SessionJava.createSeries` → `writeSeries`): one session per ticked week with
+   `seriesId`, its own `weekNo`, start, end and lateAfter; same groups, venue and radius. Everything
+   (series, sessions, indexes, notifications) is ONE multi-path `updateChildren`.
+6. Notifications: each week's notification has `showAt` = its start, so students see it only when
+   that week opens (`NotificationsPage`, `StudentMainPage`), not 14 at once.
+7. After creating (History > Upcoming, long-press a future week, `HistoryPage.showCancelMenu`):
+   - "Change date/time of this week" → `SessionJava.moveWeek` (session times + notification
+     `showAt`/body, one write)
+   - "Cancel this week" / "Cancel all future weeks" → `SessionJava.cancelWeeks` (removes the
+     weeks and adds one "Cancelled: ..." notification per student, `type: "cancelled"`)
+   - Weeks that are open or closed can't be moved or cancelled (`Session.isFutureWeek`, and the
+     rules).
+8. Counting: `AttendanceJava.countSessions` and `SemesterSummaryPage` use only `closed` sessions;
+   the student % uses only sessions with a mark. Future and cancelled weeks never count.
+9. Closing: past weeks are closed one after another by `AttendanceJava.closeOverdue` (Home and
+   History). `LiveMonitorPage` hides Mark / Close until a future week has started.
 
-### Sections (`SessionJava.writeSeries`)
-
-1. Build the series (`sessionSeries/{seriesId}`).
-2. One normal session per ticked week: start = first start + (week - 1) x 7 days.
-3. One `updateChildren` saves everything, or nothing.
-
-Only ticked weeks get a number. Untick the break and choose a later "Until" week to still have 14
-classes: "Week 8 of 14" is the 8th class.
-
-### Database
-
-- `sessionSeries/{seriesId}`: lecturerUid, title, courseId or clubId, groups, where, startTime,
-  endTime, lateAfter, weeks, skippedWeeks, createdAt
-- `sessions/{id}`: `seriesId`, `weekNo`, `weekTotal`
-- `notifications/{uid}/{sessionId}`: `showAt`
-
-### If you change ...
+### What to change
 
 | If you change ... | Then ... |
 |---|---|
-| `DEFAULT_WEEKS` (14) or `MAX_WEEKS` (16) in `CreateSessionViewModel` | Longer or shorter semesters (the rules also say 16) |
-| `ONE_WEEK_MS` to 14 days | Sessions every two weeks |
-| Remove `autoCloseOverdue` in Home and `closeOverdue` in History | Past sessions stay open until the lecturer closes them |
+| `DEFAULT_WEEKS` (14) / `MAX_WEEKS` (20) in `RecurringWeeks` | Also `weekNo`, `weekTotal` and `sessionSeries/weeks` in `database.rules.json` |
+| `RecurringWeeks.addWeeks` (7 days) | Every two weeks: `7 * 2 * weeks` |
+| What a cancelled week tells students | `SessionJava.cancelNotice`, strings `notify_cancelled_*` |
 
-### How to test
+### Rules (tested in `tools/rules_test.sh` on the emulator only)
 
-Do not change the emulator date: check-in uses the server time. Create weekly sessions, then open
-History > Upcoming and long-press a week. For past weeks, use a session that ends in a few minutes
-and open Home after that.
+- `sessions/start` and `lateAfter` can change only for a weekly session that is open and has not
+  started, and the new start must be in the future.
+- A notification can be updated (only `showAt` and `body`) by the session's lecturer while the
+  week is still in the future.
+- A `type: "cancelled"` notification can be created only in the same write that removes the week.
 
 ---
 
-## Prompt C: Semester summary and 80% alert
+## Semester summary and 80% alert
 
 Idea: U-Future attendance report, Moodle Attendance "Report" and "warnings".
 

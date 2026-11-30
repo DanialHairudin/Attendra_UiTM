@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Sources</title>
+<style>
+  :root { --ink:#1f1f1f; --muted:#5a5a5a; --line:#d9d4c7; --gold:#8a6414; --bg:#ffffff; --code:#f6f3ec; }
+  body { font-family: Arial, Helvetica, sans-serif; color: var(--ink); background: var(--bg); margin: 0; font-size: 14px; line-height: 1.5; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 0 0 8px; color: var(--gold); }
+  h3 { font-size: 14px; margin: 14px 0 4px; }
+  p, li { margin: 4px 0; }
+  em, i { font-style: normal; }
+  a { color: var(--gold); word-break: break-all; }
+  section { border-top: 2px solid var(--line); padding-top: 16px; margin-top: 22px; page-break-inside: auto; }
+  pre { background: var(--code); border: 1px solid var(--line); padding: 10px; font-size: 11.5px; line-height: 1.4; white-space: pre-wrap; word-break: break-word; margin: 4px 0 8px; page-break-inside: avoid; }
+  .src { margin: 2px 0 6px; }
+  .muted { color: var(--muted); }
+  .label { font-weight: bold; color: var(--muted); font-size: 12px; margin-top: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--code); }
+  @media print { main { padding: 0; } a { color: var(--ink); } }
+</style></head><body><main>
+<h1>Code Sources - Attendra UiTM</h1>
+<p class="muted">Where the code ideas come from. Every link was opened and the sample code was checked on 30 November 2026. Short samples are quoted for reference under their licences. "My code" is copied from my project files with the real line numbers. In my Java files, each matching part has a comment line "// Based on: source - link" (or "// Idea:" for ideas only).</p>
+<h3>Contents</h3><ol><li><a href="#auth">Email/password register and login</a></li><li><a href="#rtdb">Read/write data, push() and updateChildren</a></li><li><a href="#gps">Current GPS location (FusedLocationProviderClient)</a></li><li><a href="#dist">Distance between two points (Location.distanceBetween)</a></li><li><a href="#perm">Location permission request</a></li><li><a href="#osm">Map, marker and circle (osmdroid)</a></li><li><a href="#photon">Place search (Photon)</a></li><li><a href="#list">List of items (RecyclerView)</a></li><li><a href="#share">Share CSV (ACTION_SEND)</a></li><li><a href="#aid">Phone ID (ANDROID_ID)</a></li><li><a href="#cal">Weeks and dates for recurring sessions (Calendar)</a></li><li><a href="#mail">Sending the 6-digit email (JavaMail)</a></li><li><a href="#moodle">Recurring sessions and low attendance warning (idea only)</a></li><li><a href="#table">Summary table</a></li></ol>
+<section id="auth"><h2>Email/password register and login</h2>
+<div class="label">Source</div>
+<p class="src">Firebase docs - Authenticate with Firebase using Password-Based Accounts on Android<br><a href="https://firebase.google.com/docs/auth/android/password-auth">https://firebase.google.com/docs/auth/android/password-auth</a><br>Licence: Firebase docs: content under Creative Commons Attribution 4.0, code samples under Apache 2.0 (Google Developers Site Policies, https://developers.google.com/site-policies)<br>Checked: 30 November 2026</p><p class="src">firebase/quickstart-android - auth/.../java/EmailPasswordFragment.java<br><a href="https://github.com/firebase/quickstart-android/blob/master/auth/app/src/main/java/com/google/firebase/quickstart/auth/java/EmailPasswordFragment.java">https://github.com/firebase/quickstart-android/blob/master/auth/app/src/main/java/com/google/firebase/quickstart/auth/java/EmailPasswordFragment.java</a><br>Licence: Apache 2.0 (repo LICENSE, Copyright 2016 Google Inc.)<br>Checked: 30 November 2026</p>
+<div class="label">Sample from the source</div>
+<pre>// Firebase docs, Java tab (key lines; "..." = lines left out)
+mAuth.createUserWithEmailAndPassword(email, password)
+        .addOnCompleteListener(this, new OnCompleteListener&lt;AuthResult&gt;() {
+            ...
+                Log.d(TAG, "createUserWithEmail:success");
+                FirebaseUser user = mAuth.getCurrentUser();
+            ...
+mAuth.signInWithEmailAndPassword(email, password)
+        .addOnCompleteListener(this, new OnCompleteListener&lt;AuthResult&gt;() {
+            ...
+                Log.d(TAG, "signInWithEmail:success");
+                FirebaseUser user = mAuth.getCurrentUser();</pre>
+<div class="label">My code</div>
+<p class="src">app/src/main/java/com/attendra/uitm/data/AuthJava.java (lines 46-55)</p><pre>  46      // Based on: Firebase docs "Password-Based Accounts on Android" (createUserWithEmailAndPassword) - https://firebase.google.com/docs/auth/android/password-auth
+  47      public void register(Registration r, Callback&lt;Void&gt; callback) {
+  48          auth.createUserWithEmailAndPassword(r.email, r.password)
+  49                  .addOnSuccessListener(new OnSuccessListener&lt;AuthResult&gt;() {
+  50                      @Override
+  51                      public void onSuccess(AuthResult result) {
+  52                          FirebaseUser user = result.getUser();
+  53                          if (user == null) {
+  54                              callback.onError(str(R.string.error_create_account));
+  55                              return;</pre><p class="src">app/src/main/java/com/attendra/uitm/data/AuthJava.java (lines 133-141)</p><pre> 133      // Based on: Firebase docs "Password-Based Accounts on Android" (signInWithEmailAndPassword) - https://firebase.google.com/docs/auth/android/password-auth
+ 134      public void login(String email, String password, Callback&lt;Route&gt; callback) {
+ 135          auth.signInWithEmailAndPassword(email, password)
+ 136                  .addOnSuccessListener(new OnSuccessListener&lt;AuthResult&gt;() {
+ 137                      @Override
+ 138                      public void onSuccess(AuthResult result) {
+ 139                          FirebaseUser user = result.getUser();
+ 140                          if (user == null) {
+ 141                              callback.onError(str(R.string.error_login_failed));</pre>
+<div class="label">What I changed and why</div>
+<p>I use the same two Firebase calls. I use addOnSuccessListener and my own Callback so the page code stays simple. After sign-up I also save the user profile (role, group) in the database, and after login I check the role to open the student or lecturer home.</p></section>
+<section id="rtdb"><h2>Read/write data, push() and updateChildren</h2>
+<div class="label">Source</div>
+<p class="src">Firebase docs - Read and Write Data on Android ("Update specific fields")<br><a href="https://firebase.google.com/docs/database/android/read-and-write">https://firebase.google.com/docs/database/android/read-and-write</a><br>Licence: Firebase docs: content under Creative Commons Attribution 4.0, code samples under Apache 2.0 (Google Developers Site Policies, https://developers.google.com/site-policies)<br>Checked: 30 November 2026</p><p class="src">firebase/quickstart-android - database/.../java/NewPostFragment.java (writeNewPost)<br><a href="https://github.com/firebase/quickstart-android/blob/master/database/app/src/main/java/com/google/firebase/quickstart/database/java/NewPostFragment.java">https://github.com/firebase/quickstart-android/blob/master/database/app/src/main/java/com/google/firebase/quickstart/database/java/NewPostFragment.java</a><br>Licence: Apache 2.0 (repo LICENSE)<br>Checked: 30 November 2026</p>
+<div class="label">Sample from the source</div>
+<pre>// writeNewPost (key lines)
+String key = mDatabase.child("posts").push().getKey();
+Post post = new Post(userId, username, title, body);
+Map&lt;String, Object&gt; postValues = post.toMap();
+...
+childUpdates.put("/posts/" + key, postValues);
+childUpdates.put("/user-posts/" + userId + "/" + key, postValues);
+mDatabase.updateChildren(childUpdates);</pre>
+<div class="label">My code</div>
+<p class="src">app/src/main/java/com/attendra/uitm/data/SessionJava.java (lines 448-464)</p><pre> 448      // Based on: firebase/quickstart-android NewPostFragment.writeNewPost (push().getKey() + updateChildren) - https://github.com/firebase/quickstart-android/blob/master/database/app/src/main/java/com/google/firebase/quickstart/database/java/NewPostFragment.java
+ 449      private void write(Session s, Set&lt;String&gt; students, String title, String body,
+ 450                         Callback&lt;String&gt; callback) {
+ 451          // SECTION 1: make the session ID
+ 452          // push() makes a unique, time-ordered key on the phone; nothing is sent yet.
+ 453          String id = Db.root().child("sessions").push().getKey();
+ 454          if (id == null) {
+ 455              callback.onError(str(R.string.error_generic));
+ 456              return;
+ 457          }
+ 458  
+ 459          // SECTION 2: the session, its index nodes and its notifications
+ 460          Map&lt;String, Object&gt; updates = new HashMap&lt;&gt;();
+ 461          addSession(updates, id, s, students, title, body);
+ 462  
+ 463          // SECTION 3: save everything with one write
+ 464          Db.write(updates, new Callback&lt;Void&gt;() {</pre>
+<div class="label">What I changed and why</div>
+<p>Like writeNewPost, I make the key with push().getKey() and save the session and its index nodes (sessionsByLecturer, sessionsByGroup) in one updateChildren, so all of it is saved or none. I also add one notification per student in the same write. Db.write (data/Db.java lines 101-130) adds a timeout so the app does not wait forever without internet.</p></section>
+<section id="gps"><h2>Current GPS location (FusedLocationProviderClient)</h2>
+<div class="label">Source</div>
+<p class="src">Android docs - Retrieve the current location (getFusedLocationProviderClient)<br><a href="https://developer.android.com/develop/sensors-and-location/location/retrieve-current">https://developer.android.com/develop/sensors-and-location/location/retrieve-current</a><br>Licence: Android docs: code samples under Apache 2.0, other content under Creative Commons Attribution 2.5 (https://developer.android.com/license)<br>Checked: 30 November 2026</p><p class="src">Google Play services reference - FusedLocationProviderClient.getCurrentLocation<br><a href="https://developers.google.com/android/reference/com/google/android/gms/location/FusedLocationProviderClient">https://developers.google.com/android/reference/com/google/android/gms/location/FusedLocationProviderClient</a><br>Licence: Google Developers Site Policies (CC BY 4.0 content, Apache 2.0 code samples)<br>Checked: 30 November 2026</p><p class="src">android/platform-samples - location/currentLocation/CurrentLocationScreen.kt<br><a href="https://github.com/android/platform-samples/blob/main/samples/location/src/main/java/com/example/platform/location/currentLocation/CurrentLocationScreen.kt">https://github.com/android/platform-samples/blob/main/samples/location/src/main/java/com/example/platform/location/currentLocation/CurrentLocationScreen.kt</a><br>Licence: Apache 2.0 (repo LICENSE, Copyright 2023 The Android Open Source Project)<br>Checked: 30 November 2026</p>
+<div class="label">Sample from the source</div>
+<pre>// Android docs (Kotlin only on that page)
+fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+
+// Play services reference: method signature
+public abstract Task&lt;Location&gt; getCurrentLocation (CurrentLocationRequest request,
+        CancellationToken cancellationToken)
+
+// android/platform-samples CurrentLocationScreen.kt (Kotlin)
+val result = locationClient.getCurrentLocation(
+    priority,
+    CancellationTokenSource().token,
+).await()</pre>
+<div class="label">My code</div>
+<p class="src">app/src/main/java/com/attendra/uitm/ui/student/CheckInPage.java (lines 173-174)</p><pre> 173          // Based on: Android docs "Retrieve the current location" (getFusedLocationProviderClient) - https://developer.android.com/develop/sensors-and-location/location/retrieve-current
+ 174          fused = LocationServices.getFusedLocationProviderClient(this);</pre><p class="src">app/src/main/java/com/attendra/uitm/ui/student/CheckInPage.java (lines 604-616)</p><pre> 604      // Based on: android/platform-samples CurrentLocationScreen (getCurrentLocation + CancellationTokenSource) - https://github.com/android/platform-samples/blob/main/samples/location/src/main/java/com/example/platform/location/currentLocation/CurrentLocationScreen.kt
+ 605      @SuppressLint("MissingPermission") // Checked in step 3 just before this
+ 606      private void getFreshFix(Session s) {
+ 607          showBusy(R.string.check_in_step_location);
+ 608          CurrentLocationRequest request = new CurrentLocationRequest.Builder()
+ 609                  .setPriority(Priority.PRIORITY_HIGH_ACCURACY)
+ 610                  .setDurationMillis(FIX_TIMEOUT_MS)
+ 611                  .setMaxUpdateAgeMillis(0)
+ 612                  .build();
+ 613          fixCancel = new CancellationTokenSource();
+ 614          fused.getCurrentLocation(request, fixCancel.getToken())
+ 615                  .addOnSuccessListener(new OnSuccessListener&lt;Location&gt;() {
+ 616                      @Override</pre>
+<div class="label">What I changed and why</div>
+<p>The official samples are in Kotlin, so I wrote the same calls in Java with listeners instead of await(). I ask for high accuracy and setMaxUpdateAgeMillis(0) so an old cached location can not be used to cheat, and I stop after 15 seconds. If there is no location, the student sees a "try again" message.</p></section>
+<section id="dist"><h2>Distance between two points (Location.distanceBetween)</h2>
+<div class="label">Source</div>
+<p class="src">Android API reference - android.location.Location<br><a href="https://developer.android.com/reference/android/location/Location">https://developer.android.com/reference/android/location/Location</a><br>Licence: Android docs: code samples under Apache 2.0, other content under Creative Commons Attribution 2.5 (https://developer.android.com/license)<br>Checked: 30 November 2026</p>
+<div class="label">Sample from the source</div>
+<pre>public static void distanceBetween (double startLatitude,
+                double startLongitude,
+                double endLatitude,
+                double endLongitude,
+                float[] results)
+// "Computes the approximate distance in meters between two locations, ..."</pre>
+<div class="label">My code</div>
+<p class="src">app/src/main/java/com/attendra/uitm/ui/student/CheckInPage.java (lines 660-668)</p><pre> 660          float[] result = new float[1];
+ 661          // Based on: Android API reference Location.distanceBetween - https://developer.android.com/reference/android/location/Location
+ 662          Location.distanceBetween(lat, lng, s.lat, s.lng, result);
+ 663          double distance = result[0];
+ 664          if (distance &gt; s.radius) {
+ 665              showBusy(R.string.check_in_step_saving);
+ 666              checkInJava.logRejected(s, uid, deviceHash, Attempt.REASON_OUTSIDE, lat, lng, distance, accuracy,
+ 667                      thenShowRejected(s, Attempt.REASON_OUTSIDE, distance, accuracy));
+ 668              return;</pre>
+<div class="label">What I changed and why</div>
+<p>I call distanceBetween with the student location and the venue location from the session. I added a check that the student is inside the radius: if the distance is bigger than the radius, the attempt is saved as "Rejected - outside" with the distance.</p></section>
+<section id="perm"><h2>Location permission request</h2>
+<div class="label">Source</div>
+<p class="src">Android docs - Request location permissions (runtime)<br><a href="https://developer.android.com/develop/sensors-and-location/location/permissions/runtime">https://developer.android.com/develop/sensors-and-location/location/permissions/runtime</a><br>Licence: Android docs: code samples under Apache 2.0, other content under Creative Commons Attribution 2.5 (https://developer.android.com/license)<br>Checked: 30 November 2026</p><p class="src">Android docs - Request runtime permissions (shouldShowRequestPermissionRationale)<br><a href="https://developer.android.com/training/permissions/requesting">https://developer.android.com/training/permissions/requesting</a><br>Licence: Android docs: code samples under Apache 2.0, other content under Creative Commons Attribution 2.5 (https://developer.android.com/license)<br>Checked: 30 November 2026</p>
+<div class="label">Sample from the source</div>
+<pre>// Java: declared with
+// registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), ...)
+locationPermissionRequest.launch(new String[] {
+        Manifest.permission.ACCESS_FINE_LOCATION,
+        Manifest.permission.ACCESS_COARSE_LOCATION
+});</pre>
+<div class="label">My code</div>
+<p class="src">app/src/main/java/com/attendra/uitm/ui/student/CheckInPage.java (lines 141-156)</p><pre> 141      // Based on: Android docs "Request location permissions" (RequestMultiplePermissions) - https://developer.android.com/develop/sensors-and-location/location/permissions/runtime
+ 142      private final ActivityResultLauncher&lt;String[]&gt; askLocation = registerForActivityResult(
+ 143              new ActivityResultContracts.RequestMultiplePermissions(), new ActivityResultCallback&lt;Map&lt;String, Boolean&gt;&gt;() {
+ 144                  @Override
+ 145                  public void onActivityResult(Map&lt;String, Boolean&gt; result) {
+ 146                      if (LocationPermission.granted(CheckInPage.this)) {
+ 147                          hideState();
+ 148                          startCheckIn();
+ 149                      } else {
+ 150                          // No rationale after a refusal = "Don't ask again": only Settings can fix it.
+ 151                          permissionBlocked = !shouldShowRequestPermissionRationale(
+ 152                                  android.Manifest.permission.ACCESS_FINE_LOCATION);
+ 153                          showState(State.PERMISSION, null);
+ 154                      }
+ 155                  }
+ 156              });</pre>
+<div class="label">What I changed and why</div>
+<p>I use the same RequestMultiplePermissions launcher for fine and coarse location. I added the shouldShowRequestPermissionRationale check from the second page: if it is false after a refusal, the student chose "Don't ask again", so I show a button to open Settings. I never ask for background location.</p></section>
+<section id="osm"><h2>Map, marker and circle (osmdroid)</h2>
+<div class="label">Source</div>
+<p class="src">osmdroid wiki - Markers, Lines and Polygons (Java)<br><a href="https://github.com/osmdroid/osmdroid/wiki/Markers,-Lines-and-Polygons-(Java)">https://github.com/osmdroid/osmdroid/wiki/Markers,-Lines-and-Polygons-(Java)</a><br>Licence: Apache 2.0 (repo LICENSE; repo archived on 20 Nov 2024)<br>Checked: 30 November 2026</p><p class="src">osmdroid source - Polygon.java (pointsAsCircle)<br><a href="https://github.com/osmdroid/osmdroid/blob/master/osmdroid-android/src/main/java/org/osmdroid/views/overlay/Polygon.java">https://github.com/osmdroid/osmdroid/blob/master/osmdroid-android/src/main/java/org/osmdroid/views/overlay/Polygon.java</a><br>Licence: Apache 2.0<br>Checked: 30 November 2026</p><p class="src">osmdroid wiki - How to use the osmdroid library (Java)<br><a href="https://github.com/osmdroid/osmdroid/wiki/How-to-use-the-osmdroid-library-(Java)">https://github.com/osmdroid/osmdroid/wiki/How-to-use-the-osmdroid-library-(Java)</a><br>Licence: Apache 2.0<br>Checked: 30 November 2026</p>
+<div class="label">Sample from the source</div>
+<pre>// wiki: Markers
+Marker startMarker = new Marker(map);
+startMarker.setPosition(startPoint);
+startMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
+map.getOverlays().add(startMarker);
+
+// Polygon.java: "Build a list of GeoPoint as a circle."
+public static ArrayList&lt;GeoPoint&gt; pointsAsCircle(GeoPoint center, double radiusInMeters) {</pre>
+<div class="label">My code</div>
+<p class="src">app/src/main/java/com/attendra/uitm/map/LiveCheckInMap.java (lines 52-58)</p><pre>  52      // Based on: osmdroid Polygon.pointsAsCircle (circle around a point) - https://github.com/osmdroid/osmdroid/blob/master/osmdroid-android/src/main/java/org/osmdroid/views/overlay/Polygon.java
+  53      public void setVenue(double lat, double lng, double radiusM) {
+  54          venue = new GeoPoint(lat, lng);
+  55          circle.setPoints(Polygon.pointsAsCircle(venue, radiusM));
+  56          map.getController().setCenter(venue);
+  57          map.invalidate();
+  58      }</pre><p class="src">app/src/main/java/com/attendra/uitm/map/LiveCheckInMap.java (lines 61-70)</p><pre>  61      // Based on: osmdroid wiki "Markers, Lines and Polygons (Java)" (new Marker(map)) - https://github.com/osmdroid/osmdroid/wiki/Markers,-Lines-and-Polygons-(Java)
+  62      public void setPoints(List&lt;CheckInPoint&gt; points) {
+  63          for (Marker m : markers.values()) { m.closeInfoWindow(); map.getOverlays().remove(m); }
+  64          markers.clear();
+  65          allPoints.clear();
+  66          for (CheckInPoint p : points) {
+  67              Marker m = new Marker(map);
+  68              GeoPoint g = new GeoPoint(p.lat, p.lng);
+  69              m.setPosition(g);
+  70              m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);</pre>
+<div class="label">What I changed and why</div>
+<p>I draw the geofence as a Polygon filled from pointsAsCircle, with the session radius. Each student who checked in is a Marker like the wiki sample, with a coloured dot for Present, Late or Rejected and the distance in the info window.</p></section>
+<section id="photon"><h2>Place search (Photon)</h2>
+<div class="label">Source</div>
+<p class="src">komoot/photon - API docs (docs/api-v1.md)<br><a href="https://github.com/komoot/photon/blob/master/docs/api-v1.md">https://github.com/komoot/photon/blob/master/docs/api-v1.md</a><br>Licence: Apache 2.0 (repo LICENSE)<br>Checked: 30 November 2026</p><p class="src">komoot/photon - README (public demo server https://photon.komoot.io)<br><a href="https://github.com/komoot/photon">https://github.com/komoot/photon</a><br>Licence: Apache 2.0<br>Checked: 30 November 2026</p>
+<div class="label">Sample from the source</div>
+<pre>http://localhost:2322/api?q=berlin
+http://localhost:2322/api?q=berlin&amp;lon=10&amp;lat=52&amp;zoom=12&amp;location_bias_scale=0.1
+http://localhost:2322/api?q=berlin&amp;limit=2
+http://localhost:2322/api?q=berlin&amp;lang=it
+// "Use the lat and lon parameters to set a focus point for the search ..."
+// "The limit parameter sets the number of results the server should return."</pre>
+<div class="label">My code</div>
+<p class="src">app/src/main/java/com/attendra/uitm/map/PhotonSearch.java (lines 113-122)</p><pre> 113      // Based on: komoot/photon API docs (q, limit, lat/lon) - https://github.com/komoot/photon/blob/master/docs/api-v1.md
+ 114      private List&lt;PlaceResult&gt; fetch(String q) throws Exception {
+ 115          // lat/lon bias: results near UiTM Shah Alam come first.
+ 116          String url = BASE + "?q=" + URLEncoder.encode(q, "UTF-8")
+ 117                  + "&amp;limit=10&amp;lat=" + OsmSetup.UITM_LAT + "&amp;lon=" + OsmSetup.UITM_LNG;
+ 118          HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
+ 119          con.setRequestProperty("User-Agent", userAgent);
+ 120          con.setConnectTimeout(8000);
+ 121          con.setReadTimeout(8000);
+ 122          try {</pre>
+<div class="label">What I changed and why</div>
+<p>I call the public demo server https://photon.komoot.io/api/ with the same q, limit, lat and lon parameters. lat/lon is UiTM Shah Alam so places near campus come first. I send a User-Agent and wait between key presses, because the README asks to keep requests reasonable.</p></section>
+<section id="list"><h2>List of items (RecyclerView)</h2>
+<div class="label">Source</div>
+<p class="src">Android docs - Create dynamic lists with RecyclerView<br><a href="https://developer.android.com/develop/ui/views/layout/recyclerview">https://developer.android.com/develop/ui/views/layout/recyclerview</a><br>Licence: Android docs: code samples under Apache 2.0, other content under Creative Commons Attribution 2.5 (https://developer.android.com/license)<br>Checked: 30 November 2026</p>
+<div class="label">Sample from the source</div>
+<pre>@Override
+public ViewHolder onCreateViewHolder(ViewGroup viewGroup, int viewType) {
+    // Create a new view, which defines the UI of the list item
+    View view = LayoutInflater.from(viewGroup.getContext())
+            .inflate(R.layout.text_row_item, viewGroup, false);
+
+    return new ViewHolder(view);
+}
+
+@Override
+public int getItemCount() {
+    return localDataSet.length;
+}</pre>
+<div class="label">My code</div>
+<p class="src">app/src/main/java/com/attendra/uitm/map/PlaceSuggestionAdapter.java (lines 18-19)</p><pre>  18  // Based on: Android docs "Create dynamic lists with RecyclerView" (Adapter + ViewHolder) - https://developer.android.com/develop/ui/views/layout/recyclerview
+  19  public class PlaceSuggestionAdapter extends RecyclerView.Adapter&lt;PlaceSuggestionAdapter.VH&gt; {</pre><p class="src">app/src/main/java/com/attendra/uitm/map/PlaceSuggestionAdapter.java (lines 36-46)</p><pre>  36      @NonNull @Override
+  37      public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+  38          View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_place_suggestion, parent, false);
+  39          return new VH(v);
+  40      }
+  41  
+  42      @Override
+  43      public void onBindViewHolder(@NonNull VH h, int position) {
+  44          PlaceResult p = items.get(position);
+  45          h.title.setText(p.title);
+  46          h.subtitle.setText(p.subtitle);</pre>
+<div class="label">What I changed and why</div>
+<p>My place suggestion list follows the same Adapter + ViewHolder pattern. Each row shows a title and a subtitle, and I added a click listener so the lecturer can pick a place. submit() swaps in the new search results.</p></section>
+<section id="share"><h2>Share CSV (ACTION_SEND)</h2>
+<div class="label">Source</div>
+<p class="src">Android docs - Send simple data to other apps<br><a href="https://developer.android.com/training/sharing/send">https://developer.android.com/training/sharing/send</a><br>Licence: Android docs: code samples under Apache 2.0, other content under Creative Commons Attribution 2.5 (https://developer.android.com/license)<br>Checked: 30 November 2026</p>
+<div class="label">Sample from the source</div>
+<pre>// Kotlin only on that page
+val sendIntent: Intent = Intent().apply {
+    action = ACTION_SEND
+    putExtra(Intent.EXTRA_TEXT, "This is my text to send.")
+    type = "text/plain"
+}
+val shareIntent = Intent.createChooser(sendIntent, null)
+context.startActivity(shareIntent)
+// Binary content:
+    putExtra(Intent.EXTRA_STREAM, imageUri)
+    type = "image/jpeg"</pre>
+<div class="label">My code</div>
+<p class="src">app/src/main/java/com/attendra/uitm/ui/lecturer/SessionReportPage.java (lines 365-373)</p><pre> 365          // SECTION 3: open the share sheet
+ 366          // Based on: Android docs "Send simple data to other apps" (ACTION_SEND + EXTRA_STREAM) - https://developer.android.com/training/sharing/send
+ 367          Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
+ 368          Intent send = new Intent(Intent.ACTION_SEND)
+ 369                  .setType("text/csv")
+ 370                  .putExtra(Intent.EXTRA_STREAM, uri)
+ 371                  .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.csv_subject, s.title, date))
+ 372                  .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+ 373          startActivity(Intent.createChooser(send, getString(R.string.share_csv)));</pre>
+<div class="label">What I changed and why</div>
+<p>I share a file, so I use EXTRA_STREAM with type "text/csv" instead of plain text. The page says the receiving app needs permission for the Uri, so I make the Uri with FileProvider and add FLAG_GRANT_READ_URI_PERMISSION. The same code is in SemesterSummaryPage.</p></section>
+<section id="aid"><h2>Phone ID (ANDROID_ID)</h2>
+<div class="label">Source</div>
+<p class="src">Android API reference - Settings.Secure.ANDROID_ID<br><a href="https://developer.android.com/reference/android/provider/Settings.Secure#ANDROID_ID">https://developer.android.com/reference/android/provider/Settings.Secure#ANDROID_ID</a><br>Licence: Android docs: code samples under Apache 2.0, other content under Creative Commons Attribution 2.5 (https://developer.android.com/license)<br>Checked: 30 November 2026</p><p class="src">Android docs - Best practices for unique identifiers (checked: advice only, no ANDROID_ID code)<br><a href="https://developer.android.com/identity/user-data-ids">https://developer.android.com/identity/user-data-ids</a><br>Licence: Android docs: code samples under Apache 2.0, other content under Creative Commons Attribution 2.5 (https://developer.android.com/license)<br>Checked: 30 November 2026</p>
+<div class="label">Sample from the source</div>
+<pre>// Settings.Secure.ANDROID_ID:
+// "On Android 8.0 (API level 26) and higher versions of the platform, a 64-bit number
+//  (expressed as a hexadecimal string), unique to each combination of app-signing key,
+//  user, and device."
+// Best practices page: "Choose user-resettable identifiers whenever possible."</pre>
+<div class="label">My code</div>
+<p class="src">app/src/main/java/com/attendra/uitm/ui/student/PhoneCheckPage.java (lines 72-85)</p><pre>  72      // Based on: Android API reference Settings.Secure.ANDROID_ID - https://developer.android.com/reference/android/provider/Settings.Secure#ANDROID_ID
+  73      @SuppressLint("HardwareIds")
+  74      public static String deviceHash(Context context) {
+  75          String androidId = Settings.Secure.getString(context.getContentResolver(),
+  76                  Settings.Secure.ANDROID_ID);
+  77          try {
+  78              MessageDigest digest = MessageDigest.getInstance("SHA-256");
+  79              byte[] bytes = digest.digest(String.valueOf(androidId).getBytes(StandardCharsets.UTF_8));
+  80              StringBuilder hex = new StringBuilder();
+  81              for (byte b : bytes) {
+  82                  hex.append(String.format(Locale.ROOT, "%02x", b));
+  83              }
+  84              return hex.toString();
+  85          } catch (NoSuchAlgorithmException e) {</pre>
+<div class="label">What I changed and why</div>
+<p>I read ANDROID_ID with Settings.Secure.getString as the reference describes. Because of the privacy advice, I never save the ID itself: I save only its SHA-256 hash, and only to stop one phone checking in for two students.</p></section>
+<section id="cal"><h2>Weeks and dates for recurring sessions (Calendar)</h2>
+<div class="label">Source</div>
+<p class="src">Android API reference - java.util.Calendar (add, DAY_OF_YEAR)<br><a href="https://developer.android.com/reference/java/util/Calendar">https://developer.android.com/reference/java/util/Calendar</a><br>Licence: Android docs: code samples under Apache 2.0, other content under Creative Commons Attribution 2.5 (https://developer.android.com/license)<br>Checked: 30 November 2026</p>
+<div class="label">Sample from the source</div>
+<pre>public abstract void add (int field, int amount)
+// "Adds or subtracts the specified amount of time to the given calendar field,
+//  based on the calendar's rules. For example, to subtract 5 days from the current
+//  time of the calendar, you can achieve it by calling: add(Calendar.DAY_OF_MONTH, -5)."
+public static final int DAY_OF_YEAR</pre>
+<div class="label">My code</div>
+<p class="src">app/src/main/java/com/attendra/uitm/util/RecurringWeeks.java (lines 67-73)</p><pre>  67      /** The same clock time, {@code weeks} weeks later (Calendar, so a clock change can't shift it). */
+  68      // Based on: Android API reference java.util.Calendar.add (DAY_OF_YEAR) - https://developer.android.com/reference/java/util/Calendar
+  69      public static long addWeeks(long time, int weeks) {
+  70          Calendar c = Calendar.getInstance();
+  71          c.setTimeInMillis(time);
+  72          c.add(Calendar.DAY_OF_YEAR, 7 * weeks);
+  73          return c.getTimeInMillis();</pre>
+<div class="label">What I changed and why</div>
+<p>To get week n, I add 7 x (n - 1) days with Calendar.add, so the class keeps the same clock time even if a clock change happens. The lecturer picks Week 1 and the number of weeks; there is no university calendar in the app.</p></section>
+<section id="mail"><h2>Sending the 6-digit email (JavaMail)</h2>
+<div class="label">Source</div>
+<p class="src">JavaMail FAQ (Gmail and Outlook.com SMTP examples)<br><a href="https://javaee.github.io/javamail/FAQ">https://javaee.github.io/javamail/FAQ</a><br>Licence: CDDL 1.1 or GPL v2 with Classpath Exception (https://javaee.github.io/javamail/LICENSE)<br>Checked: 30 November 2026</p><p class="src">JavaMail for Android (android-mail, android-activation)<br><a href="https://javaee.github.io/javamail/Android">https://javaee.github.io/javamail/Android</a><br>Licence: CDDL 1.1 or GPL v2 with Classpath Exception<br>Checked: 30 November 2026</p>
+<div class="label">Sample from the source</div>
+<pre>// FAQ, Outlook.com example
+props.put("mail.smtp.starttls.enable", "true");
+Session session = Session.getInstance(props);
+MimeMessage msg = new MimeMessage(session);
+// set the message content here
+Transport.send(msg, username, password);
+
+// Android page (dependencies)
+compile 'com.sun.mail:android-mail:1.6.2'
+compile 'com.sun.mail:android-activation:1.6.2'</pre>
+<div class="label">My code</div>
+<p class="src">app/src/main/java/com/attendra/uitm/data/MailSender.java (lines 101-114)</p><pre> 101      // Based on: JavaMail FAQ (Session.getInstance + SMTP with STARTTLS) - https://javaee.github.io/javamail/FAQ
+ 102      private Session session() {
+ 103          Properties props = new Properties();
+ 104          props.put("mail.smtp.host", HOST);
+ 105          props.put("mail.smtp.port", PORT);
+ 106          props.put("mail.smtp.auth", "true");
+ 107          // Port 587 starts as plain text and then upgrades to an encrypted connection (STARTTLS).
+ 108          props.put("mail.smtp.starttls.enable", "true");
+ 109          props.put("mail.smtp.starttls.required", "true");
+ 110          // Without timeouts a bad connection could block the thread for minutes.
+ 111          props.put("mail.smtp.connectiontimeout", TIMEOUT_MS);
+ 112          props.put("mail.smtp.timeout", TIMEOUT_MS);
+ 113          props.put("mail.smtp.writetimeout", TIMEOUT_MS);
+ 114          return Session.getInstance(props, new Authenticator() {</pre><p class="src">app/src/main/java/com/attendra/uitm/data/MailSender.java (lines 171-174)</p><pre> 171      // Based on: JavaMail FAQ (Transport.send) - https://javaee.github.io/javamail/FAQ
+ 172      private void send(MimeMessage message) throws MessagingException {
+ 173          Transport.send(message);
+ 174      }</pre>
+<div class="label">What I changed and why</div>
+<p>I use the same SMTP properties with STARTTLS and Transport.send (library version 1.6.7). I added timeouts so a bad connection can not block the app. The account and app password come from local.properties through BuildConfig, so they are not in the source code. The email has a plain text and an HTML version.</p></section>
+<section id="moodle"><h2>Recurring sessions and low attendance warning (idea only)</h2>
+<div class="label">Source</div>
+<p class="src">danmarsden/moodle-mod_attendance (Moodle Attendance plugin, PHP)<br><a href="https://github.com/danmarsden/moodle-mod_attendance">https://github.com/danmarsden/moodle-mod_attendance</a><br>Licence: GNU GPL v3 or later (file headers, e.g. version.php)<br>Checked: 30 November 2026</p>
+<div class="label">Sample from the source</div>
+<pre>// lang/en/attendance.php (PHP strings, idea only)
+$string['repeatasfollows'] = 'Repeat the session above as follows';
+$string['createmultiplesessions'] = 'Create multiple sessions';
+$string['enablewarnings'] = 'Enable warnings';
+$string['addwarning'] = 'Add warning';</pre>
+<div class="label">My code</div>
+<p class="src">app/src/main/java/com/attendra/uitm/data/SessionJava.java (lines 68-70)</p><pre>  68      // Idea: Moodle Attendance "Repeat the session above as follows" (idea only, no code copied) - https://github.com/danmarsden/moodle-mod_attendance
+  69      public void createSeries(Session s, List&lt;RecurringWeeks.Week&gt; weeks, String title,
+  70                               String bodyStart, Callback&lt;String&gt; callback) {</pre><p class="src">app/src/main/java/com/attendra/uitm/data/AttendanceJava.java (lines 343-345)</p><pre> 343      // Idea: Moodle Attendance "warnings" (idea only, no code copied) - https://github.com/danmarsden/moodle-mod_attendance
+ 344      private void alertGroups(Session s, List&lt;String&gt; groups, int i, Runnable done) {
+ 345          if (s.isClub() || i == groups.size()) {</pre>
+<div class="label">What I changed and why</div>
+<p>I only took the ideas: "repeat a session every week" and "warn students when attendance drops below a limit". No PHP code was copied; my Java code and Firebase data design are my own. My comments say "Idea:" (not "Based on:") for this reason.</p></section>
+<section id="skipped"><h2>Features not in this app (skipped)</h2><ul><li>Admin clean-up script (listUsers / deleteUsers): Not in this project. There is no Admin SDK script in the repo.</li><li>Hourly GitHub Action (schedule): Not in this project. There is no .github/workflows folder.</li></ul></section>
+<section id="table"><h2>Summary table</h2><table><tr><th>Feature</th><th>Source</th><th>Licence</th><th>My file</th></tr>
+<tr><td>Email/password register and login</td><td><a href="https://firebase.google.com/docs/auth/android/password-auth">Firebase docs - Authenticate with Firebase using Password-Based Accounts on Android</a><br><a href="https://github.com/firebase/quickstart-android/blob/master/auth/app/src/main/java/com/google/firebase/quickstart/auth/java/EmailPasswordFragment.java">firebase/quickstart-android - auth/.../java/EmailPasswordFragment.java</a></td><td>content under Creative Commons Attribution 4.0, code samples under Apache 2.0<br>Apache 2.0</td><td>data/AuthJava.java</td></tr>
+<tr><td>Read/write data, push() and updateChildren</td><td><a href="https://firebase.google.com/docs/database/android/read-and-write">Firebase docs - Read and Write Data on Android ("Update specific fields")</a><br><a href="https://github.com/firebase/quickstart-android/blob/master/database/app/src/main/java/com/google/firebase/quickstart/database/java/NewPostFragment.java">firebase/quickstart-android - database/.../java/NewPostFragment.java (writeNewPost)</a></td><td>content under Creative Commons Attribution 4.0, code samples under Apache 2.0<br>Apache 2.0</td><td>data/SessionJava.java</td></tr>
+<tr><td>Current GPS location (FusedLocationProviderClient)</td><td><a href="https://developer.android.com/develop/sensors-and-location/location/retrieve-current">Android docs - Retrieve the current location (getFusedLocationProviderClient)</a><br><a href="https://developers.google.com/android/reference/com/google/android/gms/location/FusedLocationProviderClient">Google Play services reference - FusedLocationProviderClient.getCurrentLocation</a><br><a href="https://github.com/android/platform-samples/blob/main/samples/location/src/main/java/com/example/platform/location/currentLocation/CurrentLocationScreen.kt">android/platform-samples - location/currentLocation/CurrentLocationScreen.kt</a></td><td>code samples under Apache 2.0, other content under Creative Commons Attribution 2.5<br>Google Developers Site Policies<br>Apache 2.0</td><td>ui/student/CheckInPage.java</td></tr>
+<tr><td>Distance between two points (Location.distanceBetween)</td><td><a href="https://developer.android.com/reference/android/location/Location">Android API reference - android.location.Location</a></td><td>code samples under Apache 2.0, other content under Creative Commons Attribution 2.5</td><td>ui/student/CheckInPage.java</td></tr>
+<tr><td>Location permission request</td><td><a href="https://developer.android.com/develop/sensors-and-location/location/permissions/runtime">Android docs - Request location permissions (runtime)</a><br><a href="https://developer.android.com/training/permissions/requesting">Android docs - Request runtime permissions (shouldShowRequestPermissionRationale)</a></td><td>code samples under Apache 2.0, other content under Creative Commons Attribution 2.5<br>code samples under Apache 2.0, other content under Creative Commons Attribution 2.5</td><td>ui/student/CheckInPage.java</td></tr>
+<tr><td>Map, marker and circle (osmdroid)</td><td><a href="https://github.com/osmdroid/osmdroid/wiki/Markers,-Lines-and-Polygons-(Java)">osmdroid wiki - Markers, Lines and Polygons (Java)</a><br><a href="https://github.com/osmdroid/osmdroid/blob/master/osmdroid-android/src/main/java/org/osmdroid/views/overlay/Polygon.java">osmdroid source - Polygon.java (pointsAsCircle)</a><br><a href="https://github.com/osmdroid/osmdroid/wiki/How-to-use-the-osmdroid-library-(Java)">osmdroid wiki - How to use the osmdroid library (Java)</a></td><td>Apache 2.0<br>Apache 2.0<br>Apache 2.0</td><td>map/LiveCheckInMap.java</td></tr>
+<tr><td>Place search (Photon)</td><td><a href="https://github.com/komoot/photon/blob/master/docs/api-v1.md">komoot/photon - API docs (docs/api-v1.md)</a><br><a href="https://github.com/komoot/photon">komoot/photon - README (public demo server https://photon.komoot.io)</a></td><td>Apache 2.0<br>Apache 2.0</td><td>map/PhotonSearch.java</td></tr>
+<tr><td>List of items (RecyclerView)</td><td><a href="https://developer.android.com/develop/ui/views/layout/recyclerview">Android docs - Create dynamic lists with RecyclerView</a></td><td>code samples under Apache 2.0, other content under Creative Commons Attribution 2.5</td><td>map/PlaceSuggestionAdapter.java</td></tr>
+<tr><td>Share CSV (ACTION_SEND)</td><td><a href="https://developer.android.com/training/sharing/send">Android docs - Send simple data to other apps</a></td><td>code samples under Apache 2.0, other content under Creative Commons Attribution 2.5</td><td>ui/lecturer/SessionReportPage.java</td></tr>
+<tr><td>Phone ID (ANDROID_ID)</td><td><a href="https://developer.android.com/reference/android/provider/Settings.Secure#ANDROID_ID">Android API reference - Settings.Secure.ANDROID_ID</a><br><a href="https://developer.android.com/identity/user-data-ids">Android docs - Best practices for unique identifiers (checked: advice only, no ANDROID_ID code)</a></td><td>code samples under Apache 2.0, other content under Creative Commons Attribution 2.5<br>code samples under Apache 2.0, other content under Creative Commons Attribution 2.5</td><td>ui/student/PhoneCheckPage.java</td></tr>
+<tr><td>Weeks and dates for recurring sessions (Calendar)</td><td><a href="https://developer.android.com/reference/java/util/Calendar">Android API reference - java.util.Calendar (add, DAY_OF_YEAR)</a></td><td>code samples under Apache 2.0, other content under Creative Commons Attribution 2.5</td><td>util/RecurringWeeks.java</td></tr>
+<tr><td>Sending the 6-digit email (JavaMail)</td><td><a href="https://javaee.github.io/javamail/FAQ">JavaMail FAQ (Gmail and Outlook.com SMTP examples)</a><br><a href="https://javaee.github.io/javamail/Android">JavaMail for Android (android-mail, android-activation)</a></td><td>CDDL 1.1 or GPL v2 with Classpath Exception<br>CDDL 1.1 or GPL v2 with Classpath Exception</td><td>data/MailSender.java</td></tr>
+<tr><td>Recurring sessions and low attendance warning (idea only)</td><td><a href="https://github.com/danmarsden/moodle-mod_attendance">danmarsden/moodle-mod_attendance (Moodle Attendance plugin, PHP)</a></td><td>GNU GPL v3 or later</td><td>data/SessionJava.java<br>data/AttendanceJava.java</td></tr>
+</table></section>
+</main></body></html>

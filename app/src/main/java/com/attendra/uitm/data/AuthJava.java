@@ -43,6 +43,7 @@ public class AuthJava {
     // [CREATE] Sign up: make the account, then save the profile
     // ============================================================
     /** Register flow. */
+    // Based on: Firebase docs "Password-Based Accounts on Android" (createUserWithEmailAndPassword) - https://firebase.google.com/docs/auth/android/password-auth
     public void register(Registration r, Callback<Void> callback) {
         auth.createUserWithEmailAndPassword(r.email, r.password)
                 .addOnSuccessListener(new OnSuccessListener<AuthResult>() {
@@ -129,6 +130,7 @@ public class AuthJava {
     // [LOGIN] Sign in with email and password
     // ============================================================
     /** Log in, then work out where to go (see resolveHome). */
+    // Based on: Firebase docs "Password-Based Accounts on Android" (signInWithEmailAndPassword) - https://firebase.google.com/docs/auth/android/password-auth
     public void login(String email, String password, Callback<Route> callback) {
         auth.signInWithEmailAndPassword(email, password)
                 .addOnSuccessListener(new OnSuccessListener<AuthResult>() {

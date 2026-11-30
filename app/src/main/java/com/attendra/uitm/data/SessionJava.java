@@ -5,10 +5,14 @@ import static com.attendra.uitm.AttendraApp.str;
 import com.attendra.uitm.R;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.model.Session;
+import com.attendra.uitm.ui.common.SessionText;
+import com.attendra.uitm.util.Formats;
+import com.attendra.uitm.util.RecurringWeeks;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.ServerValue;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -57,10 +61,13 @@ public class SessionJava {
     // ============================================================
     // [CREATE] Create one session for every chosen week
     // ============================================================
-    /** weeks = the ticked weeks, e.g. 1, 2, 3, 5 (week 1 is on the date of s). */
-    // Idea: Moodle Attendance, "Repeat the session above as follows"
-    public void createSeries(Session s, List<Integer> weeks, String title, String body,
-                             Callback<String> callback) {
+    /**
+     * weeks = every row of the week list (ticked or not), each with its own date and time.
+     * bodyStart = "ICT602 - BK-01"; each week adds its own "Check in 10:00 AM - 12:00 PM".
+     */
+    // Idea: Moodle Attendance "Repeat the session above as follows" (idea only, no code copied) - https://github.com/danmarsden/moodle-mod_attendance
+    public void createSeries(Session s, List<RecurringWeeks.Week> weeks, String title,
+                             String bodyStart, Callback<String> callback) {
         TestWorld.mine(Registration.ROLE_LECTURER, new Callback<Boolean>() {
             @Override
             public void onSuccess(Boolean test) {
@@ -68,7 +75,7 @@ public class SessionJava {
                 eligibleStudents(s, new Callback<Set<String>>() {
                     @Override
                     public void onSuccess(Set<String> students) {
-                        writeSeries(s, weeks, students, title, body, callback);
+                        writeSeries(s, weeks, students, title, bodyStart, callback);
                     }
 
                     @Override
@@ -86,30 +93,30 @@ public class SessionJava {
     }
 
     /** Saves the series and all its sessions with one write. Answers the first session's ID. */
-    // Based on: Firebase docs "Read and Write Data on Android" (updateChildren)
-    private void writeSeries(Session s, List<Integer> weeks, Set<String> students, String title,
-                             String body, Callback<String> callback) {
+    // Based on: Firebase docs "Read and Write Data on Android" (updateChildren) - https://firebase.google.com/docs/database/android/read-and-write
+    private void writeSeries(Session s, List<RecurringWeeks.Week> weeks, Set<String> students,
+                             String title, String bodyStart, Callback<String> callback) {
         // SECTION 1: build the series
         Map<String, Object> updates = new HashMap<>();
         s.seriesId = Db.root().child("sessionSeries").push().getKey();
-        s.weekTotal = weeks.size();
+        s.weekTotal = weeks.size(); // "Week 9 of 14": unticked weeks keep their number
         updates.put("sessionSeries/" + s.seriesId, seriesValues(s, weeks));
 
-        // SECTION 2: one normal session per ticked week
-        long firstStart = s.start;
-        long firstEnd = s.end;
-        long firstLate = s.lateAfter;
+        // SECTION 2: one normal session per ticked week, with that week's own date and time.
+        // Same groups, venue and radius for all. Late = the same minutes after each start.
+        long lateMinutes = s.lateAfter - s.start;
         String firstId = null;
-        for (int i = 0; i < weeks.size(); i++) {
-            long later = (weeks.get(i) - 1) * ONE_WEEK_MS;
-            s.start = firstStart + later;
-            s.end = firstEnd + later;
-            s.lateAfter = firstLate + later;
-            s.weekNo = i + 1;
+        for (RecurringWeeks.Week w : RecurringWeeks.ticked(weeks)) {
+            s.start = w.start;
+            s.end = w.end;
+            s.lateAfter = w.start + lateMinutes;
+            s.weekNo = w.weekNo;
             String id = Db.root().child("sessions").push().getKey();
             if (firstId == null) {
                 firstId = id;
             }
+            String body = SessionText.join(bodyStart,
+                    str(R.string.notify_body_time, Formats.timeRange(w.start, w.end)));
             addSession(updates, id, s, students, title, body);
         }
 
@@ -129,13 +136,10 @@ public class SessionJava {
     }
 
     /** The fields saved in sessionSeries/{seriesId}. */
-    private static Map<String, Object> seriesValues(Session s, List<Integer> weeks) {
-        int lastWeek = weeks.get(weeks.size() - 1);
+    private static Map<String, Object> seriesValues(Session s, List<RecurringWeeks.Week> weeks) {
         Map<String, Object> skipped = new HashMap<>();
-        for (int week = 1; week <= lastWeek; week++) {
-            if (!weeks.contains(week)) {
-                skipped.put("w" + week, true);
-            }
+        for (int week : RecurringWeeks.skipped(weeks)) {
+            skipped.put("w" + week, true);
         }
         Map<String, Object> series = new HashMap<>();
         series.put("lecturerUid", s.lecturerUid);
@@ -150,7 +154,7 @@ public class SessionJava {
         series.put("startTime", s.start);
         series.put("endTime", s.end);
         series.put("lateAfter", s.lateAfter);
-        series.put("weeks", lastWeek);
+        series.put("weeks", weeks.size());
         series.put("skippedWeeks", skipped);
         series.put("createdAt", ServerValue.TIMESTAMP);
         return series;
@@ -159,12 +163,29 @@ public class SessionJava {
     // ============================================================
     // [DELETE] Cancel weeks that have not started
     // ============================================================
-    /** Removes future weeks of ONE series, with their notifications. */
+    /**
+     * Removes future weeks of ONE series, with their waiting notifications, and tells each student
+     * once that the week(s) are cancelled. Weeks that are open or closed are never touched.
+     */
     public void cancelWeeks(List<Session> weeks, Callback<Void> callback) {
+        // STEP 1: only weeks that have not started can be cancelled
+        long now = System.currentTimeMillis();
+        for (Session s : weeks) {
+            if (!s.isFutureWeek(now)) {
+                callback.onError(str(R.string.week_not_future));
+                return;
+            }
+        }
         eligibleStudents(weeks.get(0), new Callback<Set<String>>() {
             @Override
             public void onSuccess(Set<String> students) {
                 Map<String, Object> updates = new HashMap<>();
+                // STEP 2: "Cancelled: ICT602 lecture" for each student, shown now
+                for (String uid : students) {
+                    String key = Db.root().child("notifications").child(uid).push().getKey();
+                    updates.put("notifications/" + uid + "/" + key, cancelNotice(weeks));
+                }
+                // STEP 3: remove each week, its indexes and its waiting notification
                 for (Session s : weeks) {
                     updates.put("sessions/" + s.id, null); // Null deletes the node
                     updates.put("sessionsByLecturer/" + s.lecturerUid + "/" + s.id, null);
@@ -179,7 +200,103 @@ public class SessionJava {
                         updates.put("notifications/" + uid + "/" + s.id, null);
                     }
                 }
+                // STEP 4: one write, all or nothing
                 Db.write(updates, callback);
+            }
+
+            @Override
+            public void onError(String message) {
+                callback.onError(message);
+            }
+        });
+    }
+
+    /** "Cancelled: ICT602 lecture" + "Week 5 on Mon 9 Nov is cancelled" (or several weeks). */
+    private static Map<String, Object> cancelNotice(List<Session> weeks) {
+        Session first = weeks.get(0);
+        String body;
+        if (weeks.size() == 1) {
+            body = str(R.string.notify_cancelled_body,
+                    str(R.string.repeat_week, (int) first.weekNo), Formats.shortDate(first.start));
+        } else {
+            List<Integer> numbers = new ArrayList<>();
+            for (Session s : weeks) {
+                numbers.add((int) s.weekNo);
+            }
+            Collections.sort(numbers);
+            body = str(R.string.notify_cancelled_many, RecurringWeeks.join(numbers));
+        }
+        Map<String, Object> n = new HashMap<>();
+        n.put("title", str(R.string.notify_cancelled_title, first.title));
+        n.put("body", body);
+        n.put("sessionId", first.id); // The rules check the lecturer owns this session
+        n.put("type", "cancelled");
+        n.put("time", ServerValue.TIMESTAMP);
+        n.put("read", false);
+        return n;
+    }
+
+    // ============================================================
+    // [UPDATE] Move ONE future week to a new date and time
+    // ============================================================
+    /**
+     * Changes the date/time of one week that has not started (e.g. a replacement class), and moves
+     * its waiting notification so students still get it when the week opens.
+     * body = the new notification text ("ICT602 - BK-01 - Check in 2:00 PM - 4:00 PM").
+     */
+    public void moveWeek(Session s, long start, long end, String body, Callback<Void> callback) {
+        // STEP 1: open or closed weeks can't be moved, and the new time must be in the future
+        long now = System.currentTimeMillis();
+        if (!s.isFutureWeek(now) || start <= now) {
+            callback.onError(str(R.string.week_not_future));
+            return;
+        }
+        if (end <= start) {
+            callback.onError(str(R.string.week_edit_order));
+            return;
+        }
+
+        // STEP 2: the new times. Late = the same minutes after the start as before.
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("sessions/" + s.id + "/start", start);
+        updates.put("sessions/" + s.id + "/end", end);
+        updates.put("sessions/" + s.id + "/lateAfter", start + (s.lateAfter - s.start));
+
+        // STEP 3: move each student's waiting notification, then save with one write
+        eligibleStudents(s, new Callback<Set<String>>() {
+            @Override
+            public void onSuccess(Set<String> students) {
+                moveNotifications(s.id, new ArrayList<>(students), 0, start, body, updates,
+                        callback);
+            }
+
+            @Override
+            public void onError(String message) {
+                callback.onError(message);
+            }
+        });
+    }
+
+    /** Finds each student's notification for the week (one at a time), then writes everything. */
+    private static void moveNotifications(String sid, List<String> students, int i, long start,
+                                          String body, Map<String, Object> updates,
+                                          Callback<Void> callback) {
+        if (i == students.size()) {
+            Db.write(updates, callback);
+            return;
+        }
+        String uid = students.get(i);
+        Db.readOnce(Db.root().child("notifications").child(uid)
+                .orderByChild("sessionId").equalTo(sid), new Callback<DataSnapshot>() {
+            @Override
+            public void onSuccess(DataSnapshot found) {
+                for (DataSnapshot n : found.getChildren()) {
+                    if (n.hasChild("showAt")) { // Only the waiting "New session" notification
+                        updates.put("notifications/" + uid + "/" + n.getKey() + "/showAt", start);
+                        updates.put("notifications/" + uid + "/" + n.getKey() + "/body", body);
+                    }
+                }
+                moveNotifications(sid, students, i + 1, start, body, updates, callback);
             }
 
             @Override
@@ -328,6 +445,7 @@ public class SessionJava {
     }
 
     /** Puts the session, its indexes and the notifications in one map and saves the map. */
+    // Based on: firebase/quickstart-android NewPostFragment.writeNewPost (push().getKey() + updateChildren) - https://github.com/firebase/quickstart-android/blob/master/database/app/src/main/java/com/google/firebase/quickstart/database/java/NewPostFragment.java
     private void write(Session s, Set<String> students, String title, String body,
                        Callback<String> callback) {
         // SECTION 1: make the session ID

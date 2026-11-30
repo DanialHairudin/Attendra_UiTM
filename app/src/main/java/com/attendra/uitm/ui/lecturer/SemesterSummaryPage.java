@@ -47,7 +47,7 @@ import java.util.Map;
 import java.util.Set;
 
 /** Semester Summary Page: each student's attendance percentage in one course and group. */
-// Idea: Moodle Attendance "Report" tab
+// Idea: Moodle Attendance "Report" tab (idea only, no code copied) - https://github.com/danmarsden/moodle-mod_attendance
 public class SemesterSummaryPage extends BasePage {
 
     private static final String EXTRA_COURSE = "course";
@@ -342,6 +342,7 @@ public class SemesterSummaryPage extends BasePage {
 
         // SECTION 3: open the share sheet
         Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
+        // Based on: Android docs "Send simple data to other apps" (ACTION_SEND + EXTRA_STREAM) - https://developer.android.com/training/sharing/send
         Intent send = new Intent(Intent.ACTION_SEND)
                 .setType("text/csv")
                 .putExtra(Intent.EXTRA_STREAM, uri)

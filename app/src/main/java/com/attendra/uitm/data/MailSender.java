@@ -98,6 +98,7 @@ public class MailSender {
     }
 
     /** The connection settings for the Gmail server. */
+    // Based on: JavaMail FAQ (Session.getInstance + SMTP with STARTTLS) - https://javaee.github.io/javamail/FAQ
     private Session session() {
         Properties props = new Properties();
         props.put("mail.smtp.host", HOST);
@@ -167,6 +168,7 @@ public class MailSender {
     }
 
     /** Sends the email. */
+    // Based on: JavaMail FAQ (Transport.send) - https://javaee.github.io/javamail/FAQ
     private void send(MimeMessage message) throws MessagingException {
         Transport.send(message);
     }

@@ -33,6 +33,7 @@ import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.Session;
 import com.attendra.uitm.ui.common.SessionText;
 import com.attendra.uitm.ui.common.Ui;
+import com.attendra.uitm.ui.session.WeekTimePicker;
 import com.attendra.uitm.util.Formats;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -339,7 +340,7 @@ public class HistoryPage extends Fragment {
             });
             ViewCompat.replaceAccessibilityAction(row.getRoot(),
                     AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
-                    getString(R.string.cancel_this_week), null);
+                    getString(R.string.week_options), null);
         }
         if (!s.isOpen()) {
             row.getRoot().setOnLongClickListener(new View.OnLongClickListener() {
@@ -355,19 +356,53 @@ public class HistoryPage extends Fragment {
         }
     }
 
-    /** "Cancel this week" or "Cancel all future weeks". */
+    /** A future week: "Change date/time", "Cancel this week" or "Cancel all future weeks". */
     private void showCancelMenu(Session s) {
-        String[] options = {getString(R.string.cancel_this_week),
-                getString(R.string.cancel_all_weeks)};
+        String[] options = {getString(R.string.change_this_week),
+                getString(R.string.cancel_this_week), getString(R.string.cancel_all_weeks)};
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(SessionText.join(s.title, SessionText.week(requireContext(), s)))
                 .setItems(options, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
-                        cancelWeeks(s, which == 1);
+                        if (which == 0) {
+                            moveWeek(s);
+                        } else {
+                            cancelWeeks(s, which == 2);
+                        }
                     }
                 })
                 .show();
+    }
+
+    /** Opens the date and time pickers for this ONE week, then saves the new time. */
+    private void moveWeek(Session s) {
+        WeekTimePicker.show(requireContext(), getChildFragmentManager(), s.start, s.end,
+                new WeekTimePicker.Listener() {
+                    @Override
+                    public void onPicked(long start, long end) {
+                        if (binding == null) return;
+                        // SECTION 1: the same notification text as when it was created
+                        String body = SessionText.join(SessionText.course(s),
+                                SessionText.room(requireContext(), s),
+                                getString(R.string.notify_body_time,
+                                        Formats.timeRange(start, end)));
+                        // SECTION 2: save (the listener redraws the row)
+                        new SessionJava().moveWeek(s, start, end, body, new Callback<Void>() {
+                            @Override
+                            public void onSuccess(Void unused) {
+                                if (binding == null) return;
+                                Snackbar.make(binding.getRoot(), R.string.week_moved,
+                                        Snackbar.LENGTH_LONG).show();
+                            }
+
+                            @Override
+                            public void onError(String message) {
+                                showError(message);
+                            }
+                        });
+                    }
+                });
     }
 
     /** Cancels this week, or every week of the series that has not started. */
