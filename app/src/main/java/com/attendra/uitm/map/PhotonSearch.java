@@ -110,6 +110,7 @@ public class PhotonSearch {
     }
 
     /** Asks the Photon server and reads its answer. */
+    // Based on: komoot/photon API docs (q, limit, lat/lon) - https://github.com/komoot/photon/blob/master/docs/api-v1.md
     private List<PlaceResult> fetch(String q) throws Exception {
         // lat/lon bias: results near UiTM Shah Alam come first.
         String url = BASE + "?q=" + URLEncoder.encode(q, "UTF-8")

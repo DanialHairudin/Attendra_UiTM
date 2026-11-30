@@ -340,7 +340,7 @@ public class AttendanceJava {
      * Works through the groups of a closed session, one after another. An alert that fails never
      * stops the closing: the session is closed already.
      */
-    // Idea: Moodle Attendance "warnings"
+    // Idea: Moodle Attendance "warnings" (idea only, no code copied) - https://github.com/danmarsden/moodle-mod_attendance
     private void alertGroups(Session s, List<String> groups, int i, Runnable done) {
         if (s.isClub() || i == groups.size()) {
             done.run();

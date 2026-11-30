@@ -7,18 +7,18 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.CheckBox;
 import android.widget.CompoundButton;
-import android.widget.GridLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 
 import com.attendra.uitm.R;
+import com.attendra.uitm.databinding.ItemWeekRowBinding;
 import com.attendra.uitm.databinding.WhenStepPageBinding;
 import com.attendra.uitm.util.Formats;
+import com.attendra.uitm.util.RecurringWeeks;
 import com.google.android.material.chip.Chip;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.datepicker.CalendarConstraints;
 import com.google.android.material.datepicker.DateValidatorPointForward;
 import com.google.android.material.datepicker.MaterialDatePicker;
@@ -96,12 +96,12 @@ public class WhenStepPage extends BaseStepPage {
 
     // ---------------------------------------------------------------- repeat weekly
 
-    /** The "Repeat weekly" tick and the "Until" spinner. */
+    /** The "Repeat weekly" switch and the "Number of weeks" spinner. */
     private void setUpRepeat() {
-        // SECTION 1: the tick
-        binding.checkRepeat.setSaveEnabled(false); // The ViewModel keeps the choice
-        binding.checkRepeat.setChecked(vm().repeatWeekly);
-        binding.checkRepeat.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        // SECTION 1: the switch
+        binding.switchRepeat.setSaveEnabled(false); // The ViewModel keeps the choice
+        binding.switchRepeat.setChecked(vm().repeatWeekly);
+        binding.switchRepeat.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton b, boolean checked) {
                 vm().repeatWeekly = checked;
@@ -109,21 +109,23 @@ public class WhenStepPage extends BaseStepPage {
             }
         });
 
-        // SECTION 2: the spinner, Week 2 ... Week 16
+        // SECTION 2: the spinner, 1 ... 20 weeks (default 14)
         List<String> labels = new ArrayList<>();
-        for (int week = 2; week <= CreateSessionViewModel.MAX_WEEKS; week++) {
-            labels.add(getString(R.string.repeat_week, week));
+        for (int n = RecurringWeeks.MIN_WEEKS; n <= RecurringWeeks.MAX_WEEKS; n++) {
+            labels.add(String.valueOf(n));
         }
         ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(),
                 android.R.layout.simple_spinner_item, labels);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        binding.spinnerUntil.setSaveEnabled(false);
-        binding.spinnerUntil.setAdapter(adapter);
-        binding.spinnerUntil.setSelection(vm().untilWeek - 2);
-        binding.spinnerUntil.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        binding.spinnerWeeks.setSaveEnabled(false);
+        binding.spinnerWeeks.setAdapter(adapter);
+        binding.spinnerWeeks.setSelection(vm().weekCount - RecurringWeeks.MIN_WEEKS);
+        binding.spinnerWeeks.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View v, int position, long id) {
-                vm().untilWeek = position + 2;
+                int count = position + RecurringWeeks.MIN_WEEKS;
+                if (count == vm().weekCount) return; // Called once when the page opens
+                vm().weekCount = count;
                 render();
             }
 
@@ -133,54 +135,86 @@ public class WhenStepPage extends BaseStepPage {
         });
     }
 
-    /** One tick per week, and "13 sessions, every Tuesday, 2:00-2:20 PM". */
+    /** One row per week: [x] Week 1   Mon 12 Oct 2026   10:00 AM - 12:00 PM   [Edit]. */
     private void renderRepeat() {
         CreateSessionViewModel vm = vm();
         if (!vm.repeatWeekly) {
+            binding.layoutDate.setHint(R.string.when_date);
             binding.groupRepeat.setVisibility(View.GONE);
             return;
         }
+        binding.layoutDate.setHint(R.string.repeat_week1_date);
         binding.groupRepeat.setVisibility(View.VISIBLE);
 
-        // SECTION 1: one tick per week. Untick a week to skip it.
-        binding.gridWeeks.removeAllViews();
-        for (int i = 1; i <= vm.untilWeek; i++) {
-            final int week = i;
-            CheckBox box = new CheckBox(requireContext());
-            box.setText(getString(R.string.repeat_week_date, week,
-                    Formats.dayOfMonth(vm.startInWeek(week)),
-                    Formats.shortMonth(vm.startInWeek(week))));
-            box.setSaveEnabled(false);
-            box.setChecked(!vm.skippedWeeks.contains(week));
-            box.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        // SECTION 1: draw the rows (render() rebuilt them; ticks and edits are kept)
+        binding.listWeeks.removeAllViews();
+        for (RecurringWeeks.Week week : vm.weeks) {
+            ItemWeekRowBinding row = ItemWeekRowBinding.inflate(getLayoutInflater(),
+                    binding.listWeeks, false);
+
+            // STEP 1: the tick. Untick = no class that week, but the number stays.
+            row.weekCheck.setText(getString(R.string.repeat_week, week.weekNo));
+            row.weekCheck.setSaveEnabled(false);
+            row.weekCheck.setChecked(week.ticked);
+            row.weekCheck.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
                 @Override
                 public void onCheckedChanged(CompoundButton b, boolean checked) {
-                    if (checked) {
-                        vm().skippedWeeks.remove(week);
-                    } else {
-                        vm().skippedWeeks.add(week);
-                    }
+                    week.ticked = checked;
+                    renderError();
                     renderSummary();
                 }
             });
-            GridLayout.LayoutParams half = new GridLayout.LayoutParams(
-                    GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
-            half.width = 0;
-            binding.gridWeeks.addView(box, half);
+
+            // STEP 2: "Mon 12 Oct 2026 / 10:00 AM - 12:00 PM", plus "(changed)" after Edit
+            String when = getString(R.string.repeat_week_when,
+                    new SimpleDateFormat("EEE d MMM yyyy", Locale.ENGLISH)
+                            .format(new Date(week.start)),
+                    Formats.timeRange(week.start, week.end));
+            if (week.changed) {
+                when = getString(R.string.repeat_week_changed, when);
+            }
+            row.weekWhen.setText(when);
+
+            // STEP 3: [Edit] moves this ONE week (e.g. a replacement class)
+            row.weekEdit.setContentDescription(getString(R.string.week_edit) + " "
+                    + getString(R.string.repeat_week, week.weekNo));
+            row.weekEdit.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    editWeek(week.weekNo, week.start, week.end);
+                }
+            });
+            binding.listWeeks.addView(row.getRoot());
         }
         renderSummary();
     }
 
-    /** "13 sessions, every Tuesday, 2:00-2:20 PM". */
+    /** Opens the date and time pickers for one week, then marks it "(changed)". */
+    private void editWeek(int weekNo, long start, long end) {
+        WeekTimePicker.show(requireContext(), getParentFragmentManager(), start, end,
+                new WeekTimePicker.Listener() {
+                    @Override
+                    public void onPicked(long newStart, long newEnd) {
+                        if (binding == null) return;
+                        if (newEnd <= newStart) {
+                            Snackbar.make(binding.getRoot(), R.string.week_edit_order,
+                                    Snackbar.LENGTH_LONG).show();
+                            return;
+                        }
+                        RecurringWeeks.edit(vm().weeks, weekNo, newStart, newEnd);
+                        render();
+                    }
+                });
+    }
+
+    /** "13 sessions will be created: Week 1, 2, ... (Week 8 skipped)". */
     private void renderSummary() {
         CreateSessionViewModel vm = vm();
-        int count = vm.tickedWeeks().size();
-        String day = new SimpleDateFormat("EEEE", Locale.ENGLISH).format(new Date(vm.day));
-        if (count < 2) {
+        if (vm.tickedWeeks().isEmpty()) {
             binding.txtRepeatSummary.setText(R.string.repeat_too_few);
         } else {
-            binding.txtRepeatSummary.setText(getString(R.string.repeat_summary, count, day,
-                    Formats.timeRange(vm.startTime(), vm.endTime())));
+            binding.txtRepeatSummary.setText(ReviewStepPage.repeatText(requireContext(),
+                    vm.weeks));
         }
         if (isAdded() && getView() != null) {
             refreshContinue();
@@ -269,21 +303,13 @@ public class WhenStepPage extends BaseStepPage {
     private void render() {
         if (binding == null) return;
         CreateSessionViewModel vm = vm();
+        vm.refreshWeeks(); // Week 1 date, times or number of weeks may have changed
         binding.inputDate.setText(new SimpleDateFormat("EEE, d MMM yyyy", Locale.ENGLISH)
                 .format(new Date(vm.day)));
         binding.inputStart.setText(Formats.time(vm.startTime()));
         binding.inputEnd.setText(Formats.time(vm.endTime()));
 
-        int error = timeError();
-        if (error == 0) {
-            binding.txtTimeError.setVisibility(View.GONE);
-        } else {
-            binding.txtTimeError.setVisibility(View.VISIBLE);
-        }
-        if (error != 0) {
-            binding.txtTimeError.setText(error);
-        }
-
+        renderError();
         renderRepeat();
         binding.txtTimeNote.setText(getString(R.string.when_note,
                 Formats.time(vm.lateAfterTime()), Formats.time(vm.endTime())));
@@ -292,14 +318,34 @@ public class WhenStepPage extends BaseStepPage {
         }
     }
 
-    /** The first rule that is broken, or 0 if the times are fine. */
-    @StringRes
-    private int timeError() {
+    /** Shows the first broken rule under the times, or hides the message. */
+    private void renderError() {
+        String error = timeError();
+        if (error == null) {
+            binding.txtTimeError.setVisibility(View.GONE);
+        } else {
+            binding.txtTimeError.setVisibility(View.VISIBLE);
+            binding.txtTimeError.setText(error);
+        }
+    }
+
+    /** The first rule that is broken, or null if the times are fine. */
+    @Nullable
+    private String timeError() {
         CreateSessionViewModel vm = vm();
-        if (vm.endMinute <= vm.startMinute) return R.string.when_error_order;
-        if (vm.endTime() <= System.currentTimeMillis()) return R.string.when_error_past;
-        if (vm.lateAfterTime() >= vm.endTime()) return R.string.when_error_late;
-        return 0;
+        long now = System.currentTimeMillis();
+        if (vm.endMinute <= vm.startMinute) return getString(R.string.when_error_order);
+        if (!vm.repeatWeekly) {
+            if (vm.endTime() <= now) return getString(R.string.when_error_past);
+            if (vm.lateAfterTime() >= vm.endTime()) return getString(R.string.when_error_late);
+            return null;
+        }
+        // Repeat weekly: check every ticked week (each may have its own time after Edit).
+        for (RecurringWeeks.Week w : vm.tickedWeeks()) {
+            if (w.end <= now) return getString(R.string.repeat_week_over, w.weekNo);
+            if (vm.lateAfterIn(w) >= w.end) return getString(R.string.repeat_week_late, w.weekNo);
+        }
+        return null;
     }
 
     @Override
@@ -314,8 +360,8 @@ public class WhenStepPage extends BaseStepPage {
 
     @Override
     protected boolean canContinue() {
-        if (vm().repeatWeekly && vm().tickedWeeks().size() < 2) return false;
-        return timeError() == 0;
+        if (vm().repeatWeekly && vm().tickedWeeks().isEmpty()) return false;
+        return timeError() == null;
     }
 
     @Override

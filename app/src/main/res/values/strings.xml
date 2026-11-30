@@ -695,19 +695,39 @@ CS2 - Makmal 3 - closes 10:00 AM</string>
 
     <!-- Weekly sessions -->
     <string name="repeat_weekly">Repeat weekly</string>
-    <string name="repeat_until">Until</string>
+    <string name="repeat_week_count">Number of weeks</string>
+    <string name="repeat_week1_date">Date of Week 1</string>
     <string name="repeat_week">Week %1$d</string>
-    <string name="repeat_week_date">W%1$d - %2$s %3$s</string>
-    <string name="repeat_skip_hint">Untick a week to skip it, for example the mid-semester break.</string>
-    <string name="repeat_summary">%1$d sessions, every %2$s, %3$s</string>
-    <string name="repeat_too_few">Tick at least 2 weeks.</string>
+    <string name="repeat_week_when">%1$s\n%2$s</string>
+    <string name="repeat_week_changed">%1$s (changed)</string>
+    <string name="repeat_skip_hint">Untick a week with no class (mid-semester break, public holiday). Tap Edit to move one week.</string>
+    <string name="repeat_too_few">Tick at least 1 week.</string>
+    <string name="repeat_week_over">Week %1$d is already over. Untick it or edit it.</string>
+    <string name="repeat_week_late">Week %1$d: the late time must be before it closes.</string>
+    <string name="week_edit">Edit</string>
+    <string name="week_edit_order">The closing time must be after the opening time.</string>
+    <string name="week_edit_past">Pick a time that has not started yet.</string>
     <string name="review_repeat">Repeats weekly</string>
-    <string name="review_repeat_value">%1$d sessions, %2$s to %3$s</string>
+    <plurals name="review_repeat_value">
+        <item quantity="one">%1$d session will be created: Week %2$s</item>
+        <item quantity="other">%1$d sessions will be created: Week %2$s</item>
+    </plurals>
+    <plurals name="review_repeat_skipped">
+        <item quantity="one">(Week %1$s skipped)</item>
+        <item quantity="other">(Weeks %1$s skipped)</item>
+    </plurals>
     <string name="weekly_created">%1$d weekly sessions created</string>
     <string name="week_n_of_m">Week %1$d of %2$d</string>
     <string name="filter_upcoming">Upcoming</string>
     <string name="cancel_this_week">Cancel this week</string>
     <string name="cancel_all_weeks">Cancel all future weeks</string>
+    <string name="change_this_week">Change date/time of this week</string>
+    <string name="week_options">Change or cancel this week</string>
+    <string name="week_moved">Week moved</string>
+    <string name="week_not_future">This week has already started, so it can\'t be changed.</string>
+    <string name="notify_cancelled_title">Cancelled: %1$s</string>
+    <string name="notify_cancelled_body">%1$s on %2$s is cancelled. No check-in needed.</string>
+    <string name="notify_cancelled_many">Weeks %1$s are cancelled. No check-in needed.</string>
     <plurals name="weeks_cancelled">
         <item quantity="one">%1$d week cancelled</item>
         <item quantity="other">%1$d weeks cancelled</item>

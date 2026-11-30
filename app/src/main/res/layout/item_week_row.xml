@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One week of "Repeat weekly": [x] Week 1   Mon 12 Oct 2026   10:00 AM - 12:00 PM   [Edit] -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="48dp"
+    android:orientation="horizontal">
+
+    <com.google.android.material.checkbox.MaterialCheckBox
+        android:id="@+id/week_check"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="96dp"
+        android:textAppearance="@style/TextAppearance.Attendra.Body.SemiBold" />
+
+    <TextView
+        android:id="@+id/week_when"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:fontFeatureSettings="tnum"
+        android:textAppearance="@style/TextAppearance.Attendra.Caption" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/week_edit"
+        style="@style/Widget.Attendra.Button.Text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="48dp"
+        android:text="@string/week_edit" />
+</LinearLayout>

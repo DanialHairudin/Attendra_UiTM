@@ -22,6 +22,7 @@
             android:textAppearance="@style/TextAppearance.Attendra.H2" />
 
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/layout_date"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/when_date"
@@ -113,13 +114,15 @@
                 app:singleSelection="true" />
         </HorizontalScrollView>
 
-        <!-- Repeat weekly -->
-        <com.google.android.material.checkbox.MaterialCheckBox
-            android:id="@+id/check_repeat"
+        <!-- Repeat weekly: the lecturer picks the weeks (no university calendar) -->
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switch_repeat"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="@string/repeat_weekly" />
+            android:minHeight="48dp"
+            android:text="@string/repeat_weekly"
+            android:textAppearance="@style/TextAppearance.Attendra.Body.SemiBold" />
 
         <LinearLayout
             android:id="@+id/group_repeat"
@@ -137,16 +140,16 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/repeat_until"
+                    android:text="@string/repeat_week_count"
                     android:textAppearance="@style/TextAppearance.Attendra.Body.Muted" />
 
                 <Spinner
-                    android:id="@+id/spinner_until"
+                    android:id="@+id/spinner_weeks"
                     android:layout_width="0dp"
                     android:layout_height="48dp"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
-                    android:contentDescription="@string/repeat_until" />
+                    android:contentDescription="@string/repeat_week_count" />
             </LinearLayout>
 
             <TextView
@@ -156,11 +159,13 @@
                 android:text="@string/repeat_skip_hint"
                 android:textAppearance="@style/TextAppearance.Attendra.Caption" />
 
-            <GridLayout
-                android:id="@+id/grid_weeks"
+            <!-- One row per week (item_week_row.xml) -->
+            <LinearLayout
+                android:id="@+id/list_weeks"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:columnCount="2" />
+                android:layout_marginTop="4dp"
+                android:orientation="vertical" />
 
             <TextView
                 android:id="@+id/txt_repeat_summary"

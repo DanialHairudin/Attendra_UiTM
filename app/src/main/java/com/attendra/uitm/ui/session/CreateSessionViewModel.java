@@ -8,7 +8,6 @@ import androidx.lifecycle.ViewModel;
 import com.attendra.uitm.data.Callback;
 import com.attendra.uitm.data.Db;
 import com.attendra.uitm.data.SeedCache;
-import com.attendra.uitm.data.SessionJava;
 import com.attendra.uitm.data.TeachingJava;
 import com.attendra.uitm.data.UserJava;
 import com.attendra.uitm.model.Building;
@@ -17,6 +16,7 @@ import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.model.Session;
 import com.attendra.uitm.model.TeachingAssignment;
 import com.attendra.uitm.model.Venue;
+import com.attendra.uitm.util.RecurringWeeks;
 import com.google.firebase.database.DataSnapshot;
 
 import java.util.ArrayList;
@@ -50,9 +50,6 @@ public class CreateSessionViewModel extends ViewModel {
     public static final int RADIUS_MIN = 30;
     public static final int RADIUS_MAX = 150;
     public static final int RADIUS_DEFAULT = 60;
-    /** A semester has 14 teaching weeks; 16 leaves room for breaks. */
-    public static final int DEFAULT_WEEKS = 14;
-    public static final int MAX_WEEKS = 16;
     /** Map start point when nothing else is known: UiTM Shah Alam main campus. */
     public static final double DEFAULT_LAT = 3.0698;
     public static final double DEFAULT_LNG = 101.5037;
@@ -92,10 +89,10 @@ public class CreateSessionViewModel extends ViewModel {
     public int lateMinutes = 15; // default: late 15 minutes after the start
     /** "Repeat weekly" on the Time step. */
     public boolean repeatWeekly;
-    /** Last week that can be ticked (week 1 is the chosen date). */
-    public int untilWeek = DEFAULT_WEEKS;
-    /** Weeks the lecturer unticked, e.g. the mid-semester break. */
-    public final TreeSet<Integer> skippedWeeks = new TreeSet<>();
+    /** How many weeks (1 to 20). Week 1 is the chosen date. */
+    public int weekCount = RecurringWeeks.DEFAULT_WEEKS;
+    /** One row per week: ticked or not, and its own date and time after [Edit]. */
+    public List<RecurringWeeks.Week> weeks = new ArrayList<>();
     /** Live eligible-student count from the Participants step, for the Review step. */
     public int eligibleCount;
 
@@ -342,20 +339,19 @@ public class CreateSessionViewModel extends ViewModel {
         return day + endMinute * 60_000L;
     }
 
-    /** The ticked weeks, e.g. 1, 2, 3, 5. */
-    public List<Integer> tickedWeeks() {
-        List<Integer> weeks = new ArrayList<>();
-        for (int week = 1; week <= untilWeek; week++) {
-            if (!skippedWeeks.contains(week)) {
-                weeks.add(week);
-            }
-        }
-        return weeks;
+    /** Builds the week rows again from the Week 1 date, the times and the number of weeks. */
+    public void refreshWeeks() {
+        weeks = RecurringWeeks.build(startTime(), endTime(), weekCount, weeks);
     }
 
-    /** Start of the session in this week. */
-    public long startInWeek(int week) {
-        return startTime() + (week - 1) * SessionJava.ONE_WEEK_MS;
+    /** The ticked weeks: one session each (call refreshWeeks() first after a change). */
+    public List<RecurringWeeks.Week> tickedWeeks() {
+        return RecurringWeeks.ticked(weeks);
+    }
+
+    /** Check-ins after this time are Late, for one week. */
+    public long lateAfterIn(RecurringWeeks.Week w) {
+        return w.start + lateMinutes * 60_000L;
     }
 
     /** Check-ins after this time are Late. */

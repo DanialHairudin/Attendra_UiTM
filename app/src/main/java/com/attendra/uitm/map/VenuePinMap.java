@@ -38,6 +38,7 @@ public class VenuePinMap {
     private boolean editable = true;
     private Listener listener;
 
+    // Based on: osmdroid wiki "Markers, Lines and Polygons (Java)" (new Marker(map)) - https://github.com/osmdroid/osmdroid/wiki/Markers,-Lines-and-Polygons-(Java)
     public VenuePinMap(MapView map, double lat, double lng, double radiusM) {
         this.map = map;
         this.radiusM = radiusM;

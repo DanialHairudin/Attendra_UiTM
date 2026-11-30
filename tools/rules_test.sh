@@ -361,7 +361,10 @@ check "other lecturer reads the series"           deny  GET "sessionSeries/zzTes
 check "other lecturer edits the series"           deny  PATCH "sessionSeries/zzTest_ser1" "$LT2" '{"title":"zzTest hijack"}'
 check "week in another lecturer's series"         deny  PATCH "" "$TLT" "{$(week zzTest_w3 zzTest_ser1 3 $TLU | sed 's/"weekTotal":2/"weekTotal":2,"isTest":true/')}"
 check "week without its series"                   deny  PATCH "" "$LT" "{$(week zzTest_w4 zzTest_none 1 $LU)}"
-check "week number 17"                            deny  PATCH "" "$LT" "{$(week zzTest_w5 zzTest_ser1 17 $LU)}"
+check "week number 21"                            deny  PATCH "" "$LT" "{$(week zzTest_w5 zzTest_ser1 21 $LU)}"
+check "week number 20"                            allow PATCH "" "$LT" "{$(week zzTest_w5 zzTest_ser1 20 $LU)}"
+check "series with 1 week"                        allow PATCH "" "$LT" "{$(series zzTest_ser4 $LU | sed 's/"weeks":3/"weeks":1/')}"
+check "series with 21 weeks"                      deny  PATCH "" "$LT" "{$(series zzTest_ser5 $LU | sed 's/"weeks":3/"weeks":21/')}"
 check "notification with a wrong showAt"          deny  PATCH "" "$LT" "{$(week zzTest_w6 zzTest_ser1 3 $LU),$(wnotif zzTest_w6 1)}"
 check "student checks in to a future week"        deny  PATCH "" "$ST" "$(gps_in $SU zzTest_w1 ',"deviceHash":"'$HX'"')"
 check "student marks a weekly notification read"  allow PUT "notifications/$SU/zzTest_w1/read" "$ST" 'true'
@@ -369,6 +372,28 @@ check "other lecturer cancels a future week"      deny  PATCH "" "$LT2" '{"sessi
 check "student cancels a future week"             deny  PATCH "" "$ST" '{"sessions/zzTest_w1":null}'
 check "lecturer cancels future weeks"             allow PATCH "" "$LT" "$(wcancel zzTest_w1)"
 check "lecturer cancels a week that has started"  deny  PATCH "" "$LT" '{"sessions/'$SID'":null,"sessionsByLecturer/'$LU'/'$SID'":null}'
+
+# Recurring weeks the lecturer controls: move ONE future week, cancel with a "Cancelled" notice.
+NFS=$((FS + DAY)); NFE=$((NFS + 3600000))
+# move <sessionId> <newStart> <newEnd> [extra]: new times + the waiting notification's showAt/body
+move() { echo '{"sessions/'$1'/start":'$2',"sessions/'$1'/end":'$3',"sessions/'$1'/lateAfter":'$2',"notifications/'$SU'/'$1'/showAt":'$2',"notifications/'$SU'/'$1'/body":"zzTest moved"'$4'}'; }
+# notice <noticeId> <sessionId>: "Cancelled: ..." shown now
+notice() { echo '"notifications/'$SU'/'$1'":{"type":"cancelled","title":"zzTest cancelled","body":"zzTest","sessionId":"'$2'","time":'$TS',"read":false}'; }
+check "lecturer creates week 4 (to move)"         allow PATCH "" "$LT" "{$(week zzTest_w8 zzTest_ser1 4 $LU),$(wnotif zzTest_w8 $FS),$(week zzTest_w9 zzTest_ser1 5 $LU),$(wnotif zzTest_w9 $FS)}"
+check "other lecturer moves a future week"        deny  PATCH "" "$LT2" "$(move zzTest_w8 $NFS $NFE)"
+check "student moves a future week"               deny  PATCH "" "$ST" "$(move zzTest_w8 $NFS $NFE)"
+check "lecturer moves a week into the past"       deny  PATCH "" "$LT" "$(move zzTest_w8 $((NOW - 60000)) $((NOW + 60000)))"
+check "move with a showAt that does not match"    deny  PATCH "" "$LT" '{"sessions/zzTest_w8/start":'$NFS',"sessions/zzTest_w8/end":'$NFE',"sessions/zzTest_w8/lateAfter":'$NFS',"notifications/'$SU'/zzTest_w8/showAt":'$((NFS + 5))'}'
+check "move that changes the notification title"  deny  PATCH "" "$LT" "$(move zzTest_w8 $NFS $NFE ',"notifications/'$SU'/zzTest_w8/title":"zzTest hijack"')"
+check "lecturer moves a session that has started" deny  PATCH "" "$LT" '{"sessions/'$SID'/start":'$NFS',"sessions/'$SID'/end":'$NFE'}'
+check "lecturer moves ONE future week"            allow PATCH "" "$LT" "$(move zzTest_w8 $NFS $NFE)"
+check "cancelled notice without removing the week" deny PATCH "" "$LT" "{$(notice zzTest_cn0 zzTest_w9)}"
+check "cancelled notice for a normal session"     deny  PATCH "" "$LT" "{$(notice zzTest_cn0 $SID)}"
+check "other lecturer sends a cancelled notice"   deny  PATCH "" "$LT2" "$(wcancel zzTest_w9 | sed 's/}$//'),$(notice zzTest_cn0 zzTest_w9)}"
+check "student sends a cancelled notice"          deny  PATCH "" "$ST" "{$(notice zzTest_cn0 zzTest_w9)}"
+check "lecturer cancels a week with a notice"     allow PATCH "" "$LT" "$(wcancel zzTest_w9 | sed 's/}$//'),$(notice zzTest_cn1 zzTest_w9)}"
+check "student marks the cancelled notice read"   allow PUT "notifications/$SU/zzTest_cn1/read" "$ST" 'true'
+check "student deletes the cancelled notice"      allow DELETE "notifications/$SU/zzTest_cn1" "$ST"
 
 # Attendance alerts (feature C). LU teaches SU's group in ICT600; SU2 is in another group.
 alert() { echo '{"alerts/'$1'/CS240_ICT600":70,"notifications/'$1'/zzTest_al":{"type":"'${3:-alert}'","title":"zzTest","body":"zzTest","sessionId":"'$2'","time":'$TS',"read":false}}'; }

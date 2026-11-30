@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** The list of place suggestions under the search box. */
+// Based on: Android docs "Create dynamic lists with RecyclerView" (Adapter + ViewHolder) - https://developer.android.com/develop/ui/views/layout/recyclerview
 public class PlaceSuggestionAdapter extends RecyclerView.Adapter<PlaceSuggestionAdapter.VH> {
 
     public interface OnPick { void onPick(PlaceResult place); }

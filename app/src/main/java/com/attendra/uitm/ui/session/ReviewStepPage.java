@@ -1,5 +1,6 @@
 package com.attendra.uitm.ui.session;
 
+import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -22,6 +23,7 @@ import com.attendra.uitm.ui.common.Ui;
 import com.attendra.uitm.ui.lecturer.LiveMonitorPage;
 import com.attendra.uitm.data.SeedCache;
 import com.attendra.uitm.util.Formats;
+import com.attendra.uitm.util.RecurringWeeks;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
@@ -69,20 +71,38 @@ public class ReviewStepPage extends BaseStepPage {
             addRow(R.string.review_geofence, getString(R.string.review_geofence_building, s.building,
                     s.radius));
         }
-        addRow(R.string.review_time, SessionText.join(Formats.shortDate(s.start),
-                Formats.timeRange(s.start, s.end)));
+        long firstStart = s.start;
+        long firstEnd = s.end;
+        if (vm.repeatWeekly) {
+            // The first week that has a class (Week 1 may be unticked or edited).
+            firstStart = vm.tickedWeeks().get(0).start;
+            firstEnd = vm.tickedWeeks().get(0).end;
+        }
+        addRow(R.string.review_time, SessionText.join(Formats.shortDate(firstStart),
+                Formats.timeRange(firstStart, firstEnd)));
         addRow(R.string.review_late, getResources().getQuantityString(R.plurals.review_late_value,
-                vm.lateMinutes, vm.lateMinutes, Formats.time(s.lateAfter)));
+                vm.lateMinutes, vm.lateMinutes,
+                Formats.time(firstStart + vm.lateMinutes * 60_000L)));
 
         if (vm.repeatWeekly) {
-            List<Integer> weeks = vm.tickedWeeks();
-            addRow(R.string.review_repeat, getString(R.string.review_repeat_value, weeks.size(),
-                    Formats.shortDate(vm.startInWeek(weeks.get(0))),
-                    Formats.shortDate(vm.startInWeek(weeks.get(weeks.size() - 1)))));
+            addRow(R.string.review_repeat, repeatText(requireContext(), vm.weeks));
         }
 
         binding.txtNotify.setText(getResources().getQuantityString(R.plurals.review_notify,
                 vm.eligibleCount, vm.eligibleCount));
+    }
+
+    /** "13 sessions will be created: Week 1, 2, ..., 7, 9, ... 14 (Week 8 skipped)". */
+    public static String repeatText(Context c, List<RecurringWeeks.Week> weeks) {
+        List<RecurringWeeks.Week> ticked = RecurringWeeks.ticked(weeks);
+        String text = c.getResources().getQuantityString(R.plurals.review_repeat_value,
+                ticked.size(), ticked.size(), RecurringWeeks.numbers(ticked));
+        List<Integer> skipped = RecurringWeeks.skipped(weeks);
+        if (!skipped.isEmpty()) {
+            text = text + " " + c.getResources().getQuantityString(
+                    R.plurals.review_repeat_skipped, skipped.size(), RecurringWeeks.join(skipped));
+        }
+        return text;
     }
 
     /** "ICT602 · Mobile Technology and Development", or the club's full name. */
@@ -131,7 +151,11 @@ public class ReviewStepPage extends BaseStepPage {
         if (starting) return;
         CreateSessionViewModel vm = vm();
         // The page may have stayed open past the closing time.
-        if (vm.endTime() <= System.currentTimeMillis()) {
+        long firstEnd = vm.endTime();
+        if (vm.repeatWeekly) {
+            firstEnd = vm.tickedWeeks().get(0).end; // The first week that has a class
+        }
+        if (firstEnd <= System.currentTimeMillis()) {
             Snackbar.make(binding.getRoot(), R.string.when_error_past, Snackbar.LENGTH_LONG).show();
             return;
         }
@@ -170,7 +194,10 @@ public class ReviewStepPage extends BaseStepPage {
             }
         };
         if (vm.repeatWeekly) {
-            new SessionJava().createSeries(s, vm.tickedWeeks(), title, body, answer);
+            // Each week adds its own "Check in ..." time to this start.
+            String bodyStart = SessionText.join(SessionText.course(s),
+                    SessionText.room(requireContext(), s));
+            new SessionJava().createSeries(s, vm.weeks, title, bodyStart, answer);
         } else {
             new SessionJava().create(s, title, body, answer);
         }
@@ -178,7 +205,7 @@ public class ReviewStepPage extends BaseStepPage {
 
     /** True if the first weekly session is open already. */
     private boolean startsNow(CreateSessionViewModel vm) {
-        return vm.startInWeek(vm.tickedWeeks().get(0)) <= System.currentTimeMillis();
+        return vm.tickedWeeks().get(0).start <= System.currentTimeMillis();
     }
 
     @Override

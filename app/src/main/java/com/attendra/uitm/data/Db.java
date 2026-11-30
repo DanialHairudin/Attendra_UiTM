@@ -98,6 +98,7 @@ public final class Db {
     // [WRITE] Save / update / delete data (all CREATE, UPDATE, DELETE use this)
     // ============================================================
     /** Multi-path write (updateChildren) with the same timeout as readOnce. */
+    // Based on: Firebase docs "Read and Write Data on Android" (updateChildren) - https://firebase.google.com/docs/database/android/read-and-write
     public static void write(Map<String, Object> updates, Callback<Void> callback) {
         final boolean[] done = {false};
         MAIN.postDelayed(new Runnable() {

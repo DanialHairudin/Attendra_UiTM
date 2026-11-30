@@ -69,7 +69,7 @@ public class PhoneCheckPage extends BasePage {
     /**
      * The phone ID as a SHA-256 hex text (64 characters). ANDROID_ID itself is never saved.
      */
-    // Based on: Android docs "Best practices for unique identifiers" (ANDROID_ID)
+    // Based on: Android API reference Settings.Secure.ANDROID_ID - https://developer.android.com/reference/android/provider/Settings.Secure#ANDROID_ID
     @SuppressLint("HardwareIds")
     public static String deviceHash(Context context) {
         String androidId = Settings.Secure.getString(context.getContentResolver(),
@@ -113,7 +113,7 @@ public class PhoneCheckPage extends BasePage {
     }
 
     /** Reads who uses this phone. */
-    // Based on: Firebase docs "Read and Write Data on Android" (read data once)
+    // Based on: Firebase docs "Read and Write Data on Android" (read data once) - https://firebase.google.com/docs/database/android/read-and-write
     private void readPhone() {
         // SECTION 3: read devices/{deviceHash} once
         Db.readOnce(Db.root().child("devices").child(deviceHash), new Callback<DataSnapshot>() {
@@ -150,7 +150,7 @@ public class PhoneCheckPage extends BasePage {
     }
 
     /** Links this phone to the student. newLink = the student had no phone yet. */
-    // Based on: Firebase docs "Read and Write Data on Android" (updateChildren)
+    // Based on: Firebase docs "Read and Write Data on Android" (updateChildren) - https://firebase.google.com/docs/database/android/read-and-write
     private void linkPhone(boolean newLink) {
         Map<String, Object> device = new HashMap<>();
         device.put("uid", uid);

@@ -49,7 +49,7 @@ public class NotificationsPage extends Fragment {
         String title;
         String body;
         String sessionId;
-        /** "alert" = attendance below 80%; null = a session. */
+        /** "alert" = attendance below 80%; "cancelled" = a weekly class removed; null = a session. */
         String type;
         long time;
         boolean read;
@@ -213,6 +213,11 @@ public class NotificationsPage extends Fragment {
         return "alert".equals(n.type);
     }
 
+    /** True for "Cancelled: ..." (the week was removed, so there is no session to open). */
+    private static boolean isCancelled(Item n) {
+        return "cancelled".equals(n.type);
+    }
+
     /** Adds the row of one notification. */
     private void addRow(Item n, long now) {
         ItemNotificationRowBinding row = ItemNotificationRowBinding.inflate(
@@ -270,8 +275,8 @@ public class NotificationsPage extends Fragment {
 
     /** Long-press menu: "Hide session" (closed sessions only) and "Delete notification". */
     private void showMenu(Item n) {
-        if (isAlert(n)) {
-            showAlertMenu(n);
+        if (isAlert(n) || isCancelled(n)) {
+            showAlertMenu(n); // Only "Delete notification": no session to hide
             return;
         }
         String[] options = {getString(R.string.hide_session), getString(R.string.delete_notification)};
@@ -380,6 +385,8 @@ public class NotificationsPage extends Fragment {
         }
         if (isAlert(n)) {
             ((StudentMainPage) requireActivity()).selectTab(R.id.nav_attendance);
+        } else if (isCancelled(n)) {
+            // Nothing to open: marking it read is enough.
         } else if (n.sessionId != null) {
             CheckInPage.open(requireContext(), n.sessionId);
         }

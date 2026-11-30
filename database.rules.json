@@ -208,15 +208,15 @@
         "lat": { ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90 && newData.val() !== 0 && (!data.exists() || newData.val() === data.val()) && (newData.parent().child('where').val() !== 'building' || newData.val() === root.child('buildings/' + newData.parent().child('building').val() + '/lat').val())" },
         "lng": { ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180 && newData.val() !== 0 && (!data.exists() || newData.val() === data.val()) && (newData.parent().child('where').val() !== 'building' || newData.val() === root.child('buildings/' + newData.parent().child('building').val() + '/lng').val())" },
         "radius": { ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 150" },
-        "start": { ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())" },
+        "start": { ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val() || (data.parent().child('seriesId').exists() && data.parent().child('status').val() === 'open' && now < data.val() && newData.val() > now))" },
         "end": { ".validate": "newData.isNumber() && newData.val() > newData.parent().child('start').val()" },
-        "lateAfter": { ".validate": "newData.isNumber() && newData.val() >= newData.parent().child('start').val() && (!data.exists() || newData.val() === data.val())" },
+        "lateAfter": { ".validate": "newData.isNumber() && newData.val() >= newData.parent().child('start').val() && (!data.exists() || newData.val() === data.val() || (data.parent().child('seriesId').exists() && data.parent().child('status').val() === 'open' && now < data.parent().child('start').val()))" },
         "status": { ".validate": "(newData.val() === 'open' && !data.exists()) || newData.val() === 'closed'" },
         "createdAt": { ".validate": "(!data.exists() && newData.val() === now) || newData.val() === data.val()" },
         "closedAt": { ".validate": "newData.val() === now" },
         "seriesId": { ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val()) && newData.parent().parent().parent().child('sessionSeries/' + newData.val() + '/lecturerUid').val() === newData.parent().child('lecturerUid').val()" },
-        "weekNo": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 16 && newData.parent().child('seriesId').exists()" },
-        "weekTotal": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 16 && newData.parent().child('seriesId').exists()" },
+        "weekNo": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20 && newData.parent().child('seriesId').exists()" },
+        "weekTotal": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20 && newData.parent().child('seriesId').exists()" },
         "isTest": { ".validate": "newData.val() === true && root.child('lecturers/' + auth.uid + '/isTest').val() === true && (!data.exists() || newData.val() === data.val())" },
         "$other": { ".validate": false }
       }
@@ -236,7 +236,7 @@
         "startTime": { ".validate": "newData.isNumber()" },
         "endTime": { ".validate": "newData.isNumber() && newData.val() > newData.parent().child('startTime').val()" },
         "lateAfter": { ".validate": "newData.isNumber()" },
-        "weeks": { ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 16" },
+        "weeks": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20" },
         "skippedWeeks": { "$week": { ".validate": "newData.val() === true" } },
         "createdAt": { ".validate": "newData.val() === data.val() || newData.val() === now" },
         "$other": { ".validate": false }
@@ -332,12 +332,12 @@
         ".read": "auth != null && (auth.uid === $uid || (query.orderByChild === 'sessionId' && query.equalTo != null && root.child('sessions/' + query.equalTo + '/lecturerUid').val() === auth.uid))",
         ".indexOn": ["sessionId"],
         "$nid": {
-          ".write": "auth != null && ((!data.exists() && !newData.exists()) || (!data.exists() && newData.exists() && root.child('roles/' + auth.uid).val() === 'lecturer' && root.child('lecturers/' + auth.uid + '/emailVerified').val() === true && newData.parent().parent().parent().child('sessions/' + newData.child('sessionId').val() + '/lecturerUid').val() === auth.uid) || (data.exists() && !newData.exists() && (auth.uid === $uid || root.child('sessions/' + data.child('sessionId').val() + '/lecturerUid').val() === auth.uid)))",
+          ".write": "auth != null && ((!data.exists() && !newData.exists()) || (!data.exists() && newData.exists() && root.child('roles/' + auth.uid).val() === 'lecturer' && root.child('lecturers/' + auth.uid + '/emailVerified').val() === true && newData.parent().parent().parent().child('sessions/' + newData.child('sessionId').val() + '/lecturerUid').val() === auth.uid) || (data.exists() && !newData.exists() && (auth.uid === $uid || root.child('sessions/' + data.child('sessionId').val() + '/lecturerUid').val() === auth.uid)) || (!data.exists() && newData.exists() && newData.child('type').val() === 'cancelled' && root.child('roles/' + auth.uid).val() === 'lecturer' && root.child('lecturers/' + auth.uid + '/emailVerified').val() === true && root.child('sessions/' + newData.child('sessionId').val() + '/lecturerUid').val() === auth.uid && root.child('sessions/' + newData.child('sessionId').val() + '/seriesId').exists() && !newData.parent().parent().parent().child('sessions/' + newData.child('sessionId').val()).exists()) || (data.exists() && newData.exists() && data.child('showAt').exists() && root.child('sessions/' + data.child('sessionId').val() + '/lecturerUid').val() === auth.uid && root.child('sessions/' + data.child('sessionId').val() + '/status').val() === 'open' && now < root.child('sessions/' + data.child('sessionId').val() + '/start').val() && newData.child('title').val() === data.child('title').val() && newData.child('read').val() === data.child('read').val() && !newData.child('type').exists()))",
           ".validate": "newData.hasChildren(['title', 'body', 'sessionId', 'time', 'read'])",
           "title": { ".validate": "newData.isString() && newData.val().length <= 200" },
           "body": { ".validate": "newData.isString() && newData.val().length <= 500" },
           "sessionId": { ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val())" },
-          "type": { ".validate": "newData.val() === data.val() || (newData.val() === 'alert' && root.child('teachingAssignments/' + auth.uid + '/' + root.child('sessions/' + newData.parent().child('sessionId').val() + '/courseId').val() + '_' + root.child('students/' + $uid + '/groupId').val()).exists())" },
+          "type": { ".validate": "newData.val() === data.val() || (newData.val() === 'cancelled' && !data.exists() && !newData.parent().parent().parent().parent().child('sessions/' + newData.parent().child('sessionId').val()).exists() && root.child('sessions/' + newData.parent().child('sessionId').val() + '/status').val() === 'open' && now < root.child('sessions/' + newData.parent().child('sessionId').val() + '/start').val()) || (newData.val() === 'alert' && root.child('teachingAssignments/' + auth.uid + '/' + root.child('sessions/' + newData.parent().child('sessionId').val() + '/courseId').val() + '_' + root.child('students/' + $uid + '/groupId').val()).exists())" },
           "showAt": { ".validate": "newData.isNumber() && (newData.val() === data.val() || newData.val() === newData.parent().parent().parent().parent().child('sessions/' + newData.parent().child('sessionId').val() + '/start').val())" },
           "time": { ".validate": "(!data.exists() && newData.val() === now) || newData.val() === data.val()" },
           "read": {
