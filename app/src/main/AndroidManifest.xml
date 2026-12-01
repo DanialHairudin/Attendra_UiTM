@@ -21,7 +21,7 @@
         android:name=".AttendraApp"
         android:theme="@style/Theme.AttendraUiTM">
         <activity
-            android:name=".ui.splash.SplashPage"
+            android:name=".activities.SplashActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -30,52 +30,52 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".ui.auth.AuthPage"
+            android:name=".activities.AuthActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ui.lecturer.LecturerMainPage"
+            android:name=".activities.LecturerMainActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.student.StudentMainPage"
+            android:name=".activities.StudentMainActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.lecturer.ClassDetailPage"
+            android:name=".activities.ClassDetailActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.lecturer.AddTeachingClassPage"
+            android:name=".activities.AddTeachingClassActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.settings.ProfilePage"
+            android:name=".activities.ProfileActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.settings.MyClubsPage"
+            android:name=".activities.MyClubsActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.settings.PreferredNamePage"
+            android:name=".activities.PreferredNameActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ui.session.CreateSessionPage"
+            android:name=".activities.CreateSessionActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ui.lecturer.LiveMonitorPage"
+            android:name=".activities.LiveMonitorActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.lecturer.SessionReportPage"
+            android:name=".activities.SessionReportActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.lecturer.SemesterSummaryPage"
+            android:name=".activities.SemesterSummaryActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.student.PhoneCheckPage"
+            android:name=".activities.PhoneCheckActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.student.CheckInPage"
+            android:name=".activities.CheckInActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.student.CheckInResultPage"
+            android:name=".activities.CheckInResultActivity"
             android:exported="false" />
 
         <!-- Shares the Session Report CSV with other apps (email, Drive) without any storage permission. -->
