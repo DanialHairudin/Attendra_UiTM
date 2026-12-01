@@ -10,9 +10,9 @@ import androidx.annotation.Nullable;
 import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
-import com.attendra.uitm.data.SeedCache;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.helpers.SessionHelper;
-import com.attendra.uitm.data.TestWorld;
+import com.attendra.uitm.helpers.TestAccountsHelper;
 import com.attendra.uitm.databinding.ClassDetailPageBinding;
 import com.attendra.uitm.databinding.ItemPersonRowBinding;
 import com.attendra.uitm.databinding.ItemSessionRowBinding;
@@ -109,7 +109,7 @@ public class ClassDetailActivity extends BaseActivity {
 
     /** Loads course and group names. */
     private void loadSeed() {
-        SeedCache.load(new Callback<Void>() {
+        ClassHelper.SeedCache.load(new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 seedReady = true;
@@ -148,7 +148,7 @@ public class ClassDetailActivity extends BaseActivity {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 // Only students in the lecturer's world (the Test Student is hidden).
-                TestWorld.forLecturer(TestWorld.keys(snapshot), new Callback<Set<String>>() {
+                TestAccountsHelper.TestWorld.forLecturer(TestAccountsHelper.TestWorld.keys(snapshot), new Callback<Set<String>>() {
                     @Override
                     public void onSuccess(Set<String> uids) {
                         syncRoster(new ArrayList<>(uids));
@@ -220,7 +220,7 @@ public class ClassDetailActivity extends BaseActivity {
     private void render() {
         if (binding == null || !seedReady) return;
 
-        Course course = SeedCache.course(courseId);
+        Course course = ClassHelper.SeedCache.course(courseId);
         if (course != null && course.hasRealCode()) {
             binding.appbar.txtAppbarTitle.setText(course.code);
         } else {

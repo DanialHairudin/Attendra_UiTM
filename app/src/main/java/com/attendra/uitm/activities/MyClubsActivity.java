@@ -11,7 +11,7 @@ import androidx.annotation.Nullable;
 
 import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
-import com.attendra.uitm.data.SeedCache;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.databinding.MyClubsPageBinding;
@@ -92,7 +92,7 @@ public class MyClubsActivity extends BaseActivity {
         }
         uid = user.getUid();
 
-        SeedCache.load(new Callback<Void>() {
+        ClassHelper.SeedCache.load(new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 seedReady = true;
@@ -130,7 +130,7 @@ public class MyClubsActivity extends BaseActivity {
         binding.listClubs.removeAllViews();
         List<Club> all;
         if (seedReady) {
-            all = SeedCache.allClubs();
+            all = ClassHelper.SeedCache.allClubs();
         } else {
             all = null;
         }

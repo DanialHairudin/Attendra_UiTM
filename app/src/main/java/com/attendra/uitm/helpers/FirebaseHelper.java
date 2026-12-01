@@ -7,8 +7,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import com.attendra.uitm.BuildConfig;
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.MailSender;
-import com.attendra.uitm.data.TestWorld;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.util.NameSuggestions;
 import com.google.android.gms.tasks.OnCompleteListener;
@@ -320,7 +318,7 @@ public final class FirebaseHelper {
                     users.loadAccountState(user.getUid(), role, new Callback<User.AccountState>() {
                         @Override
                         public void onSuccess(User.AccountState s) {
-                            TestWorld.remember(user.getUid(), s.isTest);
+                            TestAccountsHelper.TestWorld.remember(user.getUid(), s.isTest);
                             boolean unverified = !s.emailVerified && !s.isTest;
                             boolean needsName = !s.isTest && !s.hasPreferredName;
                             callback.onSuccess(new Route(role, unverified, needsName));
@@ -700,10 +698,10 @@ public final class FirebaseHelper {
         /** SecureRandom, not Random: its numbers can't be predicted from earlier ones. */
         private static final SecureRandom RANDOM = new SecureRandom();
     
-        private final MailSender mail;
+        private final EmailHelper mail;
     
         public Verification(Context context) {
-            mail = new MailSender(context);
+            mail = new EmailHelper(context);
         }
     
         /** Where the waiting code is saved. */

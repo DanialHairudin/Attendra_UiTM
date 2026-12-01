@@ -15,9 +15,9 @@ import androidx.annotation.Nullable;
 import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
-import com.attendra.uitm.data.SeedCache;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.helpers.SessionHelper;
-import com.attendra.uitm.data.TestWorld;
+import com.attendra.uitm.helpers.TestAccountsHelper;
 import com.attendra.uitm.databinding.WhoStepPageBinding;
 import com.attendra.uitm.databinding.ItemPickRowBinding;
 import com.attendra.uitm.model.Club;
@@ -114,7 +114,7 @@ public class WhoStepFragment extends BaseStepFragment {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 // Count only students in the lecturer's world (the Test Student is hidden).
-                TestWorld.forLecturer(TestWorld.keys(snapshot), new Callback<Set<String>>() {
+                TestAccountsHelper.TestWorld.forLecturer(TestAccountsHelper.TestWorld.keys(snapshot), new Callback<Set<String>>() {
                     @Override
                     public void onSuccess(Set<String> uids) {
                         counts.put(id, uids.size());
@@ -324,7 +324,7 @@ public class WhoStepFragment extends BaseStepFragment {
             return;
         }
         for (String id : vm.advisedClubs) {
-            Club club = SeedCache.club(id);
+            Club club = ClassHelper.SeedCache.club(id);
             String shortName = id;
             String fullName = "";
             if (club != null) {
@@ -359,7 +359,7 @@ public class WhoStepFragment extends BaseStepFragment {
         String text = null;
         if (vm.isType(Session.TYPE_CLUB)) {
             if (vm.clubId != null) {
-                Club club = SeedCache.club(vm.clubId);
+                Club club = ClassHelper.SeedCache.club(vm.clubId);
                 Integer n = counts.get(vm.clubId);
                 String clubTitle;
                 if (club != null) {
@@ -474,7 +474,7 @@ public class WhoStepFragment extends BaseStepFragment {
 
     /** The course code, or its name if it has no code. */
     private static String courseCode(String courseId) {
-        Course c = SeedCache.course(courseId);
+        Course c = ClassHelper.SeedCache.course(courseId);
         if (c == null) return courseId;
         if (c.hasRealCode()) {
             return c.code;
@@ -484,7 +484,7 @@ public class WhoStepFragment extends BaseStepFragment {
 
     /** The course name, or null if the code is missing. */
     private static String courseName(String courseId) {
-        Course c = SeedCache.course(courseId);
+        Course c = ClassHelper.SeedCache.course(courseId);
         if (c == null || !c.hasRealCode()) {
             return null;
         }

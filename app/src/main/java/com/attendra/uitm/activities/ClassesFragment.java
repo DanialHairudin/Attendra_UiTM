@@ -14,10 +14,9 @@ import androidx.fragment.app.Fragment;
 import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
-import com.attendra.uitm.data.SeedCache;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.helpers.SessionHelper;
-import com.attendra.uitm.data.TeachingJava;
-import com.attendra.uitm.data.TestWorld;
+import com.attendra.uitm.helpers.TestAccountsHelper;
 import com.attendra.uitm.databinding.ClassesPageBinding;
 import com.attendra.uitm.databinding.ItemClassCardBinding;
 import com.attendra.uitm.databinding.ItemClubRowBinding;
@@ -87,7 +86,7 @@ public class ClassesFragment extends Fragment {
         if (user == null) return;
         String uid = user.getUid();
 
-        SeedCache.load(new Callback<Void>() {
+        ClassHelper.SeedCache.load(new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 seedReady = true;
@@ -100,10 +99,10 @@ public class ClassesFragment extends Fragment {
             }
         });
 
-        subs.listen(TeachingJava.ref(uid), new Callback<DataSnapshot>() {
+        subs.listen(ClassHelper.Teaching.ref(uid), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
-                assignments = TeachingJava.parse(snapshot);
+                assignments = ClassHelper.Teaching.parse(snapshot);
                 for (TeachingAssignment a : assignments) {
                     watchCount("studentsByGroup/", a.groupId, groupCounts);
                 }
@@ -157,7 +156,7 @@ public class ClassesFragment extends Fragment {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 // Count only students in the lecturer's world (the Test Student is hidden).
-                TestWorld.forLecturer(TestWorld.keys(snapshot), new Callback<Set<String>>() {
+                TestAccountsHelper.TestWorld.forLecturer(TestAccountsHelper.TestWorld.keys(snapshot), new Callback<Set<String>>() {
                     @Override
                     public void onSuccess(Set<String> uids) {
                         if (!countHandles.containsKey(path)) return; // stopped
@@ -241,7 +240,7 @@ public class ClassesFragment extends Fragment {
 
     /** One class card. */
     private void addClassCard(LinearLayout list, TeachingAssignment a, boolean editable) {
-        Course course = SeedCache.course(a.courseId);
+        Course course = ClassHelper.SeedCache.course(a.courseId);
         ItemClassCardBinding card = ItemClassCardBinding.inflate(getLayoutInflater(), list, false);
         if (course != null && course.hasRealCode()) {
             card.classCode.setText(course.code);
@@ -316,7 +315,7 @@ public class ClassesFragment extends Fragment {
                         String uid = FirebaseAuth.getInstance().getUid();
                         if (uid == null) return;
                         // Only the assignment goes; past sessions keep their own groups.
-                        TeachingJava.remove(uid, a.key(), new Callback<Void>() {
+                        ClassHelper.Teaching.remove(uid, a.key(), new Callback<Void>() {
                             @Override
                             public void onSuccess(Void unused) {
                                 // The live listener redraws the list.
@@ -348,7 +347,7 @@ public class ClassesFragment extends Fragment {
         Ui.showListState(Ui.ListState.CONTENT, binding.txtClubsLoading, binding.emptyClubs,
                 binding.listClubs);
         for (String id : clubIds) {
-            Club club = SeedCache.club(id);
+            Club club = ClassHelper.SeedCache.club(id);
             ItemClubRowBinding row = ItemClubRowBinding.inflate(getLayoutInflater(),
                     binding.listClubs, false);
             if (club != null) {

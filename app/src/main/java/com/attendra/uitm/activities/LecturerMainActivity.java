@@ -13,7 +13,7 @@ import androidx.fragment.app.Fragment;
 import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
-import com.attendra.uitm.data.TeachingJava;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.databinding.LecturerMainPageBinding;
 import com.attendra.uitm.model.Registration;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -76,7 +76,7 @@ public class LecturerMainActivity extends MainTabsActivity {
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null || checkingCreate) return;
         checkingCreate = true;
-        TeachingJava.hasCurrent(uid, new Callback<Boolean>() {
+        ClassHelper.Teaching.hasCurrent(uid, new Callback<Boolean>() {
             @Override
             public void onSuccess(Boolean hasClasses) {
                 if (hasClasses) {

@@ -7,8 +7,7 @@ import androidx.lifecycle.ViewModel;
 
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
-import com.attendra.uitm.data.SeedCache;
-import com.attendra.uitm.data.TeachingJava;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.model.Building;
 import com.attendra.uitm.model.Course;
 import com.attendra.uitm.model.Registration;
@@ -122,7 +121,7 @@ public class CreateSessionViewModel extends ViewModel {
     public void load(String lecturerUid) {
         if (loadState.getValue() == LoadState.READY || uid != null) return;
         uid = lecturerUid;
-        SeedCache.load(new Callback<Void>() {
+        ClassHelper.SeedCache.load(new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 loadAssignments();
@@ -137,11 +136,11 @@ public class CreateSessionViewModel extends ViewModel {
 
     /** Loads the lecturer's classes, then the clubs. */
     private void loadAssignments() {
-        FirebaseHelper.Db.readOnce(TeachingJava.ref(uid), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(ClassHelper.Teaching.ref(uid), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 // Only this semester's classes can have sessions.
-                for (TeachingAssignment a : TeachingJava.current(TeachingJava.parse(snapshot))) {
+                for (TeachingAssignment a : ClassHelper.Teaching.current(ClassHelper.Teaching.parse(snapshot))) {
                     assignments.add(new Assignment(a.courseId, a.groupId));
                 }
                 loadClubs();
@@ -248,7 +247,7 @@ public class CreateSessionViewModel extends ViewModel {
      * that is still "TBC", every course in the SULAM part.
      */
     public boolean isSulamCourse(String courseId) {
-        return SeedCache.isSulamCourse(courseId);
+        return ClassHelper.SeedCache.isSulamCourse(courseId);
     }
 
     /**
@@ -256,11 +255,11 @@ public class CreateSessionViewModel extends ViewModel {
      * [CDCS2406C] when only A and B were added.
      */
     public List<String> missingGroupsFor(String courseId) {
-        Course course = SeedCache.course(courseId);
+        Course course = ClassHelper.SeedCache.course(courseId);
         List<String> missing = new ArrayList<>();
         if (course == null) return missing;
         List<String> mine = groupsFor(courseId);
-        for (String g : SeedCache.groupIdsFor(course.programme, course.part)) {
+        for (String g : ClassHelper.SeedCache.groupIdsFor(course.programme, course.part)) {
             if (!mine.contains(g)) {
                 missing.add(g);
             }
@@ -309,7 +308,7 @@ public class CreateSessionViewModel extends ViewModel {
     /** Rooms of a building, sorted by `order`. */
     public List<Venue> roomsIn(String buildingId) {
         List<Venue> rooms = new ArrayList<>();
-        for (Venue v : SeedCache.venuesIn(buildingId)) {
+        for (Venue v : ClassHelper.SeedCache.venuesIn(buildingId)) {
             rooms.add(v);
         }
         Collections.sort(rooms, new Comparator<Venue>() {

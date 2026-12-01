@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel;
 
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.helpers.Callback;
-import com.attendra.uitm.data.SeedJava;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.model.Club;
 import com.attendra.uitm.model.Group;
 import com.attendra.uitm.model.Programme;
@@ -27,7 +27,7 @@ public class RegisterViewModel extends ViewModel {
     /** Seed loading state for the screen to observe. */
     public enum SeedState { LOADING, READY, ERROR }
 
-    private final SeedJava seed = new SeedJava();
+    private final ClassHelper.Seed seed = new ClassHelper.Seed();
 
     private final MutableLiveData<SeedState> seedState = new MutableLiveData<>();
     private String seedError;

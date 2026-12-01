@@ -1,15 +1,11 @@
-package com.attendra.uitm.data;
-
-import com.attendra.uitm.helpers.Callback;
+package com.attendra.uitm.helpers;
 
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
-
 import com.attendra.uitm.BuildConfig;
 import com.attendra.uitm.R;
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -18,7 +14,6 @@ import java.util.Calendar;
 import java.util.Properties;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-
 import javax.activation.DataHandler;
 import javax.mail.Authenticator;
 import javax.mail.Message;
@@ -36,9 +31,9 @@ import javax.mail.util.ByteArrayDataSource;
  * Sends the verification code email through Gmail's SMTP server with JavaMail: smtp.gmail.com, port
  * 587, STARTTLS.
  */
-public class MailSender {
+public class EmailHelper {
 
-    private static final String TAG = "MailSender";
+    private static final String TAG = "EmailHelper";
     private static final String HOST = "smtp.gmail.com";
     private static final String PORT = "587";
     private static final String TIMEOUT_MS = "15000";
@@ -51,7 +46,7 @@ public class MailSender {
 
     private final Context context;
 
-    public MailSender(Context context) {
+    public EmailHelper(Context context) {
         this.context = context.getApplicationContext();
     }
 

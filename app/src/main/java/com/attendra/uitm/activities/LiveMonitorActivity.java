@@ -17,7 +17,7 @@ import androidx.annotation.StringRes;
 import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.CheckInHelper;
 import com.attendra.uitm.helpers.Callback;
-import com.attendra.uitm.data.SeedCache;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.databinding.LiveMonitorPageBinding;
 import com.attendra.uitm.map.LiveCheckInMap;
@@ -173,7 +173,7 @@ public class LiveMonitorActivity extends BaseActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        SeedCache.load(new Callback<Void>() {
+        ClassHelper.SeedCache.load(new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 seedReady = true;

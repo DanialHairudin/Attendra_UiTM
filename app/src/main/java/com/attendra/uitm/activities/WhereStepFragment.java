@@ -22,7 +22,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.attendra.uitm.BuildConfig;
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.SeedCache;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.databinding.WhereStepPageBinding;
 import com.attendra.uitm.databinding.ViewVenuePinBinding;
 import com.attendra.uitm.map.OsmSetup;
@@ -225,7 +225,7 @@ public class WhereStepFragment extends BaseStepFragment {
             labels.add(roomLabel(v));
         }
         binding.inputRoom.setAdapter(new DropdownAdapter(requireContext(), labels));
-        Venue chosen = SeedCache.venue(vm.venueId);
+        Venue chosen = ClassHelper.SeedCache.venue(vm.venueId);
         if (chosen != null) {
             binding.inputRoom.setText(roomLabel(chosen), false);
         }

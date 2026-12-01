@@ -18,7 +18,7 @@ import com.attendra.uitm.databinding.ReviewStepPageBinding;
 import com.attendra.uitm.databinding.ItemInfoRowBinding;
 import com.attendra.uitm.model.Course;
 import com.attendra.uitm.model.Session;
-import com.attendra.uitm.data.SeedCache;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.util.Formats;
 import com.attendra.uitm.util.RecurringWeeks;
 import com.google.android.material.snackbar.Snackbar;
@@ -105,13 +105,13 @@ public class ReviewStepFragment extends BaseStepFragment {
     /** "ICT602 · Mobile Technology and Development", or the club's full name. */
     private String subtitle(Session s) {
         if (s.isClub()) {
-            com.attendra.uitm.model.Club c = SeedCache.club(s.clubId);
+            com.attendra.uitm.model.Club c = ClassHelper.SeedCache.club(s.clubId);
             if (c != null) {
                 return c.name;
             }
             return s.clubId;
         }
-        Course c = SeedCache.course(s.courseId);
+        Course c = ClassHelper.SeedCache.course(s.courseId);
         if (c != null) {
             return c.label();
         }

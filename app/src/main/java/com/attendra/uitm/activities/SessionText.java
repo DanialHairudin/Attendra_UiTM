@@ -6,7 +6,7 @@ import android.widget.TextView;
 import androidx.annotation.DrawableRes;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.SeedCache;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.model.Club;
 import com.attendra.uitm.model.Course;
 import com.attendra.uitm.model.Session;
@@ -22,13 +22,13 @@ public final class SessionText {
     /** Course code ("ICT602"), or the course name when the code is TBC, or the club's short name. */
     public static String course(Session s) {
         if (s.isClub()) {
-            Club club = SeedCache.club(s.clubId);
+            Club club = ClassHelper.SeedCache.club(s.clubId);
             if (club != null) {
                 return club.shortName;
             }
             return nullToEmpty(s.clubId);
         }
-        Course course = SeedCache.course(s.courseId);
+        Course course = ClassHelper.SeedCache.course(s.courseId);
         if (course == null) return nullToEmpty(s.courseId);
         if (course.hasRealCode()) {
             return course.code;
@@ -55,7 +55,7 @@ public final class SessionText {
             }
             return c.getString(R.string.room_pin);
         }
-        Venue v = SeedCache.venue(s.venueId);
+        Venue v = ClassHelper.SeedCache.venue(s.venueId);
         if (v == null) return nullToEmpty(s.building);
         String place;
         if (v.floor == null || v.floor.isEmpty()) {

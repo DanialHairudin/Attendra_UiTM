@@ -16,9 +16,9 @@ import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.CheckInHelper;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
-import com.attendra.uitm.data.SeedCache;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.helpers.SessionHelper;
-import com.attendra.uitm.data.TestWorld;
+import com.attendra.uitm.helpers.TestAccountsHelper;
 import com.attendra.uitm.databinding.LecturerHomePageBinding;
 import com.attendra.uitm.databinding.ItemSessionRowBinding;
 import com.attendra.uitm.model.Attendance;
@@ -140,7 +140,7 @@ public class LecturerHomeFragment extends Fragment {
                     }
                 });
 
-        SeedCache.load(new Callback<Void>() {
+        ClassHelper.SeedCache.load(new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 seedReady = true;
@@ -343,7 +343,7 @@ public class LecturerHomeFragment extends Fragment {
                 @Override
                 public void onSuccess(DataSnapshot snapshot) {
                     // Only students in the session's world (real or test) are expected.
-                    TestWorld.filter(TestWorld.keys(snapshot), TestWorld.of(live),
+                    TestAccountsHelper.TestWorld.filter(TestAccountsHelper.TestWorld.keys(snapshot), TestAccountsHelper.TestWorld.of(live),
                             new Callback<Set<String>>() {
                                 @Override
                                 public void onSuccess(Set<String> uids) {

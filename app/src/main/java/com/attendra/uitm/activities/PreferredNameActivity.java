@@ -14,7 +14,7 @@ import androidx.annotation.Nullable;
 import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
-import com.attendra.uitm.data.TeachingJava;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.databinding.PreferredNamePageBinding;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.util.DropdownAdapter;
@@ -395,7 +395,7 @@ public class PreferredNameActivity extends BaseActivity {
      * for now"); otherwise the dashboard opens.
      */
     private void openLecturerNext() {
-        TeachingJava.hasCurrent(uid, new Callback<Boolean>() {
+        ClassHelper.Teaching.hasCurrent(uid, new Callback<Boolean>() {
             @Override
             public void onSuccess(Boolean hasClasses) {
                 if (hasClasses) {

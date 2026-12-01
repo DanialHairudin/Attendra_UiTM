@@ -15,8 +15,8 @@ import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.CheckInHelper;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
-import com.attendra.uitm.data.SeedCache;
-import com.attendra.uitm.data.TestWorld;
+import com.attendra.uitm.helpers.ClassHelper;
+import com.attendra.uitm.helpers.TestAccountsHelper;
 import com.attendra.uitm.databinding.SemesterSummaryPageBinding;
 import com.attendra.uitm.databinding.ItemAttendeeRowBinding;
 import com.attendra.uitm.model.Attendance;
@@ -138,7 +138,7 @@ public class SemesterSummaryActivity extends BaseActivity {
 
     /** Loads the course name, then the students. */
     private void loadSeed() {
-        SeedCache.load(new Callback<Void>() {
+        ClassHelper.SeedCache.load(new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 binding.txtSummaryCourse.setText(courseName());
@@ -160,7 +160,7 @@ public class SemesterSummaryActivity extends BaseActivity {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 // Keeps tester accounts out of a real lecturer's list.
-                TestWorld.forLecturer(TestWorld.keys(snapshot), new Callback<Set<String>>() {
+                TestAccountsHelper.TestWorld.forLecturer(TestAccountsHelper.TestWorld.keys(snapshot), new Callback<Set<String>>() {
                     @Override
                     public void onSuccess(Set<String> uids) {
                         readNames(new ArrayList<>(uids));
@@ -352,7 +352,7 @@ public class SemesterSummaryActivity extends BaseActivity {
 
     /** "ICT600 - Web Technology", or the course ID if it is not loaded. */
     private String courseName() {
-        Course course = SeedCache.course(courseId);
+        Course course = ClassHelper.SeedCache.course(courseId);
         if (course == null) return courseId;
         return course.label();
     }
