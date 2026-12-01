@@ -1,5 +1,9 @@
 package com.attendra.uitm.data;
 
+import com.attendra.uitm.helpers.Callback;
+
+import com.attendra.uitm.helpers.FirebaseHelper;
+
 import androidx.annotation.Nullable;
 
 import com.attendra.uitm.model.Registration;
@@ -54,7 +58,7 @@ public final class TestWorld {
             callback.onSuccess(false);
             return;
         }
-        read(user.getUid(), UserJava.profileRef(user.getUid(), role), callback);
+        read(user.getUid(), FirebaseHelper.User.profileRef(user.getUid(), role), callback);
     }
 
     /** Keeps only the students in the given world (test or real), in the same order. */
@@ -75,7 +79,7 @@ public final class TestWorld {
         final int[] left = {todo.size()};
         final boolean[] failed = {false};
         for (String uid : todo) {
-            read(uid, UserJava.profileRef(uid, Registration.ROLE_STUDENT),
+            read(uid, FirebaseHelper.User.profileRef(uid, Registration.ROLE_STUDENT),
                     new Callback<Boolean>() {
                         @Override
                         public void onSuccess(Boolean isTest) {
@@ -137,7 +141,7 @@ public final class TestWorld {
             callback.onSuccess(known);
             return;
         }
-        Db.readOnce(profile, new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(profile, new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 boolean isTest = Boolean.TRUE.equals(

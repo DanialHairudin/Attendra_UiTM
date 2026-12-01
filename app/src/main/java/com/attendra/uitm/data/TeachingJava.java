@@ -1,5 +1,9 @@
 package com.attendra.uitm.data;
 
+import com.attendra.uitm.helpers.Callback;
+
+import com.attendra.uitm.helpers.FirebaseHelper;
+
 import androidx.annotation.Nullable;
 
 import com.attendra.uitm.model.TeachingAssignment;
@@ -24,7 +28,7 @@ public final class TeachingJava {
 
     /** The lecturer's classes: teachingAssignments/{uid}. */
     public static DatabaseReference ref(String uid) {
-        return Db.root().child("teachingAssignments").child(uid);
+        return FirebaseHelper.Db.root().child("teachingAssignments").child(uid);
     }
 
     /** Reads the children of teachingAssignments/{uid}, sorted by course then group. */
@@ -94,7 +98,7 @@ public final class TeachingJava {
             }
             updates.put(base + key, value);
         }
-        Db.write(updates, callback);
+        FirebaseHelper.Db.write(updates, callback);
     }
 
     // ============================================================
@@ -103,7 +107,7 @@ public final class TeachingJava {
     public static void remove(String uid, String key, Callback<Void> callback) {
         Map<String, Object> updates = new HashMap<>();
         updates.put("teachingAssignments/" + uid + "/" + key, null);
-        Db.write(updates, callback);
+        FirebaseHelper.Db.write(updates, callback);
     }
 
     // ============================================================
@@ -111,7 +115,7 @@ public final class TeachingJava {
     // ============================================================
     /** True if the lecturer has at least one class this semester. */
     public static void hasCurrent(String uid, Callback<Boolean> callback) {
-        Db.readOnce(ref(uid), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(ref(uid), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 callback.onSuccess(!current(parse(snapshot)).isEmpty());

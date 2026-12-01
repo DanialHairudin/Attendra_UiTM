@@ -5,11 +5,10 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.attendra.uitm.data.Callback;
-import com.attendra.uitm.data.Db;
+import com.attendra.uitm.helpers.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
 import com.attendra.uitm.data.TeachingJava;
-import com.attendra.uitm.data.UserJava;
 import com.attendra.uitm.model.Building;
 import com.attendra.uitm.model.Course;
 import com.attendra.uitm.model.Registration;
@@ -138,7 +137,7 @@ public class CreateSessionViewModel extends ViewModel {
 
     /** Loads the lecturer's classes, then the clubs. */
     private void loadAssignments() {
-        Db.readOnce(TeachingJava.ref(uid), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(TeachingJava.ref(uid), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 // Only this semester's classes can have sessions.
@@ -158,10 +157,10 @@ public class CreateSessionViewModel extends ViewModel {
     /** Loads the clubs the lecturer advises, then the buildings. */
     private void loadClubs() {
         String role = Registration.ROLE_LECTURER;
-        Db.readOnce(UserJava.clubsQuery(uid, role), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(FirebaseHelper.User.clubsQuery(uid, role), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
-                advisedClubs.addAll(UserJava.clubIds(snapshot, uid, role));
+                advisedClubs.addAll(FirebaseHelper.User.clubIds(snapshot, uid, role));
                 loadBuildings();
             }
 
@@ -174,7 +173,7 @@ public class CreateSessionViewModel extends ViewModel {
 
     /** Loads the buildings, then the data is ready. */
     private void loadBuildings() {
-        Db.readOnce(Db.root().child("buildings"), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("buildings"), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 for (DataSnapshot b : snapshot.getChildren()) {

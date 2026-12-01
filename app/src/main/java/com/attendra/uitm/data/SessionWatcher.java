@@ -1,5 +1,9 @@
 package com.attendra.uitm.data;
 
+import com.attendra.uitm.helpers.Callback;
+
+import com.attendra.uitm.helpers.FirebaseHelper;
+
 import com.attendra.uitm.model.Session;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.Query;
@@ -115,7 +119,7 @@ public class SessionWatcher {
 
     /** Follows one session. */
     private void listenToSession(String id) {
-        sessionHandles.put(id, subs.listen(Db.root().child("sessions").child(id),
+        sessionHandles.put(id, subs.listen(FirebaseHelper.Db.root().child("sessions").child(id),
                 new Callback<DataSnapshot>() {
                     @Override
                     public void onSuccess(DataSnapshot snapshot) {

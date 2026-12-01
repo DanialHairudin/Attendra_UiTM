@@ -11,8 +11,8 @@ import android.view.View;
 import androidx.annotation.Nullable;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.Callback;
-import com.attendra.uitm.data.Db;
+import com.attendra.uitm.helpers.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.databinding.PhoneCheckPageBinding;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.util.Formats;
@@ -90,7 +90,7 @@ public class PhoneCheckActivity extends BaseActivity {
     private void readProfile() {
         showLoading();
         // SECTION 2: read students/{uid}
-        Db.readOnce(Db.root().child("students").child(uid), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("students").child(uid), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 if (isFinishing()) return;
@@ -114,7 +114,7 @@ public class PhoneCheckActivity extends BaseActivity {
     // Based on: Firebase docs "Read and Write Data on Android" (read data once) - https://firebase.google.com/docs/database/android/read-and-write
     private void readPhone() {
         // SECTION 3: read devices/{deviceHash} once
-        Db.readOnce(Db.root().child("devices").child(deviceHash), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("devices").child(deviceHash), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 if (isFinishing()) return;
@@ -159,7 +159,7 @@ public class PhoneCheckActivity extends BaseActivity {
         if (newLink) {
             updates.put("students/" + uid + "/deviceHash", deviceHash);
         }
-        Db.write(updates, new Callback<Void>() {
+        FirebaseHelper.Db.write(updates, new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 openHome();
@@ -174,7 +174,7 @@ public class PhoneCheckActivity extends BaseActivity {
 
     /** Checks if the old phone is still linked to this student, then asks to move. */
     private void readOldPhone(String oldHash) {
-        Db.readOnce(Db.root().child("devices").child(oldHash), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("devices").child(oldHash), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 if (isFinishing()) return;

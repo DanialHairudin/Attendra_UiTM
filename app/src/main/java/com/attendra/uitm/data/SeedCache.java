@@ -1,5 +1,9 @@
 package com.attendra.uitm.data;
 
+import com.attendra.uitm.helpers.Callback;
+
+import com.attendra.uitm.helpers.FirebaseHelper;
+
 import androidx.annotation.Nullable;
 
 import com.attendra.uitm.model.Club;
@@ -40,7 +44,7 @@ public final class SeedCache {
             callback.onSuccess(null);
             return;
         }
-        Db.readOnce(Db.root().child("courses"), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("courses"), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot courses) {
                 for (DataSnapshot c : courses.getChildren()) {
@@ -84,7 +88,7 @@ public final class SeedCache {
 
     /** Loads the rooms, then the clubs. */
     private static void loadVenues(Callback<Void> callback) {
-        Db.readOnce(Db.root().child("venues"), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("venues"), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot venues) {
                 for (DataSnapshot v : venues.getChildren()) {

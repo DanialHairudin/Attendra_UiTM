@@ -10,10 +10,9 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.AuthJava;
-import com.attendra.uitm.data.Callback;
-import com.attendra.uitm.data.VerificationJava;
-import com.attendra.uitm.data.VerificationJava.Result;
+import com.attendra.uitm.helpers.FirebaseHelper;
+import com.attendra.uitm.helpers.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper.Verification.Result;
 import com.google.firebase.auth.FirebaseUser;
 
 import java.util.HashMap;
@@ -42,8 +41,8 @@ public class VerificationViewModel extends AndroidViewModel {
         public boolean fatal;
     }
 
-    private final AuthJava auth = new AuthJava();
-    private final VerificationJava codes;
+    private final FirebaseHelper.Auth auth = new FirebaseHelper.Auth();
+    private final FirebaseHelper.Verification codes;
 
     private final State state = new State();
     private final MutableLiveData<State> stateLive = new MutableLiveData<>(state);
@@ -62,7 +61,7 @@ public class VerificationViewModel extends AndroidViewModel {
 
     public VerificationViewModel(@NonNull Application app) {
         super(app);
-        codes = new VerificationJava(app);
+        codes = new FirebaseHelper.Verification(app);
     }
 
     /** Everything the page shows. */
@@ -132,9 +131,9 @@ public class VerificationViewModel extends AndroidViewModel {
 
     /** Reads the waiting code, or sends a new one. */
     private void loadPending() {
-        codes.loadPending(uid, new Callback<VerificationJava.Pending>() {
+        codes.loadPending(uid, new Callback<FirebaseHelper.Verification.Pending>() {
             @Override
-            public void onSuccess(VerificationJava.Pending p) {
+            public void onSuccess(FirebaseHelper.Verification.Pending p) {
                 state.loading = false;
                 // No code yet, or the old one ran out (e.g. coming back from Log in later):
                 // send a fresh one instead of showing "expired" straight away.
@@ -143,8 +142,8 @@ public class VerificationViewModel extends AndroidViewModel {
                     return;
                 }
                 state.expiresAt = p.expiresAt;
-                state.resendAt = p.sentAt + VerificationJava.RESEND_COOLDOWN_MS;
-                state.locked = p.attempts >= VerificationJava.MAX_ATTEMPTS;
+                state.resendAt = p.sentAt + FirebaseHelper.Verification.RESEND_COOLDOWN_MS;
+                state.locked = p.attempts >= FirebaseHelper.Verification.MAX_ATTEMPTS;
                 publish();
             }
 
@@ -168,7 +167,7 @@ public class VerificationViewModel extends AndroidViewModel {
                 state.sending = false;
                 state.expiresAt = expiresAt;
                 state.resendAt = System.currentTimeMillis()
-                        + VerificationJava.RESEND_COOLDOWN_MS;
+                        + FirebaseHelper.Verification.RESEND_COOLDOWN_MS;
                 state.locked = false;
                 clearBoxes.setValue(true);
                 codeSent.setValue(true);

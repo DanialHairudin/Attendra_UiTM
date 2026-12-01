@@ -14,8 +14,8 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.fragment.app.Fragment;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.Callback;
-import com.attendra.uitm.data.Db;
+import com.attendra.uitm.helpers.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.HiddenSessions;
 import com.attendra.uitm.data.SeedCache;
 import com.attendra.uitm.data.Subscriptions;
@@ -133,7 +133,7 @@ public class MyAttendanceFragment extends Fragment {
 
     /** Follows the student's attendance records. */
     private void watchMarks(FirebaseUser user) {
-        subs.listen(Db.root().child("studentAttendance").child(user.getUid()),
+        subs.listen(FirebaseHelper.Db.root().child("studentAttendance").child(user.getUid()),
                 new Callback<DataSnapshot>() {
                     @Override
                     public void onSuccess(DataSnapshot snapshot) {
@@ -185,7 +185,7 @@ public class MyAttendanceFragment extends Fragment {
     /** Reads sessions/{sid} once for a session we have not seen yet. */
     private void lookUpSession(String sid) {
         if (sessions.containsKey(sid) || !lookups.add(sid)) return;
-        Db.readOnce(Db.root().child("sessions").child(sid), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("sessions").child(sid), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 Session s = snapshot.getValue(Session.class);

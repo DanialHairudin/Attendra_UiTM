@@ -13,8 +13,8 @@ import androidx.core.view.accessibility.AccessibilityViewCommand;
 import androidx.fragment.app.Fragment;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.Callback;
-import com.attendra.uitm.data.Db;
+import com.attendra.uitm.helpers.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.HiddenSessions;
 import com.attendra.uitm.data.Subscriptions;
 import com.attendra.uitm.databinding.NotificationsPageBinding;
@@ -86,7 +86,7 @@ public class NotificationsFragment extends Fragment {
 
     /** Follows the student's notifications. */
     private void watchNotifications(String uid) {
-        subs.listen(Db.root().child("notifications").child(uid), new Callback<DataSnapshot>() {
+        subs.listen(FirebaseHelper.Db.root().child("notifications").child(uid), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 List<Item> list = new ArrayList<>();
@@ -311,7 +311,7 @@ public class NotificationsFragment extends Fragment {
     private void hideSession(Item n) {
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null || n.sessionId == null) return;
-        Db.readOnce(Db.root().child("sessions").child(n.sessionId).child("status"),
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("sessions").child(n.sessionId).child("status"),
                 new Callback<DataSnapshot>() {
                     @Override
                     public void onSuccess(DataSnapshot status) {
@@ -345,7 +345,7 @@ public class NotificationsFragment extends Fragment {
         if (uid == null) return;
         Map<String, Object> updates = new HashMap<>();
         updates.put("notifications/" + uid + "/" + n.id, null);
-        Db.write(updates, new Callback<Void>() {
+        FirebaseHelper.Db.write(updates, new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 showMessage(R.string.notification_deleted);
@@ -412,7 +412,7 @@ public class NotificationsFragment extends Fragment {
         for (Item n : list) {
             updates.put("notifications/" + uid + "/" + n.id + "/read", true);
         }
-        Db.write(updates, new Callback<Void>() {
+        FirebaseHelper.Db.write(updates, new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 // The listener redraws the list.

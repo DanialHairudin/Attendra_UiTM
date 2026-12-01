@@ -12,12 +12,11 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.Callback;
-import com.attendra.uitm.data.Db;
+import com.attendra.uitm.helpers.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
 import com.attendra.uitm.data.Subscriptions;
 import com.attendra.uitm.data.TeachingJava;
-import com.attendra.uitm.data.UserJava;
 import com.attendra.uitm.databinding.ProfilePageBinding;
 import com.attendra.uitm.databinding.ItemInfoRowBinding;
 import com.attendra.uitm.databinding.SheetPhoneBinding;
@@ -129,7 +128,7 @@ public class ProfileActivity extends BaseActivity {
 
     /** Follows the user's profile. */
     private void watchProfile(String uid) {
-        subs.listen(UserJava.profileRef(uid, role), new Callback<DataSnapshot>() {
+        subs.listen(FirebaseHelper.User.profileRef(uid, role), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 profile = snapshot;
@@ -163,10 +162,10 @@ public class ProfileActivity extends BaseActivity {
 
     /** Follows the user's clubs. */
     private void watchClubs(String uid) {
-        subs.listen(UserJava.clubsQuery(uid, role), new Callback<DataSnapshot>() {
+        subs.listen(FirebaseHelper.User.clubsQuery(uid, role), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
-                clubIds = UserJava.clubIds(snapshot, uid, role);
+                clubIds = FirebaseHelper.User.clubIds(snapshot, uid, role);
                 render();
             }
 
@@ -306,7 +305,7 @@ public class ProfileActivity extends BaseActivity {
         if (createdAt == null) {
             deadline = 0;
         } else {
-            deadline = createdAt + UserJava.TRACK_CHANGE_WINDOW_MS;
+            deadline = createdAt + FirebaseHelper.User.TRACK_CHANGE_WINDOW_MS;
         }
         if (mine.isEmpty()) {
             addTappable(R.string.profile_track, getString(R.string.profile_not_set),
@@ -386,7 +385,7 @@ public class ProfileActivity extends BaseActivity {
     private void saveTrack(String track, boolean isChange) {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) return;
-        new UserJava().setTrack(user.getUid(), track, isChange, new Callback<Void>() {
+        new FirebaseHelper.User().setTrack(user.getUid(), track, isChange, new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 Snackbar.make(binding.getRoot(), R.string.track_saved,
@@ -459,7 +458,7 @@ public class ProfileActivity extends BaseActivity {
                 s.layoutPhone.setError(error);
                 if (error != null) return;
                 s.btnSavePhone.setEnabled(false);
-                new UserJava().setPhone(user.getUid(), role,
+                new FirebaseHelper.User().setPhone(user.getUid(), role,
                         "+60" + Validators.phoneDigits(input), new Callback<Void>() {
                             @Override
                             public void onSuccess(Void unused) {
@@ -481,7 +480,7 @@ public class ProfileActivity extends BaseActivity {
 
     /** A profile field as text; Db.text() also copes with numbers typed in the console. */
     private String text(String key) {
-        String value = Db.text(profile.child(key));
+        String value = FirebaseHelper.Db.text(profile.child(key));
         if (value == null) {
             return "";
         }

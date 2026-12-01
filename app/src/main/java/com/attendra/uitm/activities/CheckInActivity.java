@@ -25,9 +25,9 @@ import androidx.core.content.ContextCompat;
 import androidx.core.location.LocationManagerCompat;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.Callback;
+import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.data.CheckInJava;
-import com.attendra.uitm.data.Db;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
 import com.attendra.uitm.data.Subscriptions;
 import com.attendra.uitm.databinding.CheckInPageBinding;
@@ -211,7 +211,7 @@ public class CheckInActivity extends BaseActivity {
     protected void onStart() {
         super.onStart();
         // Server clock: the window and late checks use server time, not the phone's.
-        subs.listen(Db.get().getReference(".info/serverTimeOffset"), new Callback<DataSnapshot>() {
+        subs.listen(FirebaseHelper.Db.get().getReference(".info/serverTimeOffset"), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snap) {
                 Long offset = snap.getValue(Long.class);
@@ -227,7 +227,7 @@ public class CheckInActivity extends BaseActivity {
             }
         });
         // Offline state: no check-in without a server connection.
-        subs.listen(Db.get().getReference(".info/connected"), new Callback<DataSnapshot>() {
+        subs.listen(FirebaseHelper.Db.get().getReference(".info/connected"), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snap) {
                 connected = Boolean.TRUE.equals(snap.getValue(Boolean.class));
@@ -295,7 +295,7 @@ public class CheckInActivity extends BaseActivity {
 
     /** Live session, so the page knows at once if the lecturer closes it. */
     private void listenToSession() {
-        subs.listen(Db.root().child("sessions").child(sessionId), new Callback<DataSnapshot>() {
+        subs.listen(FirebaseHelper.Db.root().child("sessions").child(sessionId), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snap) {
                 if (snap.exists()) {

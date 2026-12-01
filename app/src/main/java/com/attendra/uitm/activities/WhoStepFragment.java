@@ -13,8 +13,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.Callback;
-import com.attendra.uitm.data.Db;
+import com.attendra.uitm.helpers.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
 import com.attendra.uitm.data.Subscriptions;
 import com.attendra.uitm.data.TestWorld;
@@ -110,7 +110,7 @@ public class WhoStepFragment extends BaseStepFragment {
     /** Follows how many students a group or club has. */
     private void watchCount(String prefix, String id) {
         if (counts.containsKey(id)) return;
-        subs.listen(Db.root().child(prefix + id), new Callback<DataSnapshot>() {
+        subs.listen(FirebaseHelper.Db.root().child(prefix + id), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 // Count only students in the lecturer's world (the Test Student is hidden).

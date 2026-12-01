@@ -4,7 +4,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.Callback;
+import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.data.SessionJava;
 import com.attendra.uitm.model.Session;
 import com.attendra.uitm.util.Formats;

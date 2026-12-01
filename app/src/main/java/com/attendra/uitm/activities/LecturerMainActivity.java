@@ -11,10 +11,9 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.Callback;
-import com.attendra.uitm.data.Db;
+import com.attendra.uitm.helpers.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.TeachingJava;
-import com.attendra.uitm.data.UserJava;
 import com.attendra.uitm.databinding.LecturerMainPageBinding;
 import com.attendra.uitm.model.Registration;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -97,10 +96,10 @@ public class LecturerMainActivity extends MainTabsActivity {
     /** Opens Create Session if the lecturer has a class or a club. */
     private void checkClubs(String uid) {
         String role = Registration.ROLE_LECTURER;
-        Db.readOnce(UserJava.clubsQuery(uid, role), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(FirebaseHelper.User.clubsQuery(uid, role), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
-                if (!UserJava.clubIds(snapshot, uid, role).isEmpty()) {
+                if (!FirebaseHelper.User.clubIds(snapshot, uid, role).isEmpty()) {
                     startWizard();
                     return;
                 }

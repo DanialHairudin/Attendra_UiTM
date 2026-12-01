@@ -16,7 +16,7 @@ import androidx.annotation.StringRes;
 
 import com.attendra.uitm.R;
 import com.attendra.uitm.data.AttendanceJava;
-import com.attendra.uitm.data.Callback;
+import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.data.SeedCache;
 import com.attendra.uitm.data.SessionAttendanceWatcher;
 import com.attendra.uitm.databinding.LiveMonitorPageBinding;

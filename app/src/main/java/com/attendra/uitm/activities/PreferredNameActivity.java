@@ -12,10 +12,9 @@ import android.widget.CompoundButton;
 import androidx.annotation.Nullable;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.Callback;
-import com.attendra.uitm.data.Db;
+import com.attendra.uitm.helpers.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.TeachingJava;
-import com.attendra.uitm.data.UserJava;
 import com.attendra.uitm.databinding.PreferredNamePageBinding;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.util.DropdownAdapter;
@@ -168,7 +167,7 @@ public class PreferredNameActivity extends BaseActivity {
 
     /** Reads the full name and any saved preferred name / title once. */
     private void loadProfile(@Nullable Bundle restored) {
-        Db.readOnce(UserJava.profileRef(uid, role), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(FirebaseHelper.User.profileRef(uid, role), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot profile) {
                 String fullName = profile.child("name").getValue(String.class);
@@ -360,7 +359,7 @@ public class PreferredNameActivity extends BaseActivity {
         saving = true;
         binding.btnSave.setEnabled(false);
 
-        String base = UserJava.profileNode(role) + "/" + uid + "/";
+        String base = FirebaseHelper.User.profileNode(role) + "/" + uid + "/";
         Map<String, Object> updates = new HashMap<>();
         updates.put(base + "preferredName", name);
         if (lecturer) {
@@ -370,7 +369,7 @@ public class PreferredNameActivity extends BaseActivity {
                 updates.put(base + "title", title);
             }
         }
-        Db.write(updates, new Callback<Void>() {
+        FirebaseHelper.Db.write(updates, new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 if (!firstTime) {

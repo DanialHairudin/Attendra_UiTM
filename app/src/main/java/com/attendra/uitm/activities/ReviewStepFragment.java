@@ -12,7 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.Callback;
+import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.data.SessionJava;
 import com.attendra.uitm.databinding.ReviewStepPageBinding;
 import com.attendra.uitm.databinding.ItemInfoRowBinding;

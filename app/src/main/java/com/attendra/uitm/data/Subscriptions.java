@@ -1,5 +1,9 @@
 package com.attendra.uitm.data;
 
+import com.attendra.uitm.helpers.FirebaseHelper;
+
+import com.attendra.uitm.helpers.Callback;
+
 import androidx.annotation.NonNull;
 
 import com.google.firebase.database.DataSnapshot;
@@ -47,7 +51,7 @@ public class Subscriptions {
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                callback.onError(AuthErrors.database(error));
+                callback.onError(FirebaseHelper.AuthErrors.database(error));
             }
         };
         query.addValueEventListener(listener);

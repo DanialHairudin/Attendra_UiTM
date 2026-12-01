@@ -7,8 +7,8 @@ import android.view.View;
 import androidx.annotation.Nullable;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.AuthJava;
-import com.attendra.uitm.data.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
+import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.util.HomeRouter;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseUser;
@@ -16,7 +16,7 @@ import com.google.firebase.auth.FirebaseUser;
 /** First screen (launcher). */
 public class SplashActivity extends BaseActivity {
 
-    private final AuthJava auth = new AuthJava();
+    private final FirebaseHelper.Auth auth = new FirebaseHelper.Auth();
     private View btnGetStarted;
     private View btnCreateAccount;
 
@@ -46,9 +46,9 @@ public class SplashActivity extends BaseActivity {
 
         // Hide the buttons while the role loads, so they don't flash before routing.
         setButtonsVisible(false);
-        auth.resolveHome(user, new Callback<AuthJava.Route>() {
+        auth.resolveHome(user, new Callback<FirebaseHelper.Auth.Route>() {
             @Override
-            public void onSuccess(AuthJava.Route route) {
+            public void onSuccess(FirebaseHelper.Auth.Route route) {
                 if (isFinishing()) return; // User left the splash meanwhile
                 if (route.unverified) {
                     auth.signOut();
