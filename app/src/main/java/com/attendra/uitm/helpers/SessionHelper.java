@@ -761,7 +761,7 @@ public final class SessionHelper {
         public List<Attempt> attempts;
         /**
          * The latest raw snapshots of attendance/{sid} and attempts/{sid}, for the live check-in map
-         * (map/LiveCheckInMap.fromSnapshots).
+         * (MapHelper.LiveCheckInMap.fromSnapshots).
          */
         @Nullable
         public DataSnapshot attendanceSnapshot;

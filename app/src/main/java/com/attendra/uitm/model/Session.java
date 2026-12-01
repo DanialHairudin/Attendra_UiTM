@@ -40,7 +40,7 @@ public class Session {
     public long lateAfter;
     public String status;
     public long createdAt;
-    /** Made by the Test Lecturer: only test students see it (data/TestWorld). */
+    /** Made by the Test Lecturer: only test students see it (helpers/TestAccountsHelper.TestWorld). */
     public boolean isTest;
     /** Weekly sessions only: the series in sessionSeries/{seriesId}. */
     public String seriesId;

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Gold map pin for the venue map (map/MapHelper.VenuePinMap). -->
+<!-- Gold map pin for the venue map (helpers/MapHelper.VenuePinMap). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="36dp"
     android:height="36dp"

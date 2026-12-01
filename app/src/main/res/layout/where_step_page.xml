@@ -169,7 +169,7 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- OpenStreetMap venue map (view_venue_pin.xml + map/MapHelper.VenuePinMap). -->
+        <!-- OpenStreetMap venue map (view_venue_pin.xml + helpers/MapHelper.VenuePinMap). -->
         <include
             android:id="@+id/venue_pin"
             layout="@layout/view_venue_pin"
