@@ -19,8 +19,7 @@ import com.attendra.uitm.databinding.ItemInfoRowBinding;
 import com.attendra.uitm.model.Course;
 import com.attendra.uitm.model.Session;
 import com.attendra.uitm.helpers.ClassHelper;
-import com.attendra.uitm.util.Formats;
-import com.attendra.uitm.util.RecurringWeeks;
+import com.attendra.uitm.helpers.DateHelper;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
@@ -75,11 +74,11 @@ public class ReviewStepFragment extends BaseStepFragment {
             firstStart = vm.tickedWeeks().get(0).start;
             firstEnd = vm.tickedWeeks().get(0).end;
         }
-        addRow(R.string.review_time, SessionText.join(Formats.shortDate(firstStart),
-                Formats.timeRange(firstStart, firstEnd)));
+        addRow(R.string.review_time, SessionText.join(DateHelper.Formats.shortDate(firstStart),
+                DateHelper.Formats.timeRange(firstStart, firstEnd)));
         addRow(R.string.review_late, getResources().getQuantityString(R.plurals.review_late_value,
                 vm.lateMinutes, vm.lateMinutes,
-                Formats.time(firstStart + vm.lateMinutes * 60_000L)));
+                DateHelper.Formats.time(firstStart + vm.lateMinutes * 60_000L)));
 
         if (vm.repeatWeekly) {
             addRow(R.string.review_repeat, repeatText(requireContext(), vm.weeks));
@@ -90,14 +89,14 @@ public class ReviewStepFragment extends BaseStepFragment {
     }
 
     /** "13 sessions will be created: Week 1, 2, ..., 7, 9, ... 14 (Week 8 skipped)". */
-    public static String repeatText(Context c, List<RecurringWeeks.Week> weeks) {
-        List<RecurringWeeks.Week> ticked = RecurringWeeks.ticked(weeks);
+    public static String repeatText(Context c, List<DateHelper.RecurringWeeks.Week> weeks) {
+        List<DateHelper.RecurringWeeks.Week> ticked = DateHelper.RecurringWeeks.ticked(weeks);
         String text = c.getResources().getQuantityString(R.plurals.review_repeat_value,
-                ticked.size(), ticked.size(), RecurringWeeks.numbers(ticked));
-        List<Integer> skipped = RecurringWeeks.skipped(weeks);
+                ticked.size(), ticked.size(), DateHelper.RecurringWeeks.numbers(ticked));
+        List<Integer> skipped = DateHelper.RecurringWeeks.skipped(weeks);
         if (!skipped.isEmpty()) {
             text = text + " " + c.getResources().getQuantityString(
-                    R.plurals.review_repeat_skipped, skipped.size(), RecurringWeeks.join(skipped));
+                    R.plurals.review_repeat_skipped, skipped.size(), DateHelper.RecurringWeeks.join(skipped));
         }
         return text;
     }
@@ -164,7 +163,7 @@ public class ReviewStepFragment extends BaseStepFragment {
         String title = getString(R.string.notify_title, s.title);
         String body = SessionText.join(SessionText.course(s),
                 SessionText.room(requireContext(), s),
-                getString(R.string.notify_body_time, Formats.timeRange(s.start, s.end)));
+                getString(R.string.notify_body_time, DateHelper.Formats.timeRange(s.start, s.end)));
         Callback<String> answer = new Callback<String>() {
             @Override
             public void onSuccess(String sessionId) {

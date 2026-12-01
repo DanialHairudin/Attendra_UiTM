@@ -12,14 +12,14 @@ import androidx.core.view.OnApplyWindowInsetsListener;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.attendra.uitm.util.TextSizePrefs;
+import com.attendra.uitm.helpers.SettingsHelper;
 
 /** Parent of every Activity in the app. */
 public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void attachBaseContext(Context base) {
-        super.attachBaseContext(TextSizePrefs.wrap(base));
+        super.attachBaseContext(SettingsHelper.TextSizePrefs.wrap(base));
     }
 
     @Override

@@ -24,7 +24,7 @@ import com.attendra.uitm.databinding.SheetTesterBinding;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.util.HomeRouter;
 import com.attendra.uitm.helpers.TestAccountsHelper;
-import com.attendra.uitm.util.Validators;
+import com.attendra.uitm.helpers.TextHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -155,8 +155,8 @@ public class LoginFragment extends Fragment {
         // Passwords are NOT trimmed: a space can be part of a password.
         String password = raw(binding.inputPassword.getText());
 
-        String emailError = Validators.email(email);
-        String passwordError = Validators.loginPassword(password);
+        String emailError = TextHelper.Validators.email(email);
+        String passwordError = TextHelper.Validators.loginPassword(password);
         binding.layoutEmail.setError(emailError);
         binding.layoutPassword.setError(passwordError);
         if (emailError != null || passwordError != null) return;

@@ -11,7 +11,7 @@ import com.attendra.uitm.model.Club;
 import com.attendra.uitm.model.Course;
 import com.attendra.uitm.model.Session;
 import com.attendra.uitm.model.Venue;
-import com.attendra.uitm.util.Formats;
+import com.attendra.uitm.helpers.DateHelper;
 
 /** Turns a Session into the short texts the dashboards show. */
 public final class SessionText {
@@ -44,7 +44,7 @@ public final class SessionText {
 
     /** "CDCS2405A, B, C" (empty for club sessions). */
     public static String groups(Session s) {
-        return Formats.groups(s.groupIds());
+        return DateHelper.Formats.groups(s.groupIds());
     }
 
     /** Where it happens: "DK1, CS1 1st floor" for a room. */

@@ -24,10 +24,8 @@ import com.attendra.uitm.databinding.ItemSwitchRowBinding;
 import com.attendra.uitm.databinding.SheetTextSizeBinding;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.util.HomeRouter;
-import com.attendra.uitm.util.NotificationPrefs;
-import com.attendra.uitm.util.Names;
-import com.attendra.uitm.util.TextSizePrefs;
-import com.attendra.uitm.util.ThemePrefs;
+import com.attendra.uitm.helpers.SettingsHelper;
+import com.attendra.uitm.helpers.TextHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.slider.LabelFormatter;
@@ -46,7 +44,7 @@ public class SettingsFragment extends Fragment {
     private static final String ARG_ROLE = "role";
 
     private static final String[] THEME_MODES =
-            {ThemePrefs.MODE_LIGHT, ThemePrefs.MODE_DARK, ThemePrefs.MODE_SYSTEM};
+            {SettingsHelper.ThemePrefs.MODE_LIGHT, SettingsHelper.ThemePrefs.MODE_DARK, SettingsHelper.ThemePrefs.MODE_SYSTEM};
     private static final int[] THEME_LABELS =
             {R.string.theme_light, R.string.theme_dark, R.string.theme_system};
 
@@ -96,7 +94,7 @@ public class SettingsFragment extends Fragment {
 
         textSizeRow = addRow(binding.listSettings, R.string.text_size);
         textSizeRow.settingSubtitle.setText(
-                TextSizePrefs.label(TextSizePrefs.get(requireContext())));
+                SettingsHelper.TextSizePrefs.label(SettingsHelper.TextSizePrefs.get(requireContext())));
         textSizeRow.getRoot().setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -143,7 +141,7 @@ public class SettingsFragment extends Fragment {
                 String name = profile.child("name").getValue(String.class);
                 if (binding == null || name == null) return;
                 binding.txtName.setText(name);
-                binding.txtAvatar.setText(Names.initials(name));
+                binding.txtAvatar.setText(TextHelper.Names.initials(name));
             }
 
             @Override
@@ -178,7 +176,7 @@ public class SettingsFragment extends Fragment {
 
     /** Which theme is chosen. */
     private int themeIndex() {
-        String mode = ThemePrefs.get(requireContext());
+        String mode = SettingsHelper.ThemePrefs.get(requireContext());
         for (int i = 0; i < THEME_MODES.length; i++) {
             if (THEME_MODES[i].equals(mode)) return i;
         }
@@ -197,8 +195,8 @@ public class SettingsFragment extends Fragment {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         dialog.dismiss();
-                        ThemePrefs.save(requireContext(), THEME_MODES[which]);
-                        ThemePrefs.apply(THEME_MODES[which]);
+                        SettingsHelper.ThemePrefs.save(requireContext(), THEME_MODES[which]);
+                        SettingsHelper.ThemePrefs.apply(THEME_MODES[which]);
                     }
                 })
                 .setNegativeButton(R.string.cancel, null)
@@ -209,7 +207,7 @@ public class SettingsFragment extends Fragment {
 
     /** Bottom sheet with a live preview and a 4-step slider. */
     private void chooseTextSize() {
-        int current = TextSizePrefs.get(requireContext());
+        int current = SettingsHelper.TextSizePrefs.get(requireContext());
         BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
         SheetTextSizeBinding s = SheetTextSizeBinding.inflate(getLayoutInflater());
         sheet.setContentView(s.getRoot());
@@ -222,17 +220,17 @@ public class SettingsFragment extends Fragment {
             @Override
             public void onValueChange(Slider slider, float value, boolean fromUser) {
                 int level = (int) value;
-                float ratio = TextSizePrefs.scale(level) / TextSizePrefs.scale(current);
+                float ratio = SettingsHelper.TextSizePrefs.scale(level) / SettingsHelper.TextSizePrefs.scale(current);
                 s.previewTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, titlePx * ratio);
                 s.previewBody.setTextSize(TypedValue.COMPLEX_UNIT_PX, bodyPx * ratio);
-                s.txtLevel.setText(TextSizePrefs.label(level));
-                ViewCompat.setStateDescription(s.sliderSize, getString(TextSizePrefs.label(level)));
+                s.txtLevel.setText(SettingsHelper.TextSizePrefs.label(level));
+                ViewCompat.setStateDescription(s.sliderSize, getString(SettingsHelper.TextSizePrefs.label(level)));
             }
         };
         s.sliderSize.setLabelFormatter(new LabelFormatter() {
             @Override
             public String getFormattedValue(float value) {
-                return getString(TextSizePrefs.label((int) value));
+                return getString(SettingsHelper.TextSizePrefs.label((int) value));
             }
         });
         s.sliderSize.addOnChangeListener(preview);
@@ -245,7 +243,7 @@ public class SettingsFragment extends Fragment {
                 int level = (int) s.sliderSize.getValue();
                 sheet.dismiss();
                 if (level == current) return;
-                TextSizePrefs.save(requireContext(), level);
+                SettingsHelper.TextSizePrefs.save(requireContext(), level);
                 requireActivity().recreate();
             }
         });
@@ -259,11 +257,11 @@ public class SettingsFragment extends Fragment {
         row.switchTitle.setText(R.string.settings_notifications);
         row.switchSubtitle.setText(R.string.settings_notifications_note);
         row.switchToggle.setContentDescription(getString(R.string.settings_notifications));
-        row.switchToggle.setChecked(NotificationPrefs.isOn(requireContext()));
+        row.switchToggle.setChecked(SettingsHelper.NotificationPrefs.isOn(requireContext()));
         row.switchToggle.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton b, boolean on) {
-                NotificationPrefs.save(requireContext(), on);
+                SettingsHelper.NotificationPrefs.save(requireContext(), on);
                 if (getActivity() instanceof StudentMainActivity) {
                     ((StudentMainActivity) getActivity()).refreshBadge();
                 }

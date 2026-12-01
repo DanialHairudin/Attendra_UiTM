@@ -24,7 +24,7 @@ import com.attendra.uitm.model.Club;
 import com.attendra.uitm.model.Course;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.model.TeachingAssignment;
-import com.attendra.uitm.util.SemesterUtil;
+import com.attendra.uitm.helpers.DateHelper;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
@@ -62,7 +62,7 @@ public class ClassesFragment extends Fragment {
         Ui.setEmpty(binding.emptyClubs, R.drawable.ic_star,
                 R.string.empty_advised_title, R.string.empty_advised_body);
         binding.txtSemester.setText(getString(R.string.teach_semester_line,
-                SemesterUtil.currentSemester()));
+                DateHelper.SemesterUtil.currentSemester()));
         binding.btnAddClass.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -194,7 +194,7 @@ public class ClassesFragment extends Fragment {
         List<TeachingAssignment> previous = new ArrayList<>();
         if (assignments != null) {
             for (TeachingAssignment a : assignments) {
-                if (SemesterUtil.isPast(a.semester)) {
+                if (DateHelper.SemesterUtil.isPast(a.semester)) {
                     previous.add(a);
                 } else {
                     active.add(a);
@@ -253,7 +253,7 @@ public class ClassesFragment extends Fragment {
             card.className.setText(a.courseId);
         }
         card.classGroup.setText(getString(R.string.group_label, a.groupId));
-        if (!SemesterUtil.isCurrent(a.semester)) {
+        if (!DateHelper.SemesterUtil.isCurrent(a.semester)) {
             card.classSemester.setVisibility(View.VISIBLE);
             card.classSemester.setText(a.semester);
         }

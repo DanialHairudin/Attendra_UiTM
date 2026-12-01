@@ -21,10 +21,9 @@ import com.attendra.uitm.databinding.SemesterSummaryPageBinding;
 import com.attendra.uitm.databinding.ItemAttendeeRowBinding;
 import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.Course;
-import com.attendra.uitm.util.Csv;
+import com.attendra.uitm.helpers.TextHelper;
 import com.attendra.uitm.util.HomeRouter;
-import com.attendra.uitm.util.Names;
-import com.attendra.uitm.util.SemesterUtil;
+import com.attendra.uitm.helpers.DateHelper;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
@@ -102,7 +101,7 @@ public class SemesterSummaryActivity extends BaseActivity {
         groupId = getIntent().getStringExtra(EXTRA_GROUP);
         semester = getIntent().getStringExtra(EXTRA_SEMESTER);
         if (semester == null) {
-            semester = SemesterUtil.currentSemester();
+            semester = DateHelper.SemesterUtil.currentSemester();
         }
         binding.appbar.txtAppbarTitle.setText(R.string.semester_summary);
         binding.chipBelow.setText(getString(R.string.below_limit, Attendance.ATTENDANCE_LIMIT));
@@ -283,7 +282,7 @@ public class SemesterSummaryActivity extends BaseActivity {
     private void addRow(Row row) {
         ItemAttendeeRowBinding view = ItemAttendeeRowBinding.inflate(getLayoutInflater(),
                 binding.listSummaryRows, false);
-        view.rowAvatar.setText(Names.initials(row.name));
+        view.rowAvatar.setText(TextHelper.Names.initials(row.name));
         view.rowName.setText(row.name);
         boolean below = Attendance.belowLimit(row.attended(), row.total());
         String warning = null;
@@ -312,7 +311,7 @@ public class SemesterSummaryActivity extends BaseActivity {
     /** Writes every student to cache/reports/{name}.csv and opens the share sheet. */
     private void shareCsv() {
         // SECTION 1: build the CSV text
-        Csv csv = new Csv().row(getResources().getStringArray(R.array.summary_csv_columns));
+        TextHelper.Csv csv = new TextHelper.Csv().row(getResources().getStringArray(R.array.summary_csv_columns));
         for (Row row : rows) {
             String percent = "";
             if (row.total() > 0) {
@@ -324,7 +323,7 @@ public class SemesterSummaryActivity extends BaseActivity {
 
         // SECTION 2: write it to a file
         File dir = new File(getCacheDir(), "reports");
-        File file = new File(dir, Csv.fileName(courseName() + "_" + groupId + "_summary"));
+        File file = new File(dir, TextHelper.Csv.fileName(courseName() + "_" + groupId + "_summary"));
         try {
             if (!dir.exists() && !dir.mkdirs()) throw new IOException("mkdirs " + dir);
             try (Writer w = new OutputStreamWriter(new FileOutputStream(file),

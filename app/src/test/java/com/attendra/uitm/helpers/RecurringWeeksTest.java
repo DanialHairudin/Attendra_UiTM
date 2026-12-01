@@ -1,4 +1,4 @@
-package com.attendra.uitm.util;
+package com.attendra.uitm.helpers;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -23,8 +23,8 @@ public class RecurringWeeksTest {
 
     @Test
     public void week1DatePlusNWeeks() {
-        List<RecurringWeeks.Week> weeks =
-                RecurringWeeks.build(oct(12, 10, 0), oct(12, 12, 0), 14, null);
+        List<DateHelper.RecurringWeeks.Week> weeks =
+                DateHelper.RecurringWeeks.build(oct(12, 10, 0), oct(12, 12, 0), 14, null);
         assertEquals(14, weeks.size());
         assertEquals(1, weeks.get(0).weekNo);
         assertEquals(oct(12, 10, 0), weeks.get(0).start);
@@ -39,36 +39,36 @@ public class RecurringWeeksTest {
         assertEquals(11, c.get(Calendar.DAY_OF_MONTH));
         assertEquals(10, c.get(Calendar.HOUR_OF_DAY));
         // All ticked by default
-        assertEquals(14, RecurringWeeks.ticked(weeks).size());
+        assertEquals(14, DateHelper.RecurringWeeks.ticked(weeks).size());
     }
 
     @Test
     public void countStaysBetween1And20() {
-        assertEquals(1, RecurringWeeks.build(oct(12, 10, 0), oct(12, 12, 0), 0, null).size());
-        assertEquals(20, RecurringWeeks.build(oct(12, 10, 0), oct(12, 12, 0), 99, null).size());
+        assertEquals(1, DateHelper.RecurringWeeks.build(oct(12, 10, 0), oct(12, 12, 0), 0, null).size());
+        assertEquals(20, DateHelper.RecurringWeeks.build(oct(12, 10, 0), oct(12, 12, 0), 99, null).size());
     }
 
     @Test
     public void skippedWeeksKeepTheirNumbers() {
-        List<RecurringWeeks.Week> weeks =
-                RecurringWeeks.build(oct(12, 10, 0), oct(12, 12, 0), 10, null);
+        List<DateHelper.RecurringWeeks.Week> weeks =
+                DateHelper.RecurringWeeks.build(oct(12, 10, 0), oct(12, 12, 0), 10, null);
         weeks.get(7).ticked = false; // Week 8: mid-semester break
 
-        List<RecurringWeeks.Week> ticked = RecurringWeeks.ticked(weeks);
+        List<DateHelper.RecurringWeeks.Week> ticked = DateHelper.RecurringWeeks.ticked(weeks);
         assertEquals(9, ticked.size());
         assertEquals(7, ticked.get(6).weekNo);
         assertEquals(9, ticked.get(7).weekNo); // Still Week 9, not Week 8
-        assertEquals(RecurringWeeks.addWeeks(oct(12, 10, 0), 8), ticked.get(7).start);
-        assertEquals(Arrays.asList(8), RecurringWeeks.skipped(weeks));
-        assertEquals("1, 2, 3, 4, 5, 6, 7, 9, 10", RecurringWeeks.numbers(ticked));
+        assertEquals(DateHelper.RecurringWeeks.addWeeks(oct(12, 10, 0), 8), ticked.get(7).start);
+        assertEquals(Arrays.asList(8), DateHelper.RecurringWeeks.skipped(weeks));
+        assertEquals("1, 2, 3, 4, 5, 6, 7, 9, 10", DateHelper.RecurringWeeks.numbers(ticked));
     }
 
     @Test
     public void oneEditedWeek() {
-        List<RecurringWeeks.Week> weeks =
-                RecurringWeeks.build(oct(12, 10, 0), oct(12, 12, 0), 4, null);
+        List<DateHelper.RecurringWeeks.Week> weeks =
+                DateHelper.RecurringWeeks.build(oct(12, 10, 0), oct(12, 12, 0), 4, null);
         // Replacement class: Week 2 moves from Mon 19 Oct to Wed 21 Oct, 2-4 PM
-        RecurringWeeks.edit(weeks, 2, oct(21, 14, 0), oct(21, 16, 0));
+        DateHelper.RecurringWeeks.edit(weeks, 2, oct(21, 14, 0), oct(21, 16, 0));
 
         assertTrue(weeks.get(1).changed);
         assertEquals(oct(21, 14, 0), weeks.get(1).start);
@@ -79,8 +79,8 @@ public class RecurringWeeksTest {
 
         // Rebuilding (e.g. 6 weeks instead of 4) keeps the edit and the ticks
         weeks.get(3).ticked = false;
-        List<RecurringWeeks.Week> again =
-                RecurringWeeks.build(oct(12, 10, 0), oct(12, 12, 0), 6, weeks);
+        List<DateHelper.RecurringWeeks.Week> again =
+                DateHelper.RecurringWeeks.build(oct(12, 10, 0), oct(12, 12, 0), 6, weeks);
         assertEquals(6, again.size());
         assertEquals(oct(21, 14, 0), again.get(1).start);
         assertTrue(again.get(1).changed);

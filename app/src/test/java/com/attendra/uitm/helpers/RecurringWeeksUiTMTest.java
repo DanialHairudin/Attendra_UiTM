@@ -1,4 +1,4 @@
-package com.attendra.uitm.util;
+package com.attendra.uitm.helpers;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -31,7 +31,7 @@ public class RecurringWeeksUiTMTest {
     @Before
     public void useMalaysiaTime() {
         before = TimeZone.getDefault();
-        TimeZone.setDefault(MYT); // RecurringWeeks uses Calendar.getInstance()
+        TimeZone.setDefault(MYT); // DateHelper.RecurringWeeks uses Calendar.getInstance()
     }
 
     @After
@@ -50,7 +50,7 @@ public class RecurringWeeksUiTMTest {
     }
 
     /** "Mon 28 Sep 2026 10:00-12:00" in Malaysia time. */
-    private static String text(RecurringWeeks.Week w) {
+    private static String text(DateHelper.RecurringWeeks.Week w) {
         SimpleDateFormat day = new SimpleDateFormat("EEE d MMM yyyy HH:mm", Locale.ENGLISH);
         SimpleDateFormat time = new SimpleDateFormat("HH:mm", Locale.ENGLISH);
         day.setTimeZone(MYT);
@@ -58,24 +58,24 @@ public class RecurringWeeksUiTMTest {
         return day.format(w.start) + "-" + time.format(w.end);
     }
 
-    private static List<String> texts(List<RecurringWeeks.Week> weeks) {
+    private static List<String> texts(List<DateHelper.RecurringWeeks.Week> weeks) {
         List<String> list = new ArrayList<>();
-        for (RecurringWeeks.Week w : weeks) {
+        for (DateHelper.RecurringWeeks.Week w : weeks) {
             list.add(text(w));
         }
         return list;
     }
 
     /** Unticks rows by their row number (1 = Week 1). */
-    private static void untick(List<RecurringWeeks.Week> weeks, int... rows) {
+    private static void untick(List<DateHelper.RecurringWeeks.Week> weeks, int... rows) {
         for (int row : rows) {
             weeks.get(row - 1).ticked = false;
         }
     }
 
     /** T1 setup: Monday class, Week 1 = Mon 28 Sep 2026, 15 weeks, 10:00-12:00, row 13 off. */
-    private static List<RecurringWeeks.Week> t1() {
-        List<RecurringWeeks.Week> weeks = RecurringWeeks.build(
+    private static List<DateHelper.RecurringWeeks.Week> t1() {
+        List<DateHelper.RecurringWeeks.Week> weeks = DateHelper.RecurringWeeks.build(
                 myt(2026, 9, 28, 10, 0), myt(2026, 9, 28, 12, 0), 15, null);
         untick(weeks, 13);
         return weeks;
@@ -85,7 +85,7 @@ public class RecurringWeeksUiTMTest {
 
     @Test
     public void t1_mondayClass_sept2026_breakWeekSkipped() {
-        List<RecurringWeeks.Week> weeks = t1();
+        List<DateHelper.RecurringWeeks.Week> weeks = t1();
 
         // Every row, in order (row 13 is still in the list, but unticked)
         assertEquals(Arrays.asList(
@@ -100,7 +100,7 @@ public class RecurringWeeksUiTMTest {
         assertFalse(weeks.get(12).ticked); // 21 Dec = mid-sem break
 
         // 14 sessions: first 28 Sep 2026, last Mon 4 Jan 2027, none on 21 Dec 2026
-        List<RecurringWeeks.Week> sessions = RecurringWeeks.ticked(weeks);
+        List<DateHelper.RecurringWeeks.Week> sessions = DateHelper.RecurringWeeks.ticked(weeks);
         assertEquals(14, sessions.size());
         assertEquals("Mon 28 Sep 2026 10:00-12:00", text(sessions.get(0)));
         assertEquals("Mon 4 Jan 2027 10:00-12:00", text(sessions.get(13)));
@@ -108,7 +108,7 @@ public class RecurringWeeksUiTMTest {
 
         // The year changes to 2027 correctly, and every session is 10:00-12:00 Malaysia time
         Calendar c = Calendar.getInstance(MYT);
-        for (RecurringWeeks.Week w : sessions) {
+        for (DateHelper.RecurringWeeks.Week w : sessions) {
             c.setTimeInMillis(w.start);
             assertEquals(Calendar.MONDAY, c.get(Calendar.DAY_OF_WEEK));
             assertEquals(10, c.get(Calendar.HOUR_OF_DAY));
@@ -124,21 +124,21 @@ public class RecurringWeeksUiTMTest {
 
         // The review text the lecturer sees
         assertEquals("1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15",
-                RecurringWeeks.numbers(sessions));
-        assertEquals(Arrays.asList(13), RecurringWeeks.skipped(weeks));
+                DateHelper.RecurringWeeks.numbers(sessions));
+        assertEquals(Arrays.asList(13), DateHelper.RecurringWeeks.skipped(weeks));
     }
 
     // ---------------------------------------------------------------------- T2
 
     @Test
     public void t2_fridayClass_sept2026_christmasAndNewYearSkipped() {
-        List<RecurringWeeks.Week> weeks = RecurringWeeks.build(
+        List<DateHelper.RecurringWeeks.Week> weeks = DateHelper.RecurringWeeks.build(
                 myt(2026, 10, 2, 10, 0), myt(2026, 10, 2, 12, 0), 15, null);
         assertEquals("Fri 25 Dec 2026 10:00-12:00", text(weeks.get(12)));
         assertEquals("Fri 1 Jan 2027 10:00-12:00", text(weeks.get(13)));
         untick(weeks, 13, 14);
 
-        List<RecurringWeeks.Week> sessions = RecurringWeeks.ticked(weeks);
+        List<DateHelper.RecurringWeeks.Week> sessions = DateHelper.RecurringWeeks.ticked(weeks);
         assertEquals(13, sessions.size());
         assertEquals("Fri 2 Oct 2026 10:00-12:00", text(sessions.get(0)));
         assertEquals("Fri 8 Jan 2027 10:00-12:00", text(sessions.get(12)));
@@ -154,9 +154,9 @@ public class RecurringWeeksUiTMTest {
     public void t3_editOneWeek_onlyThatRowChanges() {
         List<String> original = texts(t1());
 
-        List<RecurringWeeks.Week> weeks = t1();
+        List<DateHelper.RecurringWeeks.Week> weeks = t1();
         // Row 7 (Mon 9 Nov 2026) -> Wed 11 Nov 2026, 14:00-16:00
-        RecurringWeeks.edit(weeks, 7, myt(2026, 11, 11, 14, 0), myt(2026, 11, 11, 16, 0));
+        DateHelper.RecurringWeeks.edit(weeks, 7, myt(2026, 11, 11, 14, 0), myt(2026, 11, 11, 16, 0));
 
         assertEquals("Wed 11 Nov 2026 14:00-16:00", text(weeks.get(6)));
         assertTrue(weeks.get(6).changed); // The row shows "(changed)"
@@ -166,20 +166,20 @@ public class RecurringWeeksUiTMTest {
             assertFalse("row " + (i + 1), weeks.get(i).changed);
         }
         assertFalse(weeks.get(12).ticked); // The break week is still unticked
-        assertEquals(14, RecurringWeeks.ticked(weeks).size());
+        assertEquals(14, DateHelper.RecurringWeeks.ticked(weeks).size());
     }
 
     // ---------------------------------------------------------------------- T4
 
     @Test
     public void t4_mondayClass_march2027_aidilAdhaAndBreakSkipped() {
-        List<RecurringWeeks.Week> weeks = RecurringWeeks.build(
+        List<DateHelper.RecurringWeeks.Week> weeks = DateHelper.RecurringWeeks.build(
                 myt(2027, 3, 15, 10, 0), myt(2027, 3, 15, 12, 0), 15, null);
         assertEquals("Mon 17 May 2027 10:00-12:00", text(weeks.get(9)));
         assertEquals("Mon 31 May 2027 10:00-12:00", text(weeks.get(11)));
         untick(weeks, 10, 12);
 
-        List<RecurringWeeks.Week> sessions = RecurringWeeks.ticked(weeks);
+        List<DateHelper.RecurringWeeks.Week> sessions = DateHelper.RecurringWeeks.ticked(weeks);
         assertEquals(13, sessions.size());
         assertEquals("Mon 15 Mar 2027 10:00-12:00", text(sessions.get(0)));
         assertEquals("Mon 21 Jun 2027 10:00-12:00", text(sessions.get(12)));
@@ -195,8 +195,8 @@ public class RecurringWeeksUiTMTest {
     public void t5_numberOfWeeks_1And20Accepted() {
         long s = myt(2027, 3, 15, 10, 0);
         long e = myt(2027, 3, 15, 12, 0);
-        assertEquals(1, RecurringWeeks.build(s, e, 1, null).size());
-        assertEquals(20, RecurringWeeks.build(s, e, 20, null).size());
+        assertEquals(1, DateHelper.RecurringWeeks.build(s, e, 1, null).size());
+        assertEquals(20, DateHelper.RecurringWeeks.build(s, e, 20, null).size());
     }
 
     /**
@@ -207,19 +207,19 @@ public class RecurringWeeksUiTMTest {
     public void t5_numberOfWeeks_0And21AreClampedNotRejected() {
         long s = myt(2027, 3, 15, 10, 0);
         long e = myt(2027, 3, 15, 12, 0);
-        assertEquals(1, RecurringWeeks.build(s, e, 0, null).size());
-        assertEquals(20, RecurringWeeks.build(s, e, 21, null).size());
+        assertEquals(1, DateHelper.RecurringWeeks.build(s, e, 0, null).size());
+        assertEquals(20, DateHelper.RecurringWeeks.build(s, e, 21, null).size());
     }
 
     /** All rows unticked: no sessions. (The Time page then shows "Tick at least 1 week.") */
     @Test
     public void t5_allRowsUnticked_noSessions() {
-        List<RecurringWeeks.Week> weeks = t1();
-        for (RecurringWeeks.Week w : weeks) {
+        List<DateHelper.RecurringWeeks.Week> weeks = t1();
+        for (DateHelper.RecurringWeeks.Week w : weeks) {
             w.ticked = false;
         }
-        assertTrue(RecurringWeeks.ticked(weeks).isEmpty());
-        assertEquals(15, RecurringWeeks.skipped(weeks).size());
+        assertTrue(DateHelper.RecurringWeeks.ticked(weeks).isEmpty());
+        assertEquals(15, DateHelper.RecurringWeeks.skipped(weeks).size());
     }
 
     // ---------------------------------------------------------------------- T6
@@ -230,8 +230,8 @@ public class RecurringWeeksUiTMTest {
      */
     @Test
     public void t6_weekNumberOf28Dec2026_isRowNumber14() {
-        List<RecurringWeeks.Week> weeks = t1();
-        RecurringWeeks.Week dec28 = weeks.get(13);
+        List<DateHelper.RecurringWeeks.Week> weeks = t1();
+        DateHelper.RecurringWeeks.Week dec28 = weeks.get(13);
         assertEquals("Mon 28 Dec 2026 10:00-12:00", text(dec28));
         assertEquals(14, dec28.weekNo); // UiTM lecture week would be 13
         assertEquals(15, weeks.size()); // saved as weekTotal: "Week 14 of 15"

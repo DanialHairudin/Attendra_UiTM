@@ -26,7 +26,7 @@ import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.model.TeachingAssignment;
 import com.attendra.uitm.util.DropdownAdapter;
 import com.attendra.uitm.util.HomeRouter;
-import com.attendra.uitm.util.SemesterUtil;
+import com.attendra.uitm.helpers.DateHelper;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
@@ -116,7 +116,7 @@ public class AddTeachingClassActivity extends BaseActivity {
             if (saved != null) {
                 vm.semester = saved;
             } else {
-                vm.semester = SemesterUtil.currentSemester();
+                vm.semester = DateHelper.SemesterUtil.currentSemester();
             }
         }
         vm.load(uid);
@@ -224,7 +224,7 @@ public class AddTeachingClassActivity extends BaseActivity {
 
     /** Fills the Semester dropdown. */
     private void bindSemester() {
-        List<String> options = new ArrayList<>(SemesterUtil.options());
+        List<String> options = new ArrayList<>(DateHelper.SemesterUtil.options());
         if (!options.contains(vm.semester)) {
             options.add(0, vm.semester); // Editing an older label
         }

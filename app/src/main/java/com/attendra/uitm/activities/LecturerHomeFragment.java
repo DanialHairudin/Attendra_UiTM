@@ -25,8 +25,8 @@ import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.model.Session;
 
-import com.attendra.uitm.util.Formats;
-import com.attendra.uitm.util.Names;
+import com.attendra.uitm.helpers.DateHelper;
+import com.attendra.uitm.helpers.TextHelper;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -113,7 +113,7 @@ public class LecturerHomeFragment extends Fragment {
                 }
             }
         });
-        binding.txtDate.setText(Formats.dateLine(now()));
+        binding.txtDate.setText(DateHelper.Formats.dateLine(now()));
     }
 
     @Override
@@ -130,8 +130,8 @@ public class LecturerHomeFragment extends Fragment {
                         String name = profile.child("name").getValue(String.class);
                         if (binding == null || name == null) return;
                         binding.txtGreeting.setText(Ui.greeting(requireContext(),
-                                Names.greetingName(profile), now()));
-                        binding.btnAvatar.setText(Names.initials(name));
+                                TextHelper.Names.greetingName(profile), now()));
+                        binding.btnAvatar.setText(TextHelper.Names.initials(name));
                     }
 
                     @Override
@@ -188,7 +188,7 @@ public class LecturerHomeFragment extends Fragment {
     private void render() {
         if (binding == null) return;
         long now = now();
-        binding.txtDate.setText(Formats.dateLine(now));
+        binding.txtDate.setText(DateHelper.Formats.dateLine(now));
         autoCloseOverdue(now);
         if (!seedReady) return; // Course and room names are needed for every row
         renderLive(now);
@@ -241,7 +241,7 @@ public class LecturerHomeFragment extends Fragment {
         }
 
         binding.cardLive.setVisibility(View.VISIBLE);
-        binding.txtLiveCloses.setText(getString(R.string.closes_at, Formats.time(live.end)));
+        binding.txtLiveCloses.setText(getString(R.string.closes_at, DateHelper.Formats.time(live.end)));
         binding.txtLiveTitle.setText(live.title);
         binding.txtLiveCourse.setText(SessionText.join(SessionText.course(live),
                 SessionText.groups(live)));
@@ -382,7 +382,7 @@ public class LecturerHomeFragment extends Fragment {
     private void renderToday(long now) {
         List<Session> today = new ArrayList<>();
         for (Session s : sessions.values()) {
-            if (Formats.sameDay(s.start, now)) {
+            if (DateHelper.Formats.sameDay(s.start, now)) {
                 today.add(s);
             }
         }
@@ -413,10 +413,10 @@ public class LecturerHomeFragment extends Fragment {
             row.rowTitle.setText(s.title);
             if (s.isClub()) {
                 row.rowMeta.setText(SessionText.join(SessionText.course(s),
-                        SessionText.room(requireContext(), s), Formats.timeRange(s.start, s.end)));
+                        SessionText.room(requireContext(), s), DateHelper.Formats.timeRange(s.start, s.end)));
             } else {
                 row.rowMeta.setText(SessionText.join(SessionText.groups(s),
-                        SessionText.room(requireContext(), s), Formats.timeRange(s.start, s.end)));
+                        SessionText.room(requireContext(), s), DateHelper.Formats.timeRange(s.start, s.end)));
             }
             SessionText.statusChip(row.rowChip, s, now);
             row.getRoot().setOnClickListener(new View.OnClickListener() {

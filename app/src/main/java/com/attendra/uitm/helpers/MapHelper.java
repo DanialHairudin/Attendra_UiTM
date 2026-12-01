@@ -22,7 +22,6 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 import com.attendra.uitm.BuildConfig;
 import com.attendra.uitm.R;
-import com.attendra.uitm.util.Formats;
 import com.google.firebase.database.DataSnapshot;
 import java.io.BufferedReader;
 import java.io.File;
@@ -453,7 +452,7 @@ public final class MapHelper {
                 m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
                 m.setIcon(MapIcons.dot(ctx, MapIcons.statusColor(p.status)));
                 m.setTitle(p.name);
-                m.setSnippet(ctx.getString(label(p.status)) + " - " + Formats.time(p.time));
+                m.setSnippet(ctx.getString(label(p.status)) + " - " + DateHelper.Formats.time(p.time));
                 m.setSubDescription(ctx.getString(R.string.live_map_distance, Math.round(p.distanceM)));
                 map.getOverlays().add(m);
                 markers.put(p.uid, m);

@@ -12,8 +12,8 @@ import com.attendra.uitm.databinding.ItemAttendeeRowBinding;
 import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.AttendanceRecord;
 import com.attendra.uitm.model.Attempt;
-import com.attendra.uitm.util.Formats;
-import com.attendra.uitm.util.Names;
+import com.attendra.uitm.helpers.DateHelper;
+import com.attendra.uitm.helpers.TextHelper;
 
 /** Rows and chips for students on the Live Monitor and the Session Report. */
 public final class AttendeeText {
@@ -44,26 +44,26 @@ public final class AttendeeText {
         Context c = list.getContext();
         ItemAttendeeRowBinding row = ItemAttendeeRowBinding.inflate(
                 android.view.LayoutInflater.from(c), list, false);
-        row.rowAvatar.setText(Names.initials(p.name));
+        row.rowAvatar.setText(TextHelper.Names.initials(p.name));
         row.rowName.setText(p.name);
         String meta;
         if (r == null) {
             meta = SessionText.join(p.studentId, p.groupId);
         } else if (AttendanceRecord.METHOD_MANUAL.equals(r.method)) {
             if (r.reason == null) {
-                meta = SessionText.join(p.studentId, Formats.time(r.time),
+                meta = SessionText.join(p.studentId, DateHelper.Formats.time(r.time),
                         c.getString(R.string.manual_meta, ""));
             } else {
-                meta = SessionText.join(p.studentId, Formats.time(r.time),
+                meta = SessionText.join(p.studentId, DateHelper.Formats.time(r.time),
                         c.getString(R.string.manual_meta, r.reason));
             }
         } else if (AttendanceRecord.METHOD_AUTO.equals(r.method)) {
             meta = SessionText.join(p.studentId, p.groupId);
         } else {
             if (r.distance == null) {
-                meta = SessionText.join(p.studentId, Formats.time(r.time), null);
+                meta = SessionText.join(p.studentId, DateHelper.Formats.time(r.time), null);
             } else {
-                meta = SessionText.join(p.studentId, Formats.time(r.time), meters(c, r.distance));
+                meta = SessionText.join(p.studentId, DateHelper.Formats.time(r.time), meters(c, r.distance));
             }
         }
         row.rowMeta.setText(meta);
@@ -82,16 +82,16 @@ public final class AttendeeText {
         Context c = list.getContext();
         ItemAttendeeRowBinding row = ItemAttendeeRowBinding.inflate(
                 android.view.LayoutInflater.from(c), list, false);
-        row.rowAvatar.setText(Names.initials(p.name));
+        row.rowAvatar.setText(TextHelper.Names.initials(p.name));
         if (p.name.isEmpty()) {
             row.rowName.setText(a.uid);
         } else {
             row.rowName.setText(p.name);
         }
         if (a.distance == null) {
-            row.rowMeta.setText(SessionText.join(Formats.time(a.time), null));
+            row.rowMeta.setText(SessionText.join(DateHelper.Formats.time(a.time), null));
         } else {
-            row.rowMeta.setText(SessionText.join(Formats.time(a.time),
+            row.rowMeta.setText(SessionText.join(DateHelper.Formats.time(a.time),
                     c.getString(R.string.meters_away, (int) Math.round(a.distance))));
         }
         row.rowChip.setText(reasonLabel(a.reason));

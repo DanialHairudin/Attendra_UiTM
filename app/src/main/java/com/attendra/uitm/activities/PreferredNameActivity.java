@@ -19,8 +19,7 @@ import com.attendra.uitm.databinding.PreferredNamePageBinding;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.util.DropdownAdapter;
 import com.attendra.uitm.util.HomeRouter;
-import com.attendra.uitm.util.NameSuggestions;
-import com.attendra.uitm.util.Names;
+import com.attendra.uitm.helpers.TextHelper;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
@@ -186,7 +185,7 @@ public class PreferredNameActivity extends BaseActivity {
     /** Fills the page once the profile is loaded. */
     private void bind(String fullName, @Nullable String saved, @Nullable String savedTitle,
                       @Nullable Bundle restored) {
-        List<String> suggestions = NameSuggestions.suggest(fullName);
+        List<String> suggestions = TextHelper.NameSuggestions.suggest(fullName);
 
         // SECTION 1: what to select: the restored choice, else the saved name, else the first
         // suggestion
@@ -295,7 +294,7 @@ public class PreferredNameActivity extends BaseActivity {
     /** Title dropdown: Dr., Prof. Madya, Prof., Encik, Puan, Cik, None. */
     private void bindTitles() {
         List<String> labels = new ArrayList<>();
-        for (String t : Names.LECTURER_TITLES) {
+        for (String t : TextHelper.Names.LECTURER_TITLES) {
             labels.add(titleLabel(t));
         }
         binding.inputTitle.setAdapter(new DropdownAdapter(this, labels));
@@ -303,7 +302,7 @@ public class PreferredNameActivity extends BaseActivity {
         binding.inputTitle.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View v, int position, long id) {
-                title = Names.LECTURER_TITLES.get(position);
+                title = TextHelper.Names.LECTURER_TITLES.get(position);
                 updatePreview();
             }
         });
@@ -323,9 +322,9 @@ public class PreferredNameActivity extends BaseActivity {
         if (!otherSelected) return choice;
         CharSequence typed = binding.inputOther.getText();
         if (typed == null) {
-            return NameSuggestions.validOther("");
+            return TextHelper.NameSuggestions.validOther("");
         }
-        return NameSuggestions.validOther(typed.toString());
+        return TextHelper.NameSuggestions.validOther(typed.toString());
     }
 
     /** "Good morning, Dr. Aina" for lecturers, "Hi, Danial" for students. */
@@ -337,9 +336,9 @@ public class PreferredNameActivity extends BaseActivity {
         }
         String shown;
         if (lecturer) {
-            shown = Names.greetingName(null, name, title);
+            shown = TextHelper.Names.greetingName(null, name, title);
         } else {
-            shown = Names.greetingName(null, name, null);
+            shown = TextHelper.Names.greetingName(null, name, null);
         }
         if (lecturer) {
             binding.txtPreview.setText(Ui.greeting(this, shown, System.currentTimeMillis()));

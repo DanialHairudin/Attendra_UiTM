@@ -6,7 +6,7 @@ import androidx.annotation.StringRes;
 
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.helpers.MapHelper;
-import com.attendra.uitm.util.ThemePrefs;
+import com.attendra.uitm.helpers.SettingsHelper;
 import com.google.firebase.auth.FirebaseAuth;
 
 /** Custom Application class. */
@@ -25,7 +25,7 @@ public class AttendraApp extends Application {
         }
         // OpenStreetMap setup (User-Agent, tile cache folder) before any map is shown.
         MapHelper.OsmSetup.init(this);
-        ThemePrefs.apply(ThemePrefs.get(this));
+        SettingsHelper.ThemePrefs.apply(SettingsHelper.ThemePrefs.get(this));
     }
 
     /** Reads a message from res/values/strings.xml. */

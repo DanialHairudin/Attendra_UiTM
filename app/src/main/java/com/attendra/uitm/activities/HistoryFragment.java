@@ -30,7 +30,7 @@ import com.attendra.uitm.databinding.HistoryPageBinding;
 import com.attendra.uitm.databinding.ItemHistoryRowBinding;
 import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.Session;
-import com.attendra.uitm.util.Formats;
+import com.attendra.uitm.helpers.DateHelper;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
@@ -256,7 +256,7 @@ public class HistoryFragment extends Fragment {
     /** True if the session fits the chosen filter. */
     private boolean matches(Session s, long now) {
         if (F_WEEK.equals(filter)) {
-            long weekStart = Formats.startOfWeek(now);
+            long weekStart = DateHelper.Formats.startOfWeek(now);
             return s.start >= weekStart && s.start < weekStart + SessionHelper.Sessions.ONE_WEEK_MS;
         }
         if (F_UPCOMING.equals(filter)) {
@@ -280,8 +280,8 @@ public class HistoryFragment extends Fragment {
     private void addRow(Session s) {
         ItemHistoryRowBinding row = ItemHistoryRowBinding.inflate(getLayoutInflater(),
                 binding.listSessions, false);
-        row.rowDay.setText(Formats.dayOfMonth(s.start));
-        row.rowMonth.setText(Formats.shortMonth(s.start));
+        row.rowDay.setText(DateHelper.Formats.dayOfMonth(s.start));
+        row.rowMonth.setText(DateHelper.Formats.shortMonth(s.start));
         if (s.isClub()) {
             row.rowTitle.setText(SessionText.join(null, s.title));
         } else {
@@ -307,7 +307,7 @@ public class HistoryFragment extends Fragment {
             } else if (c[1] == 0) {
                 row.rowChip.setText(getString(R.string.dash));
             } else {
-                row.rowChip.setText(getString(R.string.percent, Formats.percent(c[0], c[1])));
+                row.rowChip.setText(getString(R.string.percent, DateHelper.Formats.percent(c[0], c[1])));
             }
         }
         row.getRoot().setOnClickListener(new View.OnClickListener() {
@@ -382,7 +382,7 @@ public class HistoryFragment extends Fragment {
                         String body = SessionText.join(SessionText.course(s),
                                 SessionText.room(requireContext(), s),
                                 getString(R.string.notify_body_time,
-                                        Formats.timeRange(start, end)));
+                                        DateHelper.Formats.timeRange(start, end)));
                         // SECTION 2: save (the listener redraws the row)
                         new SessionHelper.Sessions().moveWeek(s, start, end, body, new Callback<Void>() {
                             @Override

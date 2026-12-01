@@ -12,7 +12,7 @@ import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.databinding.StudentMainPageBinding;
 import com.attendra.uitm.model.Registration;
-import com.attendra.uitm.util.NotificationPrefs;
+import com.attendra.uitm.helpers.SettingsHelper;
 import com.google.android.material.badge.BadgeDrawable;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
@@ -102,7 +102,7 @@ public class StudentMainActivity extends MainTabsActivity {
     /** Shows or hides the badge; also called by Settings when the switch changes. */
     public void refreshBadge() {
         if (nav == null) return;
-        if (unread == 0 || !NotificationPrefs.isOn(this)) {
+        if (unread == 0 || !SettingsHelper.NotificationPrefs.isOn(this)) {
             nav.removeBadge(R.id.nav_notifications);
             return;
         }

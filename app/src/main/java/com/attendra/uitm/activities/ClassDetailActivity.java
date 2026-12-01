@@ -18,9 +18,9 @@ import com.attendra.uitm.databinding.ItemPersonRowBinding;
 import com.attendra.uitm.databinding.ItemSessionRowBinding;
 import com.attendra.uitm.model.Course;
 import com.attendra.uitm.model.Session;
-import com.attendra.uitm.util.Formats;
+import com.attendra.uitm.helpers.DateHelper;
 import com.attendra.uitm.util.HomeRouter;
-import com.attendra.uitm.util.Names;
+import com.attendra.uitm.helpers.TextHelper;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -288,8 +288,8 @@ public class ClassDetailActivity extends BaseActivity {
                     binding.listSessions, false);
             row.rowIcon.setImageResource(SessionText.icon(s));
             row.rowTitle.setText(s.title);
-            row.rowMeta.setText(SessionText.join(Formats.shortDate(s.start),
-                    Formats.timeRange(s.start, s.end), SessionText.room(this, s)));
+            row.rowMeta.setText(SessionText.join(DateHelper.Formats.shortDate(s.start),
+                    DateHelper.Formats.timeRange(s.start, s.end), SessionText.room(this, s)));
             SessionText.statusChip(row.rowChip, s, now);
             row.getRoot().setClickable(false);
             row.getRoot().setBackground(null);
@@ -343,7 +343,7 @@ public class ClassDetailActivity extends BaseActivity {
             } else {
                 name = s.name;
             }
-            row.personAvatar.setText(Names.initials(name));
+            row.personAvatar.setText(TextHelper.Names.initials(name));
             row.personName.setText(name);
             row.personMeta.setText(SessionText.join(s.studentId, groupId));
             Ui.addRow(binding.listStudents, row.getRoot());

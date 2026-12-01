@@ -19,7 +19,7 @@ import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.databinding.NotificationsPageBinding;
 import com.attendra.uitm.databinding.ItemNotificationRowBinding;
 import com.attendra.uitm.model.Session;
-import com.attendra.uitm.util.Formats;
+import com.attendra.uitm.helpers.DateHelper;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
@@ -368,11 +368,11 @@ public class NotificationsFragment extends Fragment {
     /** "2:00 PM" today, "Yesterday", otherwise "12 Oct". */
     private String when(long time, long now) {
         if (time == 0) return "";
-        if (Formats.sameDay(time, now)) return Formats.time(time);
-        if (Formats.sameDay(time, now - 24L * 60 * 60 * 1000)) {
+        if (DateHelper.Formats.sameDay(time, now)) return DateHelper.Formats.time(time);
+        if (DateHelper.Formats.sameDay(time, now - 24L * 60 * 60 * 1000)) {
             return getString(R.string.notifications_yesterday);
         }
-        return Formats.shortDate(time);
+        return DateHelper.Formats.shortDate(time);
     }
 
     /** Marks it as read and opens its session. */

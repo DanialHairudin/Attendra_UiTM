@@ -15,8 +15,7 @@ import androidx.annotation.Nullable;
 import com.attendra.uitm.R;
 import com.attendra.uitm.databinding.ItemWeekRowBinding;
 import com.attendra.uitm.databinding.WhenStepPageBinding;
-import com.attendra.uitm.util.Formats;
-import com.attendra.uitm.util.RecurringWeeks;
+import com.attendra.uitm.helpers.DateHelper;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.datepicker.CalendarConstraints;
@@ -111,7 +110,7 @@ public class WhenStepFragment extends BaseStepFragment {
 
         // SECTION 2: the spinner, 1 ... 20 weeks (default 14)
         List<String> labels = new ArrayList<>();
-        for (int n = RecurringWeeks.MIN_WEEKS; n <= RecurringWeeks.MAX_WEEKS; n++) {
+        for (int n = DateHelper.RecurringWeeks.MIN_WEEKS; n <= DateHelper.RecurringWeeks.MAX_WEEKS; n++) {
             labels.add(String.valueOf(n));
         }
         ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(),
@@ -119,11 +118,11 @@ public class WhenStepFragment extends BaseStepFragment {
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         binding.spinnerWeeks.setSaveEnabled(false);
         binding.spinnerWeeks.setAdapter(adapter);
-        binding.spinnerWeeks.setSelection(vm().weekCount - RecurringWeeks.MIN_WEEKS);
+        binding.spinnerWeeks.setSelection(vm().weekCount - DateHelper.RecurringWeeks.MIN_WEEKS);
         binding.spinnerWeeks.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View v, int position, long id) {
-                int count = position + RecurringWeeks.MIN_WEEKS;
+                int count = position + DateHelper.RecurringWeeks.MIN_WEEKS;
                 if (count == vm().weekCount) return; // Called once when the page opens
                 vm().weekCount = count;
                 render();
@@ -148,7 +147,7 @@ public class WhenStepFragment extends BaseStepFragment {
 
         // SECTION 1: draw the rows (render() rebuilt them; ticks and edits are kept)
         binding.listWeeks.removeAllViews();
-        for (RecurringWeeks.Week week : vm.weeks) {
+        for (DateHelper.RecurringWeeks.Week week : vm.weeks) {
             ItemWeekRowBinding row = ItemWeekRowBinding.inflate(getLayoutInflater(),
                     binding.listWeeks, false);
 
@@ -169,7 +168,7 @@ public class WhenStepFragment extends BaseStepFragment {
             String when = getString(R.string.repeat_week_when,
                     new SimpleDateFormat("EEE d MMM yyyy", Locale.ENGLISH)
                             .format(new Date(week.start)),
-                    Formats.timeRange(week.start, week.end));
+                    DateHelper.Formats.timeRange(week.start, week.end));
             if (week.changed) {
                 when = getString(R.string.repeat_week_changed, when);
             }
@@ -201,7 +200,7 @@ public class WhenStepFragment extends BaseStepFragment {
                                     Snackbar.LENGTH_LONG).show();
                             return;
                         }
-                        RecurringWeeks.edit(vm().weeks, weekNo, newStart, newEnd);
+                        DateHelper.RecurringWeeks.edit(vm().weeks, weekNo, newStart, newEnd);
                         render();
                     }
                 });
@@ -306,13 +305,13 @@ public class WhenStepFragment extends BaseStepFragment {
         vm.refreshWeeks(); // Week 1 date, times or number of weeks may have changed
         binding.inputDate.setText(new SimpleDateFormat("EEE, d MMM yyyy", Locale.ENGLISH)
                 .format(new Date(vm.day)));
-        binding.inputStart.setText(Formats.time(vm.startTime()));
-        binding.inputEnd.setText(Formats.time(vm.endTime()));
+        binding.inputStart.setText(DateHelper.Formats.time(vm.startTime()));
+        binding.inputEnd.setText(DateHelper.Formats.time(vm.endTime()));
 
         renderError();
         renderRepeat();
         binding.txtTimeNote.setText(getString(R.string.when_note,
-                Formats.time(vm.lateAfterTime()), Formats.time(vm.endTime())));
+                DateHelper.Formats.time(vm.lateAfterTime()), DateHelper.Formats.time(vm.endTime())));
         if (isAdded() && getView() != null) {
             refreshContinue();
         }
@@ -341,7 +340,7 @@ public class WhenStepFragment extends BaseStepFragment {
             return null;
         }
         // Repeat weekly: check every ticked week (each may have its own time after Edit).
-        for (RecurringWeeks.Week w : vm.tickedWeeks()) {
+        for (DateHelper.RecurringWeeks.Week w : vm.tickedWeeks()) {
             if (w.end <= now) return getString(R.string.repeat_week_over, w.weekNo);
             if (vm.lateAfterIn(w) >= w.end) return getString(R.string.repeat_week_late, w.weekNo);
         }

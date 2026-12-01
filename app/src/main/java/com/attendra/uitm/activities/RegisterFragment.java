@@ -23,7 +23,7 @@ import com.attendra.uitm.model.Group;
 import com.attendra.uitm.model.Programme;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.util.DropdownAdapter;
-import com.attendra.uitm.util.Validators;
+import com.attendra.uitm.helpers.TextHelper;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
@@ -374,28 +374,28 @@ public class RegisterFragment extends Fragment {
         r.name = text(binding.inputName.getText()).replaceAll("\\s+", " ");
         r.email = text(binding.inputEmail.getText()).toLowerCase(Locale.ROOT);
         String phoneInput = text(binding.inputPhone.getText());
-        r.phone = "+60" + Validators.phoneDigits(phoneInput);
+        r.phone = "+60" + TextHelper.Validators.phoneDigits(phoneInput);
         r.password = raw(binding.inputPassword.getText());
         String confirm = raw(binding.inputConfirm.getText());
         r.clubIds.addAll(vm.selectedClubs);
 
         // SECTION 2: check them. Each check puts its message under the field (or clears it when OK).
         TextInputLayout firstError = null;
-        firstError = check(binding.layoutName, Validators.name(r.name), firstError);
+        firstError = check(binding.layoutName, TextHelper.Validators.name(r.name), firstError);
         if (r.isStudent()) {
             r.studentId = text(binding.inputStudentId.getText());
-            firstError = check(binding.layoutStudentId, Validators.studentId(r.studentId), firstError);
+            firstError = check(binding.layoutStudentId, TextHelper.Validators.studentId(r.studentId), firstError);
         } else {
             r.staffId = text(binding.inputStaffId.getText()).toUpperCase(Locale.ROOT);
-            firstError = check(binding.layoutStaffId, Validators.staffId(r.staffId), firstError);
+            firstError = check(binding.layoutStaffId, TextHelper.Validators.staffId(r.staffId), firstError);
         }
-        firstError = check(binding.layoutEmail, Validators.registerEmail(r.email, r.role), firstError);
-        firstError = check(binding.layoutPhone, Validators.phone(phoneInput), firstError);
+        firstError = check(binding.layoutEmail, TextHelper.Validators.registerEmail(r.email, r.role), firstError);
+        firstError = check(binding.layoutPhone, TextHelper.Validators.phone(phoneInput), firstError);
         if (r.isStudent()) {
             firstError = checkAcademic(r, firstError);
         }
-        firstError = check(binding.layoutPassword, Validators.password(r.password), firstError);
-        firstError = check(binding.layoutConfirm, Validators.confirmPassword(r.password, confirm),
+        firstError = check(binding.layoutPassword, TextHelper.Validators.password(r.password), firstError);
+        firstError = check(binding.layoutConfirm, TextHelper.Validators.confirmPassword(r.password, confirm),
                 firstError);
 
         // SECTION 3: stop at the first error, or create the account
