@@ -36,7 +36,7 @@ import com.attendra.uitm.model.Attempt;
 import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.AttendanceRecord;
 import com.attendra.uitm.model.Session;
-import com.attendra.uitm.util.Formats;
+import com.attendra.uitm.helpers.DateHelper;
 import com.google.android.gms.location.CurrentLocationRequest;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
@@ -343,7 +343,7 @@ public class CheckInActivity extends BaseActivity {
             binding.btnCheckIn.setVisibility(View.GONE);
         }
         binding.txtType.setText(SessionTypes.name(session.type));
-        binding.txtTimeRange.setText(Formats.timeRange(session.start, session.end));
+        binding.txtTimeRange.setText(DateHelper.Formats.timeRange(session.start, session.end));
         binding.txtTitle.setText(session.title);
         binding.txtCourse.setText(SessionText.course(session));
         binding.txtVenue.setText(SessionText.room(this, session));
@@ -454,7 +454,7 @@ public class CheckInActivity extends BaseActivity {
         }
         long now = serverNow();
         if (now < session.start) {
-            binding.txtClosesIn.setText(getString(R.string.opens_at, Formats.time(session.start)));
+            binding.txtClosesIn.setText(getString(R.string.opens_at, DateHelper.Formats.time(session.start)));
         } else if (now < session.end && session.isOpen()) {
             long secs = (session.end - now) / 1000;
             String left;
@@ -760,11 +760,11 @@ public class CheckInActivity extends BaseActivity {
                 } else if (session.isOpen() && serverNow() < session.start) {
                     fillState(R.drawable.ic_clock, R.string.state_not_open_title,
                             getString(R.string.state_not_open_body, session.title,
-                                    Formats.time(session.start)), R.string.back_to_home);
+                                    DateHelper.Formats.time(session.start)), R.string.back_to_home);
                 } else {
                     fillState(R.drawable.ic_clock, R.string.state_closed_title,
                             getString(R.string.state_closed_body, session.title,
-                                    Formats.time(session.end)), R.string.back_to_home);
+                                    DateHelper.Formats.time(session.end)), R.string.back_to_home);
                 }
                 binding.state.stateSecondary.setVisibility(View.GONE);
                 break;

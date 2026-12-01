@@ -9,8 +9,6 @@ import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.AttendanceRecord;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.model.Session;
-import com.attendra.uitm.util.Formats;
-import com.attendra.uitm.util.RecurringWeeks;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -87,7 +85,7 @@ public final class SessionHelper {
          * bodyStart = "ICT602 - BK-01"; each week adds its own "Check in 10:00 AM - 12:00 PM".
          */
         // Idea: Moodle Attendance "Repeat the session above as follows" (idea only, no code copied) - https://github.com/danmarsden/moodle-mod_attendance
-        public void createSeries(Session s, List<RecurringWeeks.Week> weeks, String title,
+        public void createSeries(Session s, List<DateHelper.RecurringWeeks.Week> weeks, String title,
                                  String bodyStart, Callback<String> callback) {
             TestAccountsHelper.TestWorld.mine(Registration.ROLE_LECTURER, new Callback<Boolean>() {
                 @Override
@@ -115,7 +113,7 @@ public final class SessionHelper {
     
         /** Saves the series and all its sessions with one write. Answers the first session's ID. */
         // Based on: Firebase docs "Read and Write Data on Android" (updateChildren) - https://firebase.google.com/docs/database/android/read-and-write
-        private void writeSeries(Session s, List<RecurringWeeks.Week> weeks, Set<String> students,
+        private void writeSeries(Session s, List<DateHelper.RecurringWeeks.Week> weeks, Set<String> students,
                                  String title, String bodyStart, Callback<String> callback) {
             // SECTION 1: build the series
             Map<String, Object> updates = new HashMap<>();
@@ -127,7 +125,7 @@ public final class SessionHelper {
             // Same groups, venue and radius for all. Late = the same minutes after each start.
             long lateMinutes = s.lateAfter - s.start;
             String firstId = null;
-            for (RecurringWeeks.Week w : RecurringWeeks.ticked(weeks)) {
+            for (DateHelper.RecurringWeeks.Week w : DateHelper.RecurringWeeks.ticked(weeks)) {
                 s.start = w.start;
                 s.end = w.end;
                 s.lateAfter = w.start + lateMinutes;
@@ -137,7 +135,7 @@ public final class SessionHelper {
                     firstId = id;
                 }
                 String body = SessionText.join(bodyStart,
-                        str(R.string.notify_body_time, Formats.timeRange(w.start, w.end)));
+                        str(R.string.notify_body_time, DateHelper.Formats.timeRange(w.start, w.end)));
                 addSession(updates, id, s, students, title, body);
             }
     
@@ -157,9 +155,9 @@ public final class SessionHelper {
         }
     
         /** The fields saved in sessionSeries/{seriesId}. */
-        private static Map<String, Object> seriesValues(Session s, List<RecurringWeeks.Week> weeks) {
+        private static Map<String, Object> seriesValues(Session s, List<DateHelper.RecurringWeeks.Week> weeks) {
             Map<String, Object> skipped = new HashMap<>();
-            for (int week : RecurringWeeks.skipped(weeks)) {
+            for (int week : DateHelper.RecurringWeeks.skipped(weeks)) {
                 skipped.put("w" + week, true);
             }
             Map<String, Object> series = new HashMap<>();
@@ -238,14 +236,14 @@ public final class SessionHelper {
             String body;
             if (weeks.size() == 1) {
                 body = str(R.string.notify_cancelled_body,
-                        str(R.string.repeat_week, (int) first.weekNo), Formats.shortDate(first.start));
+                        str(R.string.repeat_week, (int) first.weekNo), DateHelper.Formats.shortDate(first.start));
             } else {
                 List<Integer> numbers = new ArrayList<>();
                 for (Session s : weeks) {
                     numbers.add((int) s.weekNo);
                 }
                 Collections.sort(numbers);
-                body = str(R.string.notify_cancelled_many, RecurringWeeks.join(numbers));
+                body = str(R.string.notify_cancelled_many, DateHelper.RecurringWeeks.join(numbers));
             }
             Map<String, Object> n = new HashMap<>();
             n.put("title", str(R.string.notify_cancelled_title, first.title));

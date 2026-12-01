@@ -1,6 +1,6 @@
 package com.attendra.uitm.model;
 
-import com.attendra.uitm.util.Formats;
+import com.attendra.uitm.helpers.DateHelper;
 
 /**
  * Values stored in attendance/{sid}/{uid}, studentAttendance/{uid}/{sid} and
@@ -34,7 +34,7 @@ public final class Attendance {
      * limit never sees the limit itself: 79.6% is shown as 79%, not 80%.
      */
     public static int percent(int attended, int total) {
-        int percent = Formats.percent(attended, total);
+        int percent = DateHelper.Formats.percent(attended, total);
         if (belowLimit(attended, total) && percent >= ATTENDANCE_LIMIT) {
             percent = ATTENDANCE_LIMIT - 1;
         }

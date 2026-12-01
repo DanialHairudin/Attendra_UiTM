@@ -24,7 +24,7 @@ import com.attendra.uitm.databinding.ItemSessionRowBinding;
 import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.Course;
 import com.attendra.uitm.model.Session;
-import com.attendra.uitm.util.Formats;
+import com.attendra.uitm.helpers.DateHelper;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
@@ -243,7 +243,7 @@ public class MyAttendanceFragment extends Fragment {
         if (total == 0) {
             binding.txtOverallPct.setText(getString(R.string.dash));
         } else {
-            binding.txtOverallPct.setText(getString(R.string.percent, Formats.percent(present + late,
+            binding.txtOverallPct.setText(getString(R.string.percent, DateHelper.Formats.percent(present + late,
                     total)));
         }
         binding.chipPresent.setText(getString(R.string.n_present, present));
@@ -375,11 +375,11 @@ public class MyAttendanceFragment extends Fragment {
         row.rowTitle.setText(s.title);
         if (isHidden) {
             row.rowMeta.setText(SessionText.join(SessionText.course(s),
-                    Formats.shortDate(s.start), Formats.time(s.start),
+                    DateHelper.Formats.shortDate(s.start), DateHelper.Formats.time(s.start),
                             getString(R.string.hidden_label)));
         } else {
             row.rowMeta.setText(SessionText.join(SessionText.course(s),
-                    Formats.shortDate(s.start), Formats.time(s.start), null));
+                    DateHelper.Formats.shortDate(s.start), DateHelper.Formats.time(s.start), null));
         }
         AttendeeText.statusChip(row.rowChip, all.get(s.id).status);
         if (isHidden) {

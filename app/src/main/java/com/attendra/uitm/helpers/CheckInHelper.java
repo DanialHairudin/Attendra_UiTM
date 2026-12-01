@@ -6,7 +6,6 @@ import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.AttendanceRecord;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.model.Session;
-import com.attendra.uitm.util.SemesterUtil;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.ServerValue;
 import java.util.ArrayList;
@@ -459,7 +458,7 @@ public final class CheckInHelper {
                         Session s = snapshot.getValue(Session.class);
                         if (s != null && Session.STATUS_CLOSED.equals(s.status)
                                 && lecturerUid.equals(s.lecturerUid) && courseId.equals(s.courseId)
-                                && semester.equals(SemesterUtil.semesterOf(s.start))) {
+                                && semester.equals(DateHelper.SemesterUtil.semesterOf(s.start))) {
                             recordPaths.add("attendance/" + snapshot.getKey());
                         }
                     }
@@ -584,7 +583,7 @@ public final class CheckInHelper {
     
         /** Counts the course, then reads the last alert of every student in the group. */
         private void alertCounts(Session s, String groupId, Set<String> students, Runnable next) {
-            countCourse(s.lecturerUid, s.courseId, groupId, SemesterUtil.semesterOf(s.start),
+            countCourse(s.lecturerUid, s.courseId, groupId, DateHelper.SemesterUtil.semesterOf(s.start),
                     new Callback<Map<String, int[]>>() {
                         @Override
                         public void onSuccess(Map<String, int[]> counts) {

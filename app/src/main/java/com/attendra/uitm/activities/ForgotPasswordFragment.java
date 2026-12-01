@@ -15,7 +15,7 @@ import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.databinding.ForgotPasswordPageBinding;
-import com.attendra.uitm.util.Validators;
+import com.attendra.uitm.helpers.TextHelper;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.Locale;
@@ -55,7 +55,7 @@ public class ForgotPasswordFragment extends Fragment {
     /** Checks the email, then sends the reset link. */
     private void send() {
         String email = text(binding.inputEmail.getText()).toLowerCase(Locale.ROOT);
-        String error = Validators.email(email);
+        String error = TextHelper.Validators.email(email);
         binding.layoutEmail.setError(error);
         if (error != null) return;
 

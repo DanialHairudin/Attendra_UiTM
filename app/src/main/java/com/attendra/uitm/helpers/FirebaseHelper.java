@@ -8,7 +8,6 @@ import androidx.annotation.Nullable;
 import com.attendra.uitm.BuildConfig;
 import com.attendra.uitm.R;
 import com.attendra.uitm.model.Registration;
-import com.attendra.uitm.util.NameSuggestions;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
@@ -726,7 +725,7 @@ public final class FirebaseHelper {
                             }
                             // {{NAME}} is the first name suggestion ("Danial"): no preferred name
                             // exists yet at this point.
-                            saveAndSend(uid, role, NameSuggestions.first(name), email, callback);
+                            saveAndSend(uid, role, TextHelper.NameSuggestions.first(name), email, callback);
                         }
     
                         @Override

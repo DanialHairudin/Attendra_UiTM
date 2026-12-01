@@ -27,7 +27,7 @@ import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.Attempt;
 import com.attendra.uitm.model.Session;
 import com.attendra.uitm.util.DropdownAdapter;
-import com.attendra.uitm.util.Formats;
+import com.attendra.uitm.helpers.DateHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -392,9 +392,9 @@ public class LiveMonitorActivity extends BaseActivity {
         }
         if (!s.isOpen()) {
             binding.txtCountdown.setText(R.string.dash);
-            binding.txtCountdownLabel.setText(getString(R.string.closed_at, Formats.time(s.end)));
+            binding.txtCountdownLabel.setText(getString(R.string.closed_at, DateHelper.Formats.time(s.end)));
         } else if (now < s.start) {
-            binding.txtCountdown.setText(Formats.time(s.start));
+            binding.txtCountdown.setText(DateHelper.Formats.time(s.start));
             binding.txtCountdownLabel.setText(R.string.countdown_opens);
         } else if (now < s.end) {
             binding.txtCountdown.setText(clock(s.end - now));
@@ -519,7 +519,7 @@ public class LiveMonitorActivity extends BaseActivity {
                 busy = false;
                 Session now = watcher.session;
                 if (now != null) {
-                    showMessage(getString(R.string.more_time_done, Formats.time(now.end)));
+                    showMessage(getString(R.string.more_time_done, DateHelper.Formats.time(now.end)));
                 }
             }
 

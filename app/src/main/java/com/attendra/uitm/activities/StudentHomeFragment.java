@@ -25,8 +25,8 @@ import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.Course;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.model.Session;
-import com.attendra.uitm.util.Formats;
-import com.attendra.uitm.util.Names;
+import com.attendra.uitm.helpers.DateHelper;
+import com.attendra.uitm.helpers.TextHelper;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -86,7 +86,7 @@ public class StudentHomeFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         Ui.setEmpty(binding.emptyCourses, R.drawable.ic_chart,
                 R.string.empty_courses_title, R.string.empty_courses_body);
-        binding.txtDate.setText(Formats.dateLine(System.currentTimeMillis()));
+        binding.txtDate.setText(DateHelper.Formats.dateLine(System.currentTimeMillis()));
         binding.btnAvatar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -182,8 +182,8 @@ public class StudentHomeFragment extends Fragment {
                         String name = profile.child("name").getValue(String.class);
                         if (binding != null && name != null) {
                             binding.txtGreeting.setText(getString(R.string.greeting_student,
-                                    Names.greetingName(profile)));
-                            binding.btnAvatar.setText(Names.initials(name));
+                                    TextHelper.Names.greetingName(profile)));
+                            binding.btnAvatar.setText(TextHelper.Names.initials(name));
                         }
                         // Follow the sessions of the student's (current) group.
                         String groupId = profile.child("groupId").getValue(String.class);
@@ -300,7 +300,7 @@ public class StudentHomeFragment extends Fragment {
     private void render() {
         if (binding == null || !seedReady) return;
         long now = System.currentTimeMillis();
-        binding.txtDate.setText(Formats.dateLine(now));
+        binding.txtDate.setText(DateHelper.Formats.dateLine(now));
         renderOpenSession(now);
         renderOverall();
         renderCourses();
@@ -321,7 +321,7 @@ public class StudentHomeFragment extends Fragment {
             return;
         }
         binding.cardOpen.setVisibility(View.VISIBLE);
-        binding.txtOpenCloses.setText(getString(R.string.closes_at, Formats.time(open.end)));
+        binding.txtOpenCloses.setText(getString(R.string.closes_at, DateHelper.Formats.time(open.end)));
         binding.txtOpenTitle.setText(open.title);
         binding.txtOpenMeta.setText(SessionText.join(SessionText.course(open),
                 SessionText.room(requireContext(), open)));
@@ -395,7 +395,7 @@ public class StudentHomeFragment extends Fragment {
             }
         }
         binding.txtOverallPct.setText(getString(R.string.percent,
-                Formats.percent(attended, total)));
+                DateHelper.Formats.percent(attended, total)));
         binding.txtOverallDetail.setText(getResources().getQuantityString(R.plurals.overall_detail, total, attended, total));
     }
 
@@ -455,7 +455,7 @@ public class StudentHomeFragment extends Fragment {
     /** Adds the row of one course. */
     private void addCourseRow(Map<String, int[]> perCourse, String courseId) {
         int[] counts = perCourse.get(courseId);
-        int pct = Formats.percent(counts[0], counts[1]);
+        int pct = DateHelper.Formats.percent(counts[0], counts[1]);
         ItemCourseRowBinding row = ItemCourseRowBinding.inflate(getLayoutInflater(),
                 binding.listCourses, false);
         row.courseTitle.setText(label(courseId));

@@ -7,7 +7,6 @@ import com.attendra.uitm.model.Group;
 import com.attendra.uitm.model.Programme;
 import com.attendra.uitm.model.TeachingAssignment;
 import com.attendra.uitm.model.Venue;
-import com.attendra.uitm.util.SemesterUtil;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.ServerValue;
@@ -71,7 +70,7 @@ public final class ClassHelper {
         public static List<TeachingAssignment> current(List<TeachingAssignment> all) {
             List<TeachingAssignment> list = new ArrayList<>();
             for (TeachingAssignment a : all) {
-                if (SemesterUtil.isCurrent(a.semester)) {
+                if (DateHelper.SemesterUtil.isCurrent(a.semester)) {
                     list.add(a);
                 }
             }

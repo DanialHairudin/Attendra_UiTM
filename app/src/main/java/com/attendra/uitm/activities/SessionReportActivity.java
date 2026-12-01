@@ -23,9 +23,8 @@ import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.Attempt;
 import com.attendra.uitm.model.AttendanceRecord;
 import com.attendra.uitm.model.Session;
-import com.attendra.uitm.util.Csv;
-import com.attendra.uitm.util.Formats;
-import com.attendra.uitm.util.SemesterUtil;
+import com.attendra.uitm.helpers.TextHelper;
+import com.attendra.uitm.helpers.DateHelper;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -127,7 +126,7 @@ public class SessionReportActivity extends BaseActivity {
     private void openSummary() {
         Session s = watcher.session;
         if (s == null || s.isClub()) return;
-        String semester = SemesterUtil.semesterOf(s.start);
+        String semester = DateHelper.SemesterUtil.semesterOf(s.start);
         List<String> groups = s.groupIds();
         if (groups.size() == 1) {
             SemesterSummaryActivity.open(this, s.courseId, groups.get(0), semester);
@@ -227,7 +226,7 @@ public class SessionReportActivity extends BaseActivity {
             binding.btnSummary.setVisibility(View.VISIBLE);
         }
         binding.txtMeta.setText(SessionText.join(SessionText.course(s), SessionText.groups(s),
-                Formats.shortDate(s.start) + ", " + Formats.timeRange(s.start, s.end)));
+                DateHelper.Formats.shortDate(s.start) + ", " + DateHelper.Formats.timeRange(s.start, s.end)));
         binding.btnShareCsv.setEnabled(watcher.ready());
         if (s.isOpen()) {
             binding.btnMore.setVisibility(View.GONE);
@@ -255,7 +254,7 @@ public class SessionReportActivity extends BaseActivity {
         // Everyone who may attend: before closing, "Not yet" students count as not attended.
         int total = watcher.eligible().size();
         int attended = present + late;
-        int pct = Formats.percent(attended, total);
+        int pct = DateHelper.Formats.percent(attended, total);
         if (total == 0) {
             binding.txtPct.setText(getString(R.string.dash));
         } else {
@@ -339,12 +338,12 @@ public class SessionReportActivity extends BaseActivity {
         if (s == null || !watcher.ready()) return;
 
         // SECTION 1: build the CSV text
-        Csv csv = buildCsv(s);
+        TextHelper.Csv csv = buildCsv(s);
 
         // SECTION 2: write it to a file
-        String date = Formats.isoDateTime(s.start).substring(0, 10); // yyyy-MM-dd
+        String date = DateHelper.Formats.isoDateTime(s.start).substring(0, 10); // yyyy-MM-dd
         File dir = new File(getCacheDir(), "reports");
-        File file = new File(dir, Csv.fileName(SessionText.join(
+        File file = new File(dir, TextHelper.Csv.fileName(SessionText.join(
                 SessionText.course(s), s.title, date).replace(" - ", "_")));
         try {
             if (!dir.exists() && !dir.mkdirs()) throw new IOException("mkdirs " + dir);
@@ -370,8 +369,8 @@ public class SessionReportActivity extends BaseActivity {
     }
 
     /** One CSV line per eligible student, sorted by name. */
-    private Csv buildCsv(Session s) {
-        Csv csv = new Csv().row(getResources().getStringArray(R.array.csv_columns));
+    private TextHelper.Csv buildCsv(Session s) {
+        TextHelper.Csv csv = new TextHelper.Csv().row(getResources().getStringArray(R.array.csv_columns));
         List<String> uids = new ArrayList<>(watcher.eligible());
         Collections.sort(uids, new Comparator<String>() {
             @Override
@@ -396,7 +395,7 @@ public class SessionReportActivity extends BaseActivity {
             String reason = "";
             if (r != null) {
                 status = r.status;
-                time = Formats.isoDateTime(r.time);
+                time = DateHelper.Formats.isoDateTime(r.time);
                 method = r.method;
                 if (r.distance != null) {
                     distance = String.valueOf(Math.round(r.distance));

@@ -23,10 +23,9 @@ import com.attendra.uitm.model.Club;
 import com.attendra.uitm.model.Group;
 import com.attendra.uitm.model.Programme;
 import com.attendra.uitm.model.Registration;
-import com.attendra.uitm.util.Formats;
+import com.attendra.uitm.helpers.DateHelper;
 import com.attendra.uitm.util.HomeRouter;
-import com.attendra.uitm.util.Names;
-import com.attendra.uitm.util.Validators;
+import com.attendra.uitm.helpers.TextHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
@@ -192,7 +191,7 @@ public class ProfileActivity extends BaseActivity {
         if (profile != null) {
             String name = text("name");
             binding.txtName.setText(name);
-            binding.txtAvatar.setText(Names.initials(name));
+            binding.txtAvatar.setText(TextHelper.Names.initials(name));
 
             binding.listInfo.removeAllViews();
             // Editable rows: both open the Preferred Name Page.
@@ -361,7 +360,7 @@ public class ProfileActivity extends BaseActivity {
                             body = getString(R.string.track_final_body, label);
                         } else {
                             body = getString(R.string.track_change_body, label,
-                                    Formats.shortDate(deadline));
+                                    DateHelper.Formats.shortDate(deadline));
                         }
                         new MaterialAlertDialogBuilder(ProfileActivity.this)
                                 .setTitle(R.string.track_change_title)
@@ -453,12 +452,12 @@ public class ProfileActivity extends BaseActivity {
                 } else {
                     input = s.inputPhone.getText().toString();
                 }
-                String error = Validators.phone(input);
+                String error = TextHelper.Validators.phone(input);
                 s.layoutPhone.setError(error);
                 if (error != null) return;
                 s.btnSavePhone.setEnabled(false);
                 new FirebaseHelper.User().setPhone(user.getUid(), role,
-                        "+60" + Validators.phoneDigits(input), new Callback<Void>() {
+                        "+60" + TextHelper.Validators.phoneDigits(input), new Callback<Void>() {
                             @Override
                             public void onSuccess(Void unused) {
                                 sheet.dismiss();

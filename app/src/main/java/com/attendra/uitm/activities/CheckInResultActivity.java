@@ -19,7 +19,7 @@ import com.attendra.uitm.model.Attempt;
 import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.AttendanceRecord;
 import com.attendra.uitm.model.Session;
-import com.attendra.uitm.util.Formats;
+import com.attendra.uitm.helpers.DateHelper;
 
 /** Check-in Result page: Present, Late, or Rejected with the reason. */
 public class CheckInResultActivity extends BaseActivity {
@@ -169,7 +169,7 @@ public class CheckInResultActivity extends BaseActivity {
             }
             show(icon, statusColor(kind), statusTint(kind), statusLabel(kind),
                     getString(R.string.result_already_title),
-                    getString(R.string.result_already_body, title, Formats.time(time)));
+                    getString(R.string.result_already_body, title, DateHelper.Formats.time(time)));
         } else if (Attendance.LATE.equals(kind)) {
             show(R.drawable.ic_check, R.color.late, R.color.late_tint, R.string.status_late,
                     getString(R.string.result_late_title),
@@ -184,7 +184,7 @@ public class CheckInResultActivity extends BaseActivity {
     /** Session, time, distance and accuracy rows. */
     private void showRows() {
         addRow(R.string.result_row_session, title);
-        addRow(R.string.result_row_time, Formats.time(time));
+        addRow(R.string.result_row_time, DateHelper.Formats.time(time));
         if (distance >= 0) {
             if (distance > radius) {
                 addRow(R.string.result_row_distance, getString(R.string.result_distance_outside,

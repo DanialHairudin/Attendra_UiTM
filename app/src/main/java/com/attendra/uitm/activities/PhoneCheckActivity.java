@@ -15,7 +15,7 @@ import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.databinding.PhoneCheckPageBinding;
 import com.attendra.uitm.model.Registration;
-import com.attendra.uitm.util.Formats;
+import com.attendra.uitm.helpers.DateHelper;
 import com.attendra.uitm.util.HomeRouter;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
@@ -198,7 +198,7 @@ public class PhoneCheckActivity extends BaseActivity {
         Long movedAt = profile.child("deviceMovedAt").getValue(Long.class);
         if (movedAt != null && System.currentTimeMillis() < movedAt + MOVE_WAIT_MS) {
             showState(R.string.phone_move_wait_title, getString(R.string.phone_move_wait_body,
-                    Formats.shortDate(movedAt + MOVE_WAIT_MS)));
+                    DateHelper.Formats.shortDate(movedAt + MOVE_WAIT_MS)));
             return;
         }
         new MaterialAlertDialogBuilder(this)

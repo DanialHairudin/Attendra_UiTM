@@ -14,7 +14,7 @@ import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.model.Session;
 import com.attendra.uitm.model.TeachingAssignment;
 import com.attendra.uitm.model.Venue;
-import com.attendra.uitm.util.RecurringWeeks;
+import com.attendra.uitm.helpers.DateHelper;
 import com.google.firebase.database.DataSnapshot;
 
 import java.util.ArrayList;
@@ -88,9 +88,9 @@ public class CreateSessionViewModel extends ViewModel {
     /** "Repeat weekly" on the Time step. */
     public boolean repeatWeekly;
     /** How many weeks (1 to 20). Week 1 is the chosen date. */
-    public int weekCount = RecurringWeeks.DEFAULT_WEEKS;
+    public int weekCount = DateHelper.RecurringWeeks.DEFAULT_WEEKS;
     /** One row per week: ticked or not, and its own date and time after [Edit]. */
-    public List<RecurringWeeks.Week> weeks = new ArrayList<>();
+    public List<DateHelper.RecurringWeeks.Week> weeks = new ArrayList<>();
     /** Live eligible-student count from the Participants step, for the Review step. */
     public int eligibleCount;
 
@@ -339,16 +339,16 @@ public class CreateSessionViewModel extends ViewModel {
 
     /** Builds the week rows again from the Week 1 date, the times and the number of weeks. */
     public void refreshWeeks() {
-        weeks = RecurringWeeks.build(startTime(), endTime(), weekCount, weeks);
+        weeks = DateHelper.RecurringWeeks.build(startTime(), endTime(), weekCount, weeks);
     }
 
     /** The ticked weeks: one session each (call refreshWeeks() first after a change). */
-    public List<RecurringWeeks.Week> tickedWeeks() {
-        return RecurringWeeks.ticked(weeks);
+    public List<DateHelper.RecurringWeeks.Week> tickedWeeks() {
+        return DateHelper.RecurringWeeks.ticked(weeks);
     }
 
     /** Check-ins after this time are Late, for one week. */
-    public long lateAfterIn(RecurringWeeks.Week w) {
+    public long lateAfterIn(DateHelper.RecurringWeeks.Week w) {
         return w.start + lateMinutes * 60_000L;
     }
 
