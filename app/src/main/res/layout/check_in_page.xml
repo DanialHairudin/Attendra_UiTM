@@ -160,7 +160,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Venue map (map/MapHelper.VenuePinMap, read-only): pin + check-in circle. -->
+            <!-- Venue map (helpers/MapHelper.VenuePinMap, read-only): pin + check-in circle. -->
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.Attendra.Card"
                 android:layout_width="match_parent"
