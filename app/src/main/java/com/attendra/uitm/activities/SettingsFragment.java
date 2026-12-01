@@ -5,14 +5,12 @@ import com.attendra.uitm.helpers.ScreenHelper;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.util.TypedValue;
 import android.view.ViewGroup;
 import android.widget.CompoundButton;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
 
 import com.attendra.uitm.R;
@@ -22,22 +20,18 @@ import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.databinding.SettingsPageBinding;
 import com.attendra.uitm.databinding.ItemSettingRowBinding;
 import com.attendra.uitm.databinding.ItemSwitchRowBinding;
-import com.attendra.uitm.databinding.SheetTextSizeBinding;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.helpers.ScreenHelper;
 import com.attendra.uitm.helpers.SettingsHelper;
 import com.attendra.uitm.helpers.TextHelper;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.google.android.material.slider.LabelFormatter;
-import com.google.android.material.slider.Slider;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 
 /**
- * Settings Page for both roles: profile button, text size, My clubs,
- * session notifications (students) and Log out. The app is always light (no dark mode).
+ * Settings Page for both roles: profile button, My clubs, session notifications (students) and
+ * Log out. The app is always light (no dark mode) and uses the phone's own text size.
  */
 public class SettingsFragment extends Fragment {
 
@@ -55,7 +49,6 @@ public class SettingsFragment extends Fragment {
     private SettingsPageBinding binding;
     private final SessionHelper.Subscriptions subs = new SessionHelper.Subscriptions();
     private String role;
-    private ItemSettingRowBinding textSizeRow;
     private ItemSettingRowBinding clubsRow;
 
     @Nullable
@@ -74,16 +67,6 @@ public class SettingsFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 ProfileActivity.open(requireContext(), role);
-            }
-        });
-
-        textSizeRow = addRow(binding.listSettings, R.string.text_size);
-        textSizeRow.settingSubtitle.setText(
-                SettingsHelper.TextSizePrefs.label(SettingsHelper.TextSizePrefs.get(requireContext())));
-        textSizeRow.getRoot().setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                chooseTextSize();
             }
         });
 
@@ -155,53 +138,6 @@ public class SettingsFragment extends Fragment {
     public void onStop() {
         super.onStop();
         subs.clear();
-    }
-
-    // --------------------------------------------------------------- text size
-
-    /** Bottom sheet with a live preview and a 4-step slider. */
-    private void chooseTextSize() {
-        int current = SettingsHelper.TextSizePrefs.get(requireContext());
-        BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
-        SheetTextSizeBinding s = SheetTextSizeBinding.inflate(getLayoutInflater());
-        sheet.setContentView(s.getRoot());
-
-        // The sheet is already drawn at the current scale, so the preview is resized relative to
-        // it: size × (new scale / current scale).
-        float titlePx = s.previewTitle.getTextSize();
-        float bodyPx = s.previewBody.getTextSize();
-        Slider.OnChangeListener preview = new Slider.OnChangeListener() {
-            @Override
-            public void onValueChange(Slider slider, float value, boolean fromUser) {
-                int level = (int) value;
-                float ratio = SettingsHelper.TextSizePrefs.scale(level) / SettingsHelper.TextSizePrefs.scale(current);
-                s.previewTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, titlePx * ratio);
-                s.previewBody.setTextSize(TypedValue.COMPLEX_UNIT_PX, bodyPx * ratio);
-                s.txtLevel.setText(SettingsHelper.TextSizePrefs.label(level));
-                ViewCompat.setStateDescription(s.sliderSize, getString(SettingsHelper.TextSizePrefs.label(level)));
-            }
-        };
-        s.sliderSize.setLabelFormatter(new LabelFormatter() {
-            @Override
-            public String getFormattedValue(float value) {
-                return getString(SettingsHelper.TextSizePrefs.label((int) value));
-            }
-        });
-        s.sliderSize.addOnChangeListener(preview);
-        s.sliderSize.setValue(current);
-        preview.onValueChange(s.sliderSize, current, false);
-
-        s.btnApply.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                int level = (int) s.sliderSize.getValue();
-                sheet.dismiss();
-                if (level == current) return;
-                SettingsHelper.TextSizePrefs.save(requireContext(), level);
-                requireActivity().recreate();
-            }
-        });
-        sheet.show();
     }
 
     /** "Session notifications" on/off (NotificationPrefs). */

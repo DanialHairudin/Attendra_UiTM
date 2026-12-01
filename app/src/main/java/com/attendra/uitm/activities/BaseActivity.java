@@ -1,6 +1,5 @@
 package com.attendra.uitm.activities;
 
-import android.content.Context;
 import android.os.Bundle;
 import android.view.View;
 
@@ -12,15 +11,8 @@ import androidx.core.view.OnApplyWindowInsetsListener;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.attendra.uitm.helpers.SettingsHelper;
-
 /** Parent of every Activity in the app. */
 public abstract class BaseActivity extends AppCompatActivity {
-
-    @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(SettingsHelper.TextSizePrefs.wrap(base));
-    }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
