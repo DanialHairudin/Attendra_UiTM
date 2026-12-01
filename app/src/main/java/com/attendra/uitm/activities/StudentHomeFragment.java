@@ -13,7 +13,7 @@ import androidx.fragment.app.Fragment;
 
 import com.attendra.uitm.BuildConfig;
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.AttendanceJava;
+import com.attendra.uitm.helpers.CheckInHelper;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
@@ -350,7 +350,7 @@ public class StudentHomeFragment extends Fragment {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (!BuildConfig.DEBUG || openSession == null || user == null) return;
         binding.btnSimulate.setEnabled(false);
-        new AttendanceJava().simulateCheckIn(openSession, user.getUid(),
+        new CheckInHelper.AttendanceData().simulateCheckIn(openSession, user.getUid(),
                 new Callback<String>() {
                     @Override
                     public void onSuccess(String status) {

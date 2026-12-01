@@ -12,7 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.FileProvider;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.AttendanceJava;
+import com.attendra.uitm.helpers.CheckInHelper;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
@@ -186,7 +186,7 @@ public class SemesterSummaryActivity extends BaseActivity {
         for (String uid : uids) {
             paths.add("students/" + uid);
         }
-        AttendanceJava.readAll(paths, new Callback<Map<String, DataSnapshot>>() {
+        CheckInHelper.AttendanceData.readAll(paths, new Callback<Map<String, DataSnapshot>>() {
             @Override
             public void onSuccess(Map<String, DataSnapshot> profiles) {
                 readCounts(uids, profiles);
@@ -201,7 +201,7 @@ public class SemesterSummaryActivity extends BaseActivity {
 
     /** SECTION 2: read the closed sessions and count present, late and absent. */
     private void readCounts(List<String> uids, Map<String, DataSnapshot> profiles) {
-        AttendanceJava.countCourse(FirebaseAuth.getInstance().getUid(), courseId, groupId,
+        CheckInHelper.AttendanceData.countCourse(FirebaseAuth.getInstance().getUid(), courseId, groupId,
                 semester, new Callback<Map<String, int[]>>() {
                     @Override
                     public void onSuccess(Map<String, int[]> counts) {
@@ -228,9 +228,9 @@ public class SemesterSummaryActivity extends BaseActivity {
             if (studentId != null) row.studentId = studentId;
             int[] c = counts.get(uid);
             if (c != null) {
-                row.present = c[AttendanceJava.PRESENT];
-                row.late = c[AttendanceJava.LATE];
-                row.absent = c[AttendanceJava.ABSENT];
+                row.present = c[CheckInHelper.AttendanceData.PRESENT];
+                row.late = c[CheckInHelper.AttendanceData.LATE];
+                row.absent = c[CheckInHelper.AttendanceData.ABSENT];
             }
             rows.add(row);
         }

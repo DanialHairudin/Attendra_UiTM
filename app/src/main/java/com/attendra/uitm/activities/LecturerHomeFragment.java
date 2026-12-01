@@ -13,7 +13,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.AttendanceJava;
+import com.attendra.uitm.helpers.CheckInHelper;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
@@ -52,7 +52,7 @@ public class LecturerHomeFragment extends Fragment {
     private LecturerHomePageBinding binding;
     private final SessionHelper.Subscriptions subs = new SessionHelper.Subscriptions();
     private final SessionHelper.Subscriptions liveSubs = new SessionHelper.Subscriptions();
-    private final AttendanceJava attendance = new AttendanceJava();
+    private final CheckInHelper.AttendanceData attendance = new CheckInHelper.AttendanceData();
     private SessionHelper.SessionWatcher watcher;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable tick = new Runnable() {
