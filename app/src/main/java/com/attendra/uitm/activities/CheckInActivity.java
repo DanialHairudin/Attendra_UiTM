@@ -31,7 +31,7 @@ import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.databinding.CheckInPageBinding;
-import com.attendra.uitm.map.VenuePinMap;
+import com.attendra.uitm.helpers.MapHelper;
 import com.attendra.uitm.model.Attempt;
 import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.AttendanceRecord;
@@ -98,7 +98,7 @@ public class CheckInActivity extends BaseActivity {
     private boolean permissionBlocked;
     /** Read-only venue map, created when the session first loads. */
     @Nullable
-    private VenuePinMap venueMap;
+    private MapHelper.VenuePinMap venueMap;
     /** True after the student tapped "Show my location" (preview only, never saved). */
     private boolean showingMe;
 
@@ -360,7 +360,7 @@ public class CheckInActivity extends BaseActivity {
     private void showVenueOnMap(Session s) {
         binding.txtMapPlace.setText(SessionText.room(this, s));
         if (venueMap == null) {
-            venueMap = new VenuePinMap(binding.mapVenue, s.lat, s.lng, s.radius);
+            venueMap = new MapHelper.VenuePinMap(binding.mapVenue, s.lat, s.lng, s.radius);
             venueMap.setEditable(false); // Students cannot drag or tap-move the pin
             return;
         }
