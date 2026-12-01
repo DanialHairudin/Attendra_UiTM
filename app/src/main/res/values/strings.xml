@@ -187,10 +187,6 @@
 
     <!-- Settings, Profile and My Clubs -->
     <string name="view_profile">View your profile</string>
-    <string name="theme">Theme</string>
-    <string name="theme_light">Light</string>
-    <string name="theme_dark">Dark</string>
-    <string name="theme_system">System default</string>
     <string name="log_out">Log out</string>
     <string name="profile_title">Profile</string>
     <string name="profile_email">Email</string>

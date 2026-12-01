@@ -1,6 +1,8 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- App theme. -->
-    <style name="Base.Theme.AttendraUiTM" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Base.Theme.AttendraUiTM" parent="Theme.Material3.Light.NoActionBar">
+        <!-- Light only: the app never uses dark mode, even when the phone does. -->
+        <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
         <!-- Material colour roles mapped onto the Attendra palette -->
         <item name="colorPrimary">@color/gold</item>
         <item name="colorOnPrimary">@color/onGold</item>
