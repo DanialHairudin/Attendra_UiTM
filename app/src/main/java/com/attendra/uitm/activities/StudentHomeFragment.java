@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -84,7 +86,7 @@ public class StudentHomeFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        Ui.setEmpty(binding.emptyCourses, R.drawable.ic_chart,
+        ScreenHelper.Ui.setEmpty(binding.emptyCourses, R.drawable.ic_chart,
                 R.string.empty_courses_title, R.string.empty_courses_body);
         binding.txtDate.setText(DateHelper.Formats.dateLine(System.currentTimeMillis()));
         binding.btnAvatar.setOnClickListener(new View.OnClickListener() {
@@ -323,8 +325,8 @@ public class StudentHomeFragment extends Fragment {
         binding.cardOpen.setVisibility(View.VISIBLE);
         binding.txtOpenCloses.setText(getString(R.string.closes_at, DateHelper.Formats.time(open.end)));
         binding.txtOpenTitle.setText(open.title);
-        binding.txtOpenMeta.setText(SessionText.join(SessionText.course(open),
-                SessionText.room(requireContext(), open)));
+        binding.txtOpenMeta.setText(ScreenHelper.SessionText.join(ScreenHelper.SessionText.course(open),
+                ScreenHelper.SessionText.room(requireContext(), open)));
 
         boolean done = myAttendance != null && Attendance.attended(myAttendance.get(open.id));
         if (done) {
@@ -403,7 +405,7 @@ public class StudentHomeFragment extends Fragment {
     private void renderCourses() {
         binding.listCourses.removeAllViews();
         if (myAttendance == null) {
-            Ui.showListState(Ui.ListState.LOADING, binding.txtCoursesLoading,
+            ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.LOADING, binding.txtCoursesLoading,
                     binding.emptyCourses, binding.listCourses);
             return;
         }
@@ -429,15 +431,15 @@ public class StudentHomeFragment extends Fragment {
         }
         if (perCourse.isEmpty()) {
             if (waiting) {
-                Ui.showListState(Ui.ListState.LOADING, binding.txtCoursesLoading,
+                ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.LOADING, binding.txtCoursesLoading,
                         binding.emptyCourses, binding.listCourses);
             } else {
-                Ui.showListState(Ui.ListState.EMPTY, binding.txtCoursesLoading, binding.emptyCourses,
+                ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.EMPTY, binding.txtCoursesLoading, binding.emptyCourses,
                         binding.listCourses);
             }
             return;
         }
-        Ui.showListState(Ui.ListState.CONTENT, binding.txtCoursesLoading, binding.emptyCourses,
+        ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.CONTENT, binding.txtCoursesLoading, binding.emptyCourses,
                 binding.listCourses);
 
         List<String> ids = new ArrayList<>(perCourse.keySet());
@@ -469,7 +471,7 @@ public class StudentHomeFragment extends Fragment {
                 ((MainTabsActivity) requireActivity()).selectTab(R.id.nav_attendance);
             }
         });
-        Ui.addRow(binding.listCourses, row.getRoot());
+        ScreenHelper.Ui.addRow(binding.listCourses, row.getRoot());
     }
 
     /** The course code and name. */

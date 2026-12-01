@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -26,7 +28,7 @@ import com.attendra.uitm.databinding.SheetRadiusBinding;
 import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.Attempt;
 import com.attendra.uitm.model.Session;
-import com.attendra.uitm.util.DropdownAdapter;
+import com.attendra.uitm.helpers.ScreenHelper;
 import com.attendra.uitm.helpers.DateHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.Chip;
@@ -100,7 +102,7 @@ public class LiveMonitorActivity extends BaseActivity {
             }
         });
         binding.tiles.labelThird.setText(R.string.status_not_yet);
-        Ui.setEmpty(binding.emptyStudents, R.drawable.ic_book,
+        ScreenHelper.Ui.setEmpty(binding.emptyStudents, R.drawable.ic_book,
                 R.string.live_empty_title, R.string.live_empty_body);
 
         addFilter(FILTER_ALL, R.string.filter_all);
@@ -241,10 +243,10 @@ public class LiveMonitorActivity extends BaseActivity {
         if (s == null || !seedReady) return;
         boolean closed = !s.isOpen();
 
-        SessionText.statusChip(binding.txtStatus, s, System.currentTimeMillis());
+        ScreenHelper.SessionText.statusChip(binding.txtStatus, s, System.currentTimeMillis());
         binding.txtTitle.setText(s.title);
-        binding.txtCourse.setText(SessionText.join(SessionText.course(s), SessionText.groups(s)));
-        binding.txtRoom.setText(SessionText.join(SessionText.room(this, s),
+        binding.txtCourse.setText(ScreenHelper.SessionText.join(ScreenHelper.SessionText.course(s), ScreenHelper.SessionText.groups(s)));
+        binding.txtRoom.setText(ScreenHelper.SessionText.join(ScreenHelper.SessionText.room(this, s),
                 getString(R.string.meters_radius, s.radius)));
         renderCountdown();
 
@@ -270,7 +272,7 @@ public class LiveMonitorActivity extends BaseActivity {
     private void renderStudents() {
         binding.listStudents.removeAllViews();
         if (!watcher.ready()) {
-            Ui.showListState(Ui.ListState.LOADING, binding.txtLoading, binding.emptyStudents,
+            ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.LOADING, binding.txtLoading, binding.emptyStudents,
                     binding.listStudents);
             return;
         }
@@ -286,17 +288,17 @@ public class LiveMonitorActivity extends BaseActivity {
         }
         if (uids.isEmpty()) {
             if (FILTER_ALL.equals(filter)) {
-                Ui.setEmpty(binding.emptyStudents, R.drawable.ic_book,
+                ScreenHelper.Ui.setEmpty(binding.emptyStudents, R.drawable.ic_book,
                         R.string.live_empty_title, R.string.live_empty_body);
             } else {
-                Ui.setEmpty(binding.emptyStudents, R.drawable.ic_book,
+                ScreenHelper.Ui.setEmpty(binding.emptyStudents, R.drawable.ic_book,
                         R.string.live_none_title, R.string.live_none_body);
             }
-            Ui.showListState(Ui.ListState.EMPTY, binding.txtLoading, binding.emptyStudents,
+            ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.EMPTY, binding.txtLoading, binding.emptyStudents,
                     binding.listStudents);
             return;
         }
-        Ui.showListState(Ui.ListState.CONTENT, binding.txtLoading, binding.emptyStudents,
+        ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.CONTENT, binding.txtLoading, binding.emptyStudents,
                 binding.listStudents);
         Collections.sort(uids, new Comparator<String>() {
             @Override
@@ -308,9 +310,9 @@ public class LiveMonitorActivity extends BaseActivity {
         for (String uid : uids) {
             View row;
             if (watcher.records == null) {
-                row = AttendeeText.addStudent(binding.listStudents, watcher.person(uid), null);
+                row = ScreenHelper.AttendeeText.addStudent(binding.listStudents, watcher.person(uid), null);
             } else {
-                row = AttendeeText.addStudent(binding.listStudents, watcher.person(uid),
+                row = ScreenHelper.AttendeeText.addStudent(binding.listStudents, watcher.person(uid),
                         watcher.records.get(uid));
             }
             row.setOnClickListener(new View.OnClickListener() {
@@ -332,7 +334,7 @@ public class LiveMonitorActivity extends BaseActivity {
         }
         binding.listRejected.removeAllViews();
         for (Attempt a : rejected) {
-            View row = AttendeeText.addRejected(binding.listRejected, watcher.person(a.uid), a);
+            View row = ScreenHelper.AttendeeText.addRejected(binding.listRejected, watcher.person(a.uid), a);
             row.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -441,9 +443,9 @@ public class LiveMonitorActivity extends BaseActivity {
         List<String> labels = new ArrayList<>();
         for (String uid : notYet) {
             SessionHelper.SessionAttendanceWatcher.Person p = watcher.person(uid);
-            labels.add(SessionText.join(p.name, p.studentId));
+            labels.add(ScreenHelper.SessionText.join(p.name, p.studentId));
         }
-        b.inputStudent.setAdapter(new DropdownAdapter(this, labels));
+        b.inputStudent.setAdapter(new ScreenHelper.DropdownAdapter(this, labels));
         b.inputStudent.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View v, int position, long id) {

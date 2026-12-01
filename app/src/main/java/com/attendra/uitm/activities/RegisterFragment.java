@@ -22,7 +22,7 @@ import com.attendra.uitm.model.Club;
 import com.attendra.uitm.model.Group;
 import com.attendra.uitm.model.Programme;
 import com.attendra.uitm.model.Registration;
-import com.attendra.uitm.util.DropdownAdapter;
+import com.attendra.uitm.helpers.ScreenHelper;
 import com.attendra.uitm.helpers.TextHelper;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
@@ -217,7 +217,7 @@ public class RegisterFragment extends Fragment {
         for (Programme p : programmes) {
             labels.add(p.label());
         }
-        binding.inputProgramme.setAdapter(new DropdownAdapter(requireContext(), labels));
+        binding.inputProgramme.setAdapter(new ScreenHelper.DropdownAdapter(requireContext(), labels));
         // Re-show the remembered choice (e.g. after rotation) in the same format.
         if (vm.programme != null) {
             binding.inputProgramme.setText(vm.programme.label(), false);
@@ -250,7 +250,7 @@ public class RegisterFragment extends Fragment {
             parts.add(i);
             labels.add(getString(R.string.part_n, i));
         }
-        binding.inputPart.setAdapter(new DropdownAdapter(requireContext(), labels));
+        binding.inputPart.setAdapter(new ScreenHelper.DropdownAdapter(requireContext(), labels));
         binding.inputPart.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View v, int position, long id) {
@@ -275,7 +275,7 @@ public class RegisterFragment extends Fragment {
         for (Group g : groups) {
             groupIds.add(g.id);
         }
-        binding.inputGroup.setAdapter(new DropdownAdapter(requireContext(), groupIds));
+        binding.inputGroup.setAdapter(new ScreenHelper.DropdownAdapter(requireContext(), groupIds));
         binding.inputGroup.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View v, int position, long id) {
@@ -308,7 +308,7 @@ public class RegisterFragment extends Fragment {
         for (String id : ids) {
             labels.add(vm.programme.trackLabel(id));
         }
-        binding.inputTrack.setAdapter(new DropdownAdapter(requireContext(), labels));
+        binding.inputTrack.setAdapter(new ScreenHelper.DropdownAdapter(requireContext(), labels));
         String locked = vm.groupTrack();
         if (locked != null) {
             binding.inputTrack.setText(vm.programme.trackLabel(locked), false);

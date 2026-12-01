@@ -1,7 +1,6 @@
 package com.attendra.uitm.helpers;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.activities.SessionText;
 import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.AttendanceRecord;
 import com.attendra.uitm.model.Registration;
@@ -657,7 +656,7 @@ public final class CheckInHelper {
             Map<String, Object> n = new HashMap<>();
             n.put("type", "alert");
             n.put("title", str(R.string.alert_title, Attendance.ATTENDANCE_LIMIT));
-            n.put("body", str(R.string.alert_body, SessionText.course(s), percent, attended, total));
+            n.put("body", str(R.string.alert_body, ScreenHelper.SessionText.course(s), percent, attended, total));
             n.put("sessionId", s.id);
             n.put("time", ServerValue.TIMESTAMP);
             n.put("read", false);

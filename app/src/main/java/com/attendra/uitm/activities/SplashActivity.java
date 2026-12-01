@@ -9,7 +9,7 @@ import androidx.annotation.Nullable;
 import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.helpers.Callback;
-import com.attendra.uitm.util.HomeRouter;
+import com.attendra.uitm.helpers.ScreenHelper;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -55,7 +55,7 @@ public class SplashActivity extends BaseActivity {
                     setButtonsVisible(true);
                     return;
                 }
-                HomeRouter.open(SplashActivity.this, route);
+                ScreenHelper.HomeRouter.open(SplashActivity.this, route);
             }
 
             @Override

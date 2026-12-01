@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -17,8 +19,7 @@ import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.databinding.PreferredNamePageBinding;
 import com.attendra.uitm.model.Registration;
-import com.attendra.uitm.util.DropdownAdapter;
-import com.attendra.uitm.util.HomeRouter;
+import com.attendra.uitm.helpers.ScreenHelper;
 import com.attendra.uitm.helpers.TextHelper;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
@@ -73,7 +74,7 @@ public class PreferredNameActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
-            HomeRouter.openSplash(this);
+            ScreenHelper.HomeRouter.openSplash(this);
             return;
         }
         uid = user.getUid();
@@ -297,7 +298,7 @@ public class PreferredNameActivity extends BaseActivity {
         for (String t : TextHelper.Names.LECTURER_TITLES) {
             labels.add(titleLabel(t));
         }
-        binding.inputTitle.setAdapter(new DropdownAdapter(this, labels));
+        binding.inputTitle.setAdapter(new ScreenHelper.DropdownAdapter(this, labels));
         binding.inputTitle.setText(titleLabel(title), false);
         binding.inputTitle.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
@@ -341,7 +342,7 @@ public class PreferredNameActivity extends BaseActivity {
             shown = TextHelper.Names.greetingName(null, name, null);
         }
         if (lecturer) {
-            binding.txtPreview.setText(Ui.greeting(this, shown, System.currentTimeMillis()));
+            binding.txtPreview.setText(ScreenHelper.Ui.greeting(this, shown, System.currentTimeMillis()));
         } else {
             binding.txtPreview.setText(getString(R.string.greeting_student, shown));
         }
@@ -376,7 +377,7 @@ public class PreferredNameActivity extends BaseActivity {
                 } else if (lecturer) {
                     openLecturerNext();
                 } else {
-                    HomeRouter.openHome(PreferredNameActivity.this, role);
+                    ScreenHelper.HomeRouter.openHome(PreferredNameActivity.this, role);
                 }
             }
 
@@ -398,7 +399,7 @@ public class PreferredNameActivity extends BaseActivity {
             @Override
             public void onSuccess(Boolean hasClasses) {
                 if (hasClasses) {
-                    HomeRouter.openHome(PreferredNameActivity.this, role);
+                    ScreenHelper.HomeRouter.openHome(PreferredNameActivity.this, role);
                 } else {
                     startActivity(AddTeachingClassActivity.setupIntent(PreferredNameActivity.this));
                     finish();
@@ -407,7 +408,7 @@ public class PreferredNameActivity extends BaseActivity {
 
             @Override
             public void onError(String message) {
-                HomeRouter.openHome(PreferredNameActivity.this, role);
+                ScreenHelper.HomeRouter.openHome(PreferredNameActivity.this, role);
             }
         });
     }

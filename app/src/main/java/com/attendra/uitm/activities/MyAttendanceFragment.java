@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -80,7 +82,7 @@ public class MyAttendanceFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        Ui.setEmpty(binding.empty, R.drawable.ic_chart,
+        ScreenHelper.Ui.setEmpty(binding.empty, R.drawable.ic_chart,
                 R.string.empty_courses_title, R.string.empty_courses_body);
         binding.rowShowHidden.switchTitle.setText(R.string.show_hidden);
         binding.rowShowHidden.switchToggle.setContentDescription(getString(R.string.show_hidden));
@@ -309,11 +311,11 @@ public class MyAttendanceFragment extends Fragment {
         card.coursePct.setText(getString(R.string.percent, pct));
         card.courseBar.setProgress(pct);
         if (c[2] > 0) {
-            card.courseDetail.setText(SessionText.join(getResources().getQuantityString(
+            card.courseDetail.setText(ScreenHelper.SessionText.join(getResources().getQuantityString(
                     R.plurals.n_of_total_sessions, c[1], c[0], c[1]), getString(R.string.n_late,
                             c[2])));
         } else {
-            card.courseDetail.setText(SessionText.join(getResources().getQuantityString(
+            card.courseDetail.setText(ScreenHelper.SessionText.join(getResources().getQuantityString(
                     R.plurals.n_of_total_sessions, c[1], c[0], c[1]), null));
         }
         String warning = null;
@@ -324,7 +326,7 @@ public class MyAttendanceFragment extends Fragment {
         } else {
             card.courseWarning.setVisibility(View.GONE);
         }
-        card.getRoot().setContentDescription(SessionText.join(
+        card.getRoot().setContentDescription(ScreenHelper.SessionText.join(
                 getString(R.string.course_pct_description, code, pct), warning));
         binding.listCourses.addView(card.getRoot());
     }
@@ -371,17 +373,17 @@ public class MyAttendanceFragment extends Fragment {
         boolean isHidden = hidden.contains(s.id);
         ItemSessionRowBinding row = ItemSessionRowBinding.inflate(getLayoutInflater(),
                 binding.listHistory, false);
-        row.rowIcon.setImageResource(SessionText.icon(s));
+        row.rowIcon.setImageResource(ScreenHelper.SessionText.icon(s));
         row.rowTitle.setText(s.title);
         if (isHidden) {
-            row.rowMeta.setText(SessionText.join(SessionText.course(s),
+            row.rowMeta.setText(ScreenHelper.SessionText.join(ScreenHelper.SessionText.course(s),
                     DateHelper.Formats.shortDate(s.start), DateHelper.Formats.time(s.start),
                             getString(R.string.hidden_label)));
         } else {
-            row.rowMeta.setText(SessionText.join(SessionText.course(s),
+            row.rowMeta.setText(ScreenHelper.SessionText.join(ScreenHelper.SessionText.course(s),
                     DateHelper.Formats.shortDate(s.start), DateHelper.Formats.time(s.start), null));
         }
-        AttendeeText.statusChip(row.rowChip, all.get(s.id).status);
+        ScreenHelper.AttendeeText.statusChip(row.rowChip, all.get(s.id).status);
         if (isHidden) {
             row.getRoot().setAlpha(0.6f);
         } else {
@@ -407,7 +409,7 @@ public class MyAttendanceFragment extends Fragment {
                     AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
                             getString(R.string.hide_session), null);
         }
-        Ui.addRow(binding.listHistory, row.getRoot());
+        ScreenHelper.Ui.addRow(binding.listHistory, row.getRoot());
     }
 
     // --------------------------------------------------------- hide

@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
@@ -212,7 +214,7 @@ public class HistoryFragment extends Fragment {
     private void render() {
         if (binding == null || !seedReady) return;
         if (!sessionsReady) {
-            Ui.showListState(Ui.ListState.LOADING, binding.txtLoading, binding.empty,
+            ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.LOADING, binding.txtLoading, binding.empty,
                     binding.listSessions);
             return;
         }
@@ -225,17 +227,17 @@ public class HistoryFragment extends Fragment {
         }
         if (list.isEmpty()) {
             if (sessions.isEmpty()) {
-                Ui.setEmpty(binding.empty, R.drawable.ic_clock,
+                ScreenHelper.Ui.setEmpty(binding.empty, R.drawable.ic_clock,
                         R.string.history_empty_title, R.string.history_empty_body);
             } else {
-                Ui.setEmpty(binding.empty, R.drawable.ic_clock,
+                ScreenHelper.Ui.setEmpty(binding.empty, R.drawable.ic_clock,
                         R.string.history_none_title, R.string.history_none_body);
             }
-            Ui.showListState(Ui.ListState.EMPTY, binding.txtLoading, binding.empty,
+            ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.EMPTY, binding.txtLoading, binding.empty,
                     binding.listSessions);
             return;
         }
-        Ui.showListState(Ui.ListState.CONTENT, binding.txtLoading, binding.empty,
+        ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.CONTENT, binding.txtLoading, binding.empty,
                 binding.listSessions);
         Collections.sort(list, new Comparator<Session>() {
             @Override
@@ -283,20 +285,20 @@ public class HistoryFragment extends Fragment {
         row.rowDay.setText(DateHelper.Formats.dayOfMonth(s.start));
         row.rowMonth.setText(DateHelper.Formats.shortMonth(s.start));
         if (s.isClub()) {
-            row.rowTitle.setText(SessionText.join(null, s.title));
+            row.rowTitle.setText(ScreenHelper.SessionText.join(null, s.title));
         } else {
-            row.rowTitle.setText(SessionText.join(SessionText.course(s), s.title));
+            row.rowTitle.setText(ScreenHelper.SessionText.join(ScreenHelper.SessionText.course(s), s.title));
         }
         if (s.isClub()) {
-            row.rowMeta.setText(SessionText.join(SessionText.week(requireContext(), s),
-                    SessionText.course(s), SessionText.room(requireContext(), s)));
+            row.rowMeta.setText(ScreenHelper.SessionText.join(ScreenHelper.SessionText.week(requireContext(), s),
+                    ScreenHelper.SessionText.course(s), ScreenHelper.SessionText.room(requireContext(), s)));
         } else {
-            row.rowMeta.setText(SessionText.join(SessionText.week(requireContext(), s),
-                    SessionText.groups(s), SessionText.room(requireContext(), s)));
+            row.rowMeta.setText(ScreenHelper.SessionText.join(ScreenHelper.SessionText.week(requireContext(), s),
+                    ScreenHelper.SessionText.groups(s), ScreenHelper.SessionText.room(requireContext(), s)));
         }
 
         if (s.isOpen()) {
-            SessionText.statusChip(row.rowChip, s, System.currentTimeMillis());
+            ScreenHelper.SessionText.statusChip(row.rowChip, s, System.currentTimeMillis());
         } else {
             lookUpCounts(s);
             int[] c = counts.get(s.id);
@@ -321,7 +323,7 @@ public class HistoryFragment extends Fragment {
             }
         });
         addLongPress(row, s);
-        Ui.addRow(binding.listSessions, row.getRoot());
+        ScreenHelper.Ui.addRow(binding.listSessions, row.getRoot());
     }
 
     /** Long-press: delete a CLOSED session, or cancel a future week. */
@@ -357,7 +359,7 @@ public class HistoryFragment extends Fragment {
         String[] options = {getString(R.string.change_this_week),
                 getString(R.string.cancel_this_week), getString(R.string.cancel_all_weeks)};
         new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(SessionText.join(s.title, SessionText.week(requireContext(), s)))
+                .setTitle(ScreenHelper.SessionText.join(s.title, ScreenHelper.SessionText.week(requireContext(), s)))
                 .setItems(options, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
@@ -373,14 +375,14 @@ public class HistoryFragment extends Fragment {
 
     /** Opens the date and time pickers for this ONE week, then saves the new time. */
     private void moveWeek(Session s) {
-        WeekTimePicker.show(requireContext(), getChildFragmentManager(), s.start, s.end,
-                new WeekTimePicker.Listener() {
+        ScreenHelper.WeekTimePicker.show(requireContext(), getChildFragmentManager(), s.start, s.end,
+                new ScreenHelper.WeekTimePicker.Listener() {
                     @Override
                     public void onPicked(long start, long end) {
                         if (binding == null) return;
                         // SECTION 1: the same notification text as when it was created
-                        String body = SessionText.join(SessionText.course(s),
-                                SessionText.room(requireContext(), s),
+                        String body = ScreenHelper.SessionText.join(ScreenHelper.SessionText.course(s),
+                                ScreenHelper.SessionText.room(requireContext(), s),
                                 getString(R.string.notify_body_time,
                                         DateHelper.Formats.timeRange(start, end)));
                         // SECTION 2: save (the listener redraws the row)
@@ -433,7 +435,7 @@ public class HistoryFragment extends Fragment {
 
     /** Asks before deleting a session. */
     private void confirmDelete(Session s) {
-        DeleteSessionDialog.show(requireContext(), s, new DeleteSessionDialog.Listener() {
+        ScreenHelper.DeleteSessionDialog.show(requireContext(), s, new ScreenHelper.DeleteSessionDialog.Listener() {
             @Override
             public void onShareCsvFirst() {
                 // The CSV is built on the Report page; it opens the share sheet once loaded.

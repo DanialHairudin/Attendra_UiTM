@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
@@ -51,7 +53,7 @@ public class WhoStepFragment extends BaseStepFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         CreateSessionViewModel vm = vm();
         boolean club = vm.isType(Session.TYPE_CLUB);
-        binding.txtTypeBadge.setText(SessionTypes.name(vm.type));
+        binding.txtTypeBadge.setText(ScreenHelper.SessionTypes.name(vm.type));
         if (club) {
             binding.txtTitleLabel.setText(R.string.who_activity_name);
         } else {
@@ -175,7 +177,7 @@ public class WhoStepFragment extends BaseStepFragment {
             boolean on = a.courseId.equals(vm.courseId) && vm.groups.contains(a.groupId);
             ItemPickRowBinding row = addPick(binding.listPick, false, on,
                     courseCode(a.courseId) + " - " + a.groupId,
-                    SessionText.join(courseName(a.courseId), studentsText(a.groupId)));
+                    ScreenHelper.SessionText.join(courseName(a.courseId), studentsText(a.groupId)));
             row.getRoot().setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -224,7 +226,7 @@ public class WhoStepFragment extends BaseStepFragment {
             boolean on = a.courseId.equals(vm.courseId) && vm.groups.contains(a.groupId);
             ItemPickRowBinding row = addPick(binding.listPick, true, on,
                     courseCode(a.courseId) + " - " + a.groupId,
-                    SessionText.join(courseName(a.courseId), studentsText(a.groupId)));
+                    ScreenHelper.SessionText.join(courseName(a.courseId), studentsText(a.groupId)));
             row.getRoot().setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -280,7 +282,7 @@ public class WhoStepFragment extends BaseStepFragment {
         for (String c : courses) {
             int n = vm.groupsFor(c).size();
             ItemPickRowBinding row = addPick(binding.listPick, false, c.equals(vm.courseId),
-                    courseCode(c), SessionText.join(courseName(c),
+                    courseCode(c), ScreenHelper.SessionText.join(courseName(c),
                             getResources().getQuantityString(R.plurals.groups_count, n, n)));
             row.getRoot().setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -373,7 +375,7 @@ public class WhoStepFragment extends BaseStepFragment {
                     vm.eligibleCount = n;
                     members = getResources().getQuantityString(R.plurals.members_count, n, n);
                 }
-                text = SessionText.join(clubTitle, members);
+                text = ScreenHelper.SessionText.join(clubTitle, members);
             }
         } else if (!vm.groups.isEmpty()) {
             int total = 0;
@@ -401,7 +403,7 @@ public class WhoStepFragment extends BaseStepFragment {
                 who = getResources().getQuantityString(R.plurals.groups_count, groupCount,
                         groupCount);
             }
-            text = SessionText.join(who, students);
+            text = ScreenHelper.SessionText.join(who, students);
         }
         if (text == null) {
             binding.txtSummary.setVisibility(View.GONE);
@@ -421,7 +423,7 @@ public class WhoStepFragment extends BaseStepFragment {
             binding.emptyPick.getRoot().setVisibility(View.GONE);
         }
         if (empty) {
-            Ui.setEmpty(binding.emptyPick, icon, title, body);
+            ScreenHelper.Ui.setEmpty(binding.emptyPick, icon, title, body);
         }
         return empty;
     }
@@ -450,14 +452,14 @@ public class WhoStepFragment extends BaseStepFragment {
             row.getRoot().setContentDescription(title + ", " + meta + ", " + getString(
                     R.string.not_selected));
         }
-        Ui.addRow(list, row.getRoot());
+        ScreenHelper.Ui.addRow(list, row.getRoot());
         return row;
     }
 
     /** Fills in a title like "ICT602 class" until the lecturer types their own. */
     private void suggestTitle(String what) {
         if (vm().titleEdited) return;
-        String suggestion = getString(SessionTypes.titlePattern(vm().type), what);
+        String suggestion = getString(ScreenHelper.SessionTypes.titlePattern(vm().type), what);
         vm().title = suggestion;
         binding.inputTitle.setText(suggestion);
         vm().titleEdited = false; // Still a suggestion, not the lecturer's own text

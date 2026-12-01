@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -57,9 +59,9 @@ public class ClassesFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = ClassesPageBinding.inflate(inflater, container, false);
-        Ui.setEmpty(binding.emptyClasses, R.drawable.ic_book,
+        ScreenHelper.Ui.setEmpty(binding.emptyClasses, R.drawable.ic_book,
                 R.string.empty_classes_title, R.string.empty_classes_body);
-        Ui.setEmpty(binding.emptyClubs, R.drawable.ic_star,
+        ScreenHelper.Ui.setEmpty(binding.emptyClubs, R.drawable.ic_star,
                 R.string.empty_advised_title, R.string.empty_advised_body);
         binding.txtSemester.setText(getString(R.string.teach_semester_line,
                 DateHelper.SemesterUtil.currentSemester()));
@@ -223,10 +225,10 @@ public class ClassesFragment extends Fragment {
         if (active.isEmpty()) {
             binding.cardClassesState.setVisibility(View.VISIBLE);
             if (assignments == null) {
-                Ui.showListState(Ui.ListState.LOADING, binding.txtClassesLoading,
+                ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.LOADING, binding.txtClassesLoading,
                         binding.emptyClasses, binding.listClasses);
             } else {
-                Ui.showListState(Ui.ListState.EMPTY, binding.txtClassesLoading, binding.emptyClasses,
+                ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.EMPTY, binding.txtClassesLoading, binding.emptyClasses,
                         binding.listClasses);
             }
             return;
@@ -336,15 +338,15 @@ public class ClassesFragment extends Fragment {
         binding.listClubs.removeAllViews();
         if (clubIds == null || clubIds.isEmpty()) {
             if (clubIds == null) {
-                Ui.showListState(Ui.ListState.LOADING, binding.txtClubsLoading, binding.emptyClubs,
+                ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.LOADING, binding.txtClubsLoading, binding.emptyClubs,
                         binding.listClubs);
             } else {
-                Ui.showListState(Ui.ListState.EMPTY, binding.txtClubsLoading, binding.emptyClubs,
+                ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.EMPTY, binding.txtClubsLoading, binding.emptyClubs,
                         binding.listClubs);
             }
             return;
         }
-        Ui.showListState(Ui.ListState.CONTENT, binding.txtClubsLoading, binding.emptyClubs,
+        ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.CONTENT, binding.txtClubsLoading, binding.emptyClubs,
                 binding.listClubs);
         for (String id : clubIds) {
             Club club = ClassHelper.SeedCache.club(id);
@@ -368,7 +370,7 @@ public class ClassesFragment extends Fragment {
                 row.clubBadge.setText(getResources().getQuantityString(R.plurals.members_count,
                         count, count));
             }
-            Ui.addRow(binding.listClubs, row.getRoot());
+            ScreenHelper.Ui.addRow(binding.listClubs, row.getRoot());
         }
     }
 

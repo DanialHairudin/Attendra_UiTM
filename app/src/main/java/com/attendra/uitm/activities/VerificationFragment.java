@@ -30,7 +30,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.databinding.VerificationPageBinding;
-import com.attendra.uitm.util.HomeRouter;
+import com.attendra.uitm.helpers.ScreenHelper;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
 
@@ -183,7 +183,7 @@ public class VerificationFragment extends Fragment {
             public void onChanged(String role) {
                 if (role != null && isMove()) {
                     // The phone check runs again, and now it opens Home.
-                    HomeRouter.openHome(requireActivity(), role);
+                    ScreenHelper.HomeRouter.openHome(requireActivity(), role);
                 } else if (role != null) {
                     Intent intent = PreferredNameActivity.firstTimeIntent(requireContext(), role);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

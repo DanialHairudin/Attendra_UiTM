@@ -15,7 +15,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.attendra.uitm.R;
 import com.attendra.uitm.databinding.CreateSessionPageBinding;
-import com.attendra.uitm.util.HomeRouter;
+import com.attendra.uitm.helpers.ScreenHelper;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -36,7 +36,7 @@ public class CreateSessionActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
-            HomeRouter.openSplash(this);
+            ScreenHelper.HomeRouter.openSplash(this);
             return;
         }
         binding = CreateSessionPageBinding.inflate(getLayoutInflater());

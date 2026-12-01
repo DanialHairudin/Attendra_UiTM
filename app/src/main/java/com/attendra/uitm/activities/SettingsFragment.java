@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -23,7 +25,7 @@ import com.attendra.uitm.databinding.ItemSettingRowBinding;
 import com.attendra.uitm.databinding.ItemSwitchRowBinding;
 import com.attendra.uitm.databinding.SheetTextSizeBinding;
 import com.attendra.uitm.model.Registration;
-import com.attendra.uitm.util.HomeRouter;
+import com.attendra.uitm.helpers.ScreenHelper;
 import com.attendra.uitm.helpers.SettingsHelper;
 import com.attendra.uitm.helpers.TextHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -123,7 +125,7 @@ public class SettingsFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 FirebaseAuth.getInstance().signOut();
-                HomeRouter.openSplash(requireActivity());
+                ScreenHelper.HomeRouter.openSplash(requireActivity());
             }
         });
     }
@@ -273,7 +275,7 @@ public class SettingsFragment extends Fragment {
                 row.switchToggle.toggle();
             }
         });
-        Ui.addRow(binding.listSettings, row.getRoot());
+        ScreenHelper.Ui.addRow(binding.listSettings, row.getRoot());
     }
 
     // ----------------------------------------------------------------- helpers
@@ -282,7 +284,7 @@ public class SettingsFragment extends Fragment {
     private ItemSettingRowBinding addRow(android.widget.LinearLayout list, @StringRes int title) {
         ItemSettingRowBinding row = ItemSettingRowBinding.inflate(getLayoutInflater(), list, false);
         row.settingTitle.setText(title);
-        Ui.addRow(list, row.getRoot());
+        ScreenHelper.Ui.addRow(list, row.getRoot());
         return row;
     }
 

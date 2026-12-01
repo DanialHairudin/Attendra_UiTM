@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -18,7 +20,7 @@ import com.attendra.uitm.databinding.MyClubsPageBinding;
 import com.attendra.uitm.databinding.ItemClubRowBinding;
 import com.attendra.uitm.model.Club;
 import com.attendra.uitm.model.Registration;
-import com.attendra.uitm.util.HomeRouter;
+import com.attendra.uitm.helpers.ScreenHelper;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
@@ -78,7 +80,7 @@ public class MyClubsActivity extends BaseActivity {
         } else {
             binding.txtClubsBody.setText(R.string.my_clubs_body_student);
         }
-        Ui.setEmpty(binding.emptyClubs, R.drawable.ic_star,
+        ScreenHelper.Ui.setEmpty(binding.emptyClubs, R.drawable.ic_star,
                 R.string.empty_my_clubs_title, R.string.empty_my_clubs_body);
     }
 
@@ -87,7 +89,7 @@ public class MyClubsActivity extends BaseActivity {
         super.onStart();
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
-            HomeRouter.openSplash(this);
+            ScreenHelper.HomeRouter.openSplash(this);
             return;
         }
         uid = user.getUid();
@@ -136,15 +138,15 @@ public class MyClubsActivity extends BaseActivity {
         }
         if (clubIds == null || all == null || all.isEmpty()) {
             if (clubIds == null || all == null) {
-                Ui.showListState(Ui.ListState.LOADING, binding.txtClubsLoading, binding.emptyClubs,
+                ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.LOADING, binding.txtClubsLoading, binding.emptyClubs,
                         binding.listClubs);
             } else {
-                Ui.showListState(Ui.ListState.EMPTY, binding.txtClubsLoading, binding.emptyClubs,
+                ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.EMPTY, binding.txtClubsLoading, binding.emptyClubs,
                         binding.listClubs);
             }
             return;
         }
-        Ui.showListState(Ui.ListState.CONTENT, binding.txtClubsLoading, binding.emptyClubs,
+        ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.CONTENT, binding.txtClubsLoading, binding.emptyClubs,
                 binding.listClubs);
         for (Club club : all) {
             ItemClubRowBinding row = ItemClubRowBinding.inflate(getLayoutInflater(),
@@ -174,7 +176,7 @@ public class MyClubsActivity extends BaseActivity {
                     }
                 }
             });
-            Ui.addRow(binding.listClubs, row.getRoot());
+            ScreenHelper.Ui.addRow(binding.listClubs, row.getRoot());
         }
     }
 

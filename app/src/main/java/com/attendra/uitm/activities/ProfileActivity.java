@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -24,7 +26,7 @@ import com.attendra.uitm.model.Group;
 import com.attendra.uitm.model.Programme;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.helpers.DateHelper;
-import com.attendra.uitm.util.HomeRouter;
+import com.attendra.uitm.helpers.ScreenHelper;
 import com.attendra.uitm.helpers.TextHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -94,7 +96,7 @@ public class ProfileActivity extends BaseActivity {
         super.onStart();
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
-            HomeRouter.openSplash(this);
+            ScreenHelper.HomeRouter.openSplash(this);
             return;
         }
         String uid = user.getUid();
@@ -273,9 +275,9 @@ public class ProfileActivity extends BaseActivity {
                 for (String id : clubIds) {
                     Club club = ClassHelper.SeedCache.club(id);
                     if (club != null) {
-                        Ui.goldBadge(binding.rowClubs, club.shortName);
+                        ScreenHelper.Ui.goldBadge(binding.rowClubs, club.shortName);
                     } else {
-                        Ui.goldBadge(binding.rowClubs, id);
+                        ScreenHelper.Ui.goldBadge(binding.rowClubs, id);
                     }
                 }
             }
@@ -403,7 +405,7 @@ public class ProfileActivity extends BaseActivity {
                 binding.listInfo, false);
         row.infoLabel.setText(label);
         row.infoValue.setText(value);
-        Ui.addRow(binding.listInfo, row.getRoot());
+        ScreenHelper.Ui.addRow(binding.listInfo, row.getRoot());
         return row;
     }
 

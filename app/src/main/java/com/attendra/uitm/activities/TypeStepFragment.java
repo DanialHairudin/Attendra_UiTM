@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -65,10 +67,10 @@ public class TypeStepFragment extends BaseStepFragment {
             e.getValue().getRoot().setSelected(on); // Read by TalkBack as "selected"
             if (on) {
                 e.getValue().getRoot().setStrokeColor(requireContext().getColor(R.color.gold));
-                e.getValue().getRoot().setStrokeWidth(Ui.dp(requireContext(), 2));
+                e.getValue().getRoot().setStrokeWidth(ScreenHelper.Ui.dp(requireContext(), 2));
             } else {
                 e.getValue().getRoot().setStrokeColor(requireContext().getColor(R.color.line));
-                e.getValue().getRoot().setStrokeWidth(Ui.dp(requireContext(), 1));
+                e.getValue().getRoot().setStrokeWidth(ScreenHelper.Ui.dp(requireContext(), 1));
             }
         }
     }
