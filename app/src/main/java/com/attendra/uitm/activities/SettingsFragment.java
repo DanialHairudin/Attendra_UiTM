@@ -16,7 +16,7 @@ import androidx.fragment.app.Fragment;
 
 import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
-import com.attendra.uitm.data.Subscriptions;
+import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.databinding.SettingsPageBinding;
 import com.attendra.uitm.databinding.ItemSettingRowBinding;
@@ -60,7 +60,7 @@ public class SettingsFragment extends Fragment {
     }
 
     private SettingsPageBinding binding;
-    private final Subscriptions subs = new Subscriptions();
+    private final SessionHelper.Subscriptions subs = new SessionHelper.Subscriptions();
     private String role;
     private ItemSettingRowBinding themeRow;
     private ItemSettingRowBinding textSizeRow;

@@ -29,7 +29,7 @@ import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.data.CheckInJava;
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
-import com.attendra.uitm.data.Subscriptions;
+import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.databinding.CheckInPageBinding;
 import com.attendra.uitm.map.VenuePinMap;
 import com.attendra.uitm.model.Attempt;
@@ -75,7 +75,7 @@ public class CheckInActivity extends BaseActivity {
 
     private CheckInPageBinding binding;
     private final CheckInJava checkInJava = new CheckInJava();
-    private final Subscriptions subs = new Subscriptions();
+    private final SessionHelper.Subscriptions subs = new SessionHelper.Subscriptions();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private FusedLocationProviderClient fused;
     @Nullable

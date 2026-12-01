@@ -17,7 +17,7 @@ import androidx.core.content.FileProvider;
 import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.data.SeedCache;
-import com.attendra.uitm.data.SessionAttendanceWatcher;
+import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.databinding.SessionReportPageBinding;
 import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.Attempt;
@@ -64,7 +64,7 @@ public class SessionReportActivity extends BaseActivity {
     }
 
     private SessionReportPageBinding binding;
-    private SessionAttendanceWatcher watcher;
+    private SessionHelper.SessionAttendanceWatcher watcher;
     private boolean seedReady;
     /** "Share CSV first" from History: share once, when the data is ready. */
     private boolean shareWhenReady;
@@ -108,8 +108,8 @@ public class SessionReportActivity extends BaseActivity {
         Ui.setEmpty(binding.emptyAbsent, R.drawable.ic_book,
                 R.string.report_no_absent_title, R.string.report_no_absent_body);
 
-        watcher = new SessionAttendanceWatcher(getIntent().getStringExtra(EXTRA_SESSION),
-                new SessionAttendanceWatcher.Listener() {
+        watcher = new SessionHelper.SessionAttendanceWatcher(getIntent().getStringExtra(EXTRA_SESSION),
+                new SessionHelper.SessionAttendanceWatcher.Listener() {
                     @Override
                     public void onChanged() {
                         render();
@@ -381,7 +381,7 @@ public class SessionReportActivity extends BaseActivity {
             }
         });
         for (String uid : uids) {
-            SessionAttendanceWatcher.Person p = watcher.person(uid);
+            SessionHelper.SessionAttendanceWatcher.Person p = watcher.person(uid);
             AttendanceRecord r;
             if (watcher.records == null) {
                 r = null;

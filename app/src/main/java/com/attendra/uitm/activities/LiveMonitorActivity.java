@@ -18,7 +18,7 @@ import com.attendra.uitm.R;
 import com.attendra.uitm.data.AttendanceJava;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.data.SeedCache;
-import com.attendra.uitm.data.SessionAttendanceWatcher;
+import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.databinding.LiveMonitorPageBinding;
 import com.attendra.uitm.map.LiveCheckInMap;
 import com.attendra.uitm.databinding.SheetManualBinding;
@@ -62,7 +62,7 @@ public class LiveMonitorActivity extends BaseActivity {
     }
 
     private LiveMonitorPageBinding binding;
-    private SessionAttendanceWatcher watcher;
+    private SessionHelper.SessionAttendanceWatcher watcher;
     private final AttendanceJava attendanceJava = new AttendanceJava();
     private String sessionId;
     private boolean seedReady;
@@ -157,7 +157,7 @@ public class LiveMonitorActivity extends BaseActivity {
 
     /** Prepares the listener for the session and its attendance. */
     private void createWatcher() {
-        watcher = new SessionAttendanceWatcher(sessionId, new SessionAttendanceWatcher.Listener() {
+        watcher = new SessionHelper.SessionAttendanceWatcher(sessionId, new SessionHelper.SessionAttendanceWatcher.Listener() {
             @Override
             public void onChanged() {
                 render();
@@ -364,7 +364,7 @@ public class LiveMonitorActivity extends BaseActivity {
         drawnNames = watcher.people.size();
 
         Map<String, String> names = new HashMap<>();
-        for (Map.Entry<String, SessionAttendanceWatcher.Person> e : watcher.people.entrySet()) {
+        for (Map.Entry<String, SessionHelper.SessionAttendanceWatcher.Person> e : watcher.people.entrySet()) {
             names.put(e.getKey(), e.getValue().name);
         }
         liveMap.setPoints(LiveCheckInMap.fromSnapshots(attendance, attempts, names));
@@ -440,7 +440,7 @@ public class LiveMonitorActivity extends BaseActivity {
         final String[] chosen = {null};
         List<String> labels = new ArrayList<>();
         for (String uid : notYet) {
-            SessionAttendanceWatcher.Person p = watcher.person(uid);
+            SessionHelper.SessionAttendanceWatcher.Person p = watcher.person(uid);
             labels.add(SessionText.join(p.name, p.studentId));
         }
         b.inputStudent.setAdapter(new DropdownAdapter(this, labels));

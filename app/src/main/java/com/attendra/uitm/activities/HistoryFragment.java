@@ -25,8 +25,7 @@ import com.attendra.uitm.data.AttendanceJava;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
-import com.attendra.uitm.data.SessionJava;
-import com.attendra.uitm.data.SessionWatcher;
+import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.databinding.HistoryPageBinding;
 import com.attendra.uitm.databinding.ItemHistoryRowBinding;
 import com.attendra.uitm.model.Attendance;
@@ -60,7 +59,7 @@ public class HistoryFragment extends Fragment {
     private static final String F_UPCOMING = "upcoming";
 
     private HistoryPageBinding binding;
-    private SessionWatcher watcher;
+    private SessionHelper.SessionWatcher watcher;
     private Map<String, Session> sessions = new HashMap<>();
     private boolean sessionsReady;
     private boolean seedReady;
@@ -136,7 +135,7 @@ public class HistoryFragment extends Fragment {
                 render();
             }
         });
-        watcher = new SessionWatcher(new SessionWatcher.Listener() {
+        watcher = new SessionHelper.SessionWatcher(new SessionHelper.SessionWatcher.Listener() {
             @Override
             public void onSessions(Map<String, Session> all, boolean ready) {
                 sessions = all;
@@ -258,7 +257,7 @@ public class HistoryFragment extends Fragment {
     private boolean matches(Session s, long now) {
         if (F_WEEK.equals(filter)) {
             long weekStart = Formats.startOfWeek(now);
-            return s.start >= weekStart && s.start < weekStart + SessionJava.ONE_WEEK_MS;
+            return s.start >= weekStart && s.start < weekStart + SessionHelper.Sessions.ONE_WEEK_MS;
         }
         if (F_UPCOMING.equals(filter)) {
             return s.isOpen() && now < s.start;
@@ -385,7 +384,7 @@ public class HistoryFragment extends Fragment {
                                 getString(R.string.notify_body_time,
                                         Formats.timeRange(start, end)));
                         // SECTION 2: save (the listener redraws the row)
-                        new SessionJava().moveWeek(s, start, end, body, new Callback<Void>() {
+                        new SessionHelper.Sessions().moveWeek(s, start, end, body, new Callback<Void>() {
                             @Override
                             public void onSuccess(Void unused) {
                                 if (binding == null) return;
@@ -416,7 +415,7 @@ public class HistoryFragment extends Fragment {
         if (weeks.isEmpty()) return;
 
         // SECTION 2: remove them (the listener removes the rows by itself)
-        new SessionJava().cancelWeeks(weeks, new Callback<Void>() {
+        new SessionHelper.Sessions().cancelWeeks(weeks, new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 if (binding == null) return;

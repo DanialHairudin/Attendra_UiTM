@@ -11,9 +11,7 @@ import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
-import com.attendra.uitm.data.SessionJava;
-import com.attendra.uitm.data.SessionWatcher;
-import com.attendra.uitm.data.Subscriptions;
+import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.data.TestWorld;
 import com.attendra.uitm.databinding.ClassDetailPageBinding;
 import com.attendra.uitm.databinding.ItemPersonRowBinding;
@@ -60,9 +58,9 @@ public class ClassDetailActivity extends BaseActivity {
     private ClassDetailPageBinding binding;
     private String courseId;
     private String groupId;
-    private final Subscriptions subs = new Subscriptions();
-    private final Map<String, Subscriptions.Handle> studentHandles = new HashMap<>();
-    private SessionWatcher watcher;
+    private final SessionHelper.Subscriptions subs = new SessionHelper.Subscriptions();
+    private final Map<String, SessionHelper.Subscriptions.Handle> studentHandles = new HashMap<>();
+    private SessionHelper.SessionWatcher watcher;
 
     private Map<String, Session> sessions = new HashMap<>();
     private boolean sessionsReady;
@@ -127,7 +125,7 @@ public class ClassDetailActivity extends BaseActivity {
 
     /** Follows the lecturer's sessions. */
     private void watchSessions(FirebaseUser user) {
-        watcher = new SessionWatcher(new SessionWatcher.Listener() {
+        watcher = new SessionHelper.SessionWatcher(new SessionHelper.SessionWatcher.Listener() {
             @Override
             public void onSessions(Map<String, Session> all, boolean ready) {
                 sessions = all;
@@ -271,7 +269,7 @@ public class ClassDetailActivity extends BaseActivity {
         Ui.showListState(Ui.ListState.CONTENT, binding.txtSessionsLoading, binding.emptySessions,
                 binding.listSessions);
         // Weekly sessions more than 7 days ahead are listed in History > Upcoming only.
-        long nextWeek = System.currentTimeMillis() + SessionJava.ONE_WEEK_MS;
+        long nextWeek = System.currentTimeMillis() + SessionHelper.Sessions.ONE_WEEK_MS;
         for (int i = mine.size() - 1; i >= 0; i--) {
             Session s = mine.get(i);
             if (s.seriesId != null && s.start > nextWeek) {
