@@ -24,7 +24,7 @@ import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.CheckInHelper;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
-import com.attendra.uitm.data.SeedCache;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.databinding.HistoryPageBinding;
 import com.attendra.uitm.databinding.ItemHistoryRowBinding;
@@ -121,7 +121,7 @@ public class HistoryFragment extends Fragment {
         super.onStart();
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) return;
-        SeedCache.load(new Callback<Void>() {
+        ClassHelper.SeedCache.load(new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 seedReady = true;

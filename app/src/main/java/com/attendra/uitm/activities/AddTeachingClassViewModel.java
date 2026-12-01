@@ -7,9 +7,7 @@ import androidx.lifecycle.ViewModel;
 
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
-import com.attendra.uitm.data.SeedCache;
-import com.attendra.uitm.data.SeedJava;
-import com.attendra.uitm.data.TeachingJava;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.model.Course;
 import com.attendra.uitm.model.Group;
 import com.attendra.uitm.model.Programme;
@@ -61,7 +59,7 @@ public class AddTeachingClassViewModel extends ViewModel {
     public void load(String uid) {
         if (started) return;
         started = true;
-        new SeedJava().loadProgrammes(new Callback<List<Programme>>() {
+        new ClassHelper.Seed().loadProgrammes(new Callback<List<Programme>>() {
             @Override
             public void onSuccess(List<Programme> list) {
                 programmes.addAll(list);
@@ -83,7 +81,7 @@ public class AddTeachingClassViewModel extends ViewModel {
 
     /** Loads the groups, then the courses. */
     private void loadGroups(String uid) {
-        new SeedJava().loadGroups(new Callback<List<Group>>() {
+        new ClassHelper.Seed().loadGroups(new Callback<List<Group>>() {
             @Override
             public void onSuccess(List<Group> list) {
                 allGroups.addAll(list);
@@ -105,7 +103,7 @@ public class AddTeachingClassViewModel extends ViewModel {
 
     /** Loads the courses, then the saved classes. */
     private void loadCourses(String uid) {
-        SeedCache.load(new Callback<Void>() {
+        ClassHelper.SeedCache.load(new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 loadExisting(uid);
@@ -120,10 +118,10 @@ public class AddTeachingClassViewModel extends ViewModel {
 
     /** Loads the classes the lecturer already has. */
     private void loadExisting(String uid) {
-        FirebaseHelper.Db.readOnce(TeachingJava.ref(uid), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(ClassHelper.Teaching.ref(uid), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
-                for (TeachingAssignment a : TeachingJava.parse(snapshot)) {
+                for (TeachingAssignment a : ClassHelper.Teaching.parse(snapshot)) {
                     existingKeys.add(a.key());
                 }
                 loadState.setValue(LoadState.READY);
@@ -144,7 +142,7 @@ public class AddTeachingClassViewModel extends ViewModel {
 
     /** Fills the form from an existing class (Edit). */
     public void prefill(String courseId, String groupId) {
-        course = SeedCache.course(courseId);
+        course = ClassHelper.SeedCache.course(courseId);
         if (course == null) return;
         // Take the part from the group: the course alone can be in more than one part.
         Group group = findGroup(groupId);
@@ -175,7 +173,7 @@ public class AddTeachingClassViewModel extends ViewModel {
      */
     public List<Course> courses() {
         if (programme == null || part == 0) return new ArrayList<>();
-        List<Course> list = SeedCache.coursesFor(programme.code, part);
+        List<Course> list = ClassHelper.SeedCache.coursesFor(programme.code, part);
         String track = groupTrack();
         Collections.sort(list, new Comparator<Course>() {
             @Override

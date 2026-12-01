@@ -23,7 +23,7 @@ import com.attendra.uitm.databinding.LoginPageBinding;
 import com.attendra.uitm.databinding.SheetTesterBinding;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.util.HomeRouter;
-import com.attendra.uitm.util.TestAccounts;
+import com.attendra.uitm.helpers.TestAccountsHelper;
 import com.attendra.uitm.util.Validators;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
@@ -77,7 +77,7 @@ public class LoginFragment extends Fragment {
         });
 
         // Hidden tester panel.
-        if (TestAccounts.enabled()) {
+        if (TestAccountsHelper.TestAccounts.enabled()) {
             setUpTesterPanel();
         }
     }
@@ -138,13 +138,13 @@ public class LoginFragment extends Fragment {
 
     /** Logs in with a tester account. */
     private void loginAsTester(String role) {
-        if (!TestAccounts.available(role)) {
+        if (!TestAccountsHelper.TestAccounts.available(role)) {
             Snackbar.make(binding.getRoot(), R.string.tester_missing, Snackbar.LENGTH_LONG).show();
             return;
         }
         binding.layoutEmail.setError(null);
         binding.layoutPassword.setError(null);
-        login(TestAccounts.email(role), TestAccounts.password(role));
+        login(TestAccountsHelper.TestAccounts.email(role), TestAccountsHelper.TestAccounts.password(role));
     }
 
     // ============================================================

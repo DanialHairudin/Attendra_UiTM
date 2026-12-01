@@ -14,9 +14,8 @@ import androidx.annotation.StringRes;
 import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
-import com.attendra.uitm.data.SeedCache;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.helpers.SessionHelper;
-import com.attendra.uitm.data.TeachingJava;
 import com.attendra.uitm.databinding.ProfilePageBinding;
 import com.attendra.uitm.databinding.ItemInfoRowBinding;
 import com.attendra.uitm.databinding.SheetPhoneBinding;
@@ -112,7 +111,7 @@ public class ProfileActivity extends BaseActivity {
 
     /** Loads club and programme names. */
     private void loadSeed() {
-        SeedCache.load(new Callback<Void>() {
+        ClassHelper.SeedCache.load(new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 seedReady = true;
@@ -145,10 +144,10 @@ public class ProfileActivity extends BaseActivity {
     /** Lecturer only: follows the number of teaching classes. */
     private void watchClasses(String uid) {
         if (Registration.ROLE_LECTURER.equals(role)) {
-            subs.listen(TeachingJava.ref(uid), new Callback<DataSnapshot>() {
+            subs.listen(ClassHelper.Teaching.ref(uid), new Callback<DataSnapshot>() {
                 @Override
                 public void onSuccess(DataSnapshot snapshot) {
-                    classCount = TeachingJava.current(TeachingJava.parse(snapshot)).size();
+                    classCount = ClassHelper.Teaching.current(ClassHelper.Teaching.parse(snapshot)).size();
                     render();
                 }
 
@@ -273,7 +272,7 @@ public class ProfileActivity extends BaseActivity {
                 binding.rowClubs.addView(none);
             } else {
                 for (String id : clubIds) {
-                    Club club = SeedCache.club(id);
+                    Club club = ClassHelper.SeedCache.club(id);
                     if (club != null) {
                         Ui.goldBadge(binding.rowClubs, club.shortName);
                     } else {
@@ -289,10 +288,10 @@ public class ProfileActivity extends BaseActivity {
      * group follows a track it's filled in and locked; otherwise the student picks one.
      */
     private void addTrackRow(int part) {
-        Programme programme = SeedCache.programme(text("programme"));
+        Programme programme = ClassHelper.SeedCache.programme(text("programme"));
         if (programme == null || !programme.hasTracksIn(part)) return;
 
-        Group group = SeedCache.group(text("groupId"));
+        Group group = ClassHelper.SeedCache.group(text("groupId"));
         if (group != null && group.track != null) {
             addInfo(R.string.profile_track, getString(R.string.profile_track_by_group,
                     programme.trackLabel(group.track)));

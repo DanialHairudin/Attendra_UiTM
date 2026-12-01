@@ -17,8 +17,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
-import com.attendra.uitm.data.SeedCache;
-import com.attendra.uitm.data.TeachingJava;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.databinding.AddTeachingClassPageBinding;
 import com.attendra.uitm.model.Course;
 import com.attendra.uitm.model.Group;
@@ -339,7 +338,7 @@ public class AddTeachingClassActivity extends BaseActivity {
             }
             binding.chipElective.setVisibility(View.VISIBLE);
         }
-        boolean sulam = vm.course != null && SeedCache.isSulamCourse(vm.course.id);
+        boolean sulam = vm.course != null && ClassHelper.SeedCache.isSulamCourse(vm.course.id);
         if (sulam) {
             binding.chipSulam.setVisibility(View.VISIBLE);
         } else {
@@ -426,7 +425,7 @@ public class AddTeachingClassActivity extends BaseActivity {
         saving = true;
         binding.btnSave.setEnabled(false);
         final boolean anySkipped = skipped;
-        TeachingJava.save(uid, vm.semester, vm.course.id, toSave, oldKey, oldCreatedAt,
+        ClassHelper.Teaching.save(uid, vm.semester, vm.course.id, toSave, oldKey, oldCreatedAt,
                 new Callback<Void>() {
                     @Override
                     public void onSuccess(Void unused) {

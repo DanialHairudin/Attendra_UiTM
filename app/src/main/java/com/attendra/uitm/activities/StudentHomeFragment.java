@@ -16,9 +16,9 @@ import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.CheckInHelper;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
-import com.attendra.uitm.data.SeedCache;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.helpers.SessionHelper;
-import com.attendra.uitm.data.TestWorld;
+import com.attendra.uitm.helpers.TestAccountsHelper;
 import com.attendra.uitm.databinding.StudentHomePageBinding;
 import com.attendra.uitm.databinding.ItemCourseRowBinding;
 import com.attendra.uitm.model.Attendance;
@@ -121,7 +121,7 @@ public class StudentHomeFragment extends Fragment {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) return;
         String uid = user.getUid();
-        myTest = TestWorld.cached(uid);
+        myTest = TestAccountsHelper.TestWorld.cached(uid);
 
         loadSeed();
 
@@ -138,7 +138,7 @@ public class StudentHomeFragment extends Fragment {
 
     /** Loads course and room names. */
     private void loadSeed() {
-        SeedCache.load(new Callback<Void>() {
+        ClassHelper.SeedCache.load(new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 seedReady = true;
@@ -311,7 +311,7 @@ public class StudentHomeFragment extends Fragment {
         Session open = null;
         for (Session s : mySessions.values()) {
             // Real students never see test sessions, and the Test Student only sees those.
-            if (TestWorld.of(s) != myTest) continue;
+            if (TestAccountsHelper.TestWorld.of(s) != myTest) continue;
             if (s.isCheckInOpen(now) && (open == null || s.end < open.end)) {
                 open = s;
             }
@@ -474,7 +474,7 @@ public class StudentHomeFragment extends Fragment {
 
     /** The course code and name. */
     private String label(String courseId) {
-        Course c = SeedCache.course(courseId);
+        Course c = ClassHelper.SeedCache.course(courseId);
         if (c != null) {
             return c.label();
         }

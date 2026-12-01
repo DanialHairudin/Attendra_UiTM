@@ -2,7 +2,6 @@ package com.attendra.uitm.helpers;
 
 import com.attendra.uitm.R;
 import com.attendra.uitm.activities.SessionText;
-import com.attendra.uitm.data.TestWorld;
 import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.AttendanceRecord;
 import com.attendra.uitm.model.Registration;
@@ -38,10 +37,10 @@ public final class CheckInHelper {
         // ============================================================
         /** Is this student allowed into this session? */
         public void isEligible(Session s, String uid, Callback<Boolean> callback) {
-            TestWorld.mine(Registration.ROLE_STUDENT, new Callback<Boolean>() {
+            TestAccountsHelper.TestWorld.mine(Registration.ROLE_STUDENT, new Callback<Boolean>() {
                 @Override
                 public void onSuccess(Boolean test) {
-                    if (test != TestWorld.of(s)) {
+                    if (test != TestAccountsHelper.TestWorld.of(s)) {
                         callback.onSuccess(false);
                     } else {
                         isMember(s, uid, callback);
@@ -563,7 +562,7 @@ public final class CheckInHelper {
             FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("studentsByGroup").child(groupId), new Callback<DataSnapshot>() {
                 @Override
                 public void onSuccess(DataSnapshot members) {
-                    TestWorld.filter(TestWorld.keys(members), TestWorld.of(s), new Callback<Set<String>>() {
+                    TestAccountsHelper.TestWorld.filter(TestAccountsHelper.TestWorld.keys(members), TestAccountsHelper.TestWorld.of(s), new Callback<Set<String>>() {
                         @Override
                         public void onSuccess(Set<String> students) {
                             alertCounts(s, groupId, students, next);

@@ -17,7 +17,7 @@ import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.helpers.SessionHelper;
-import com.attendra.uitm.data.SeedCache;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.databinding.MyAttendancePageBinding;
 import com.attendra.uitm.databinding.ItemCourseCardBinding;
 import com.attendra.uitm.databinding.ItemSessionRowBinding;
@@ -114,7 +114,7 @@ public class MyAttendanceFragment extends Fragment {
 
     /** Loads course names. */
     private void loadSeed() {
-        SeedCache.load(new Callback<Void>() {
+        ClassHelper.SeedCache.load(new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 seedReady = true;
@@ -281,7 +281,7 @@ public class MyAttendanceFragment extends Fragment {
     private void addCourseCard(Map.Entry<String, int[]> e) {
         int[] c = e.getValue();
         int pct = Attendance.percent(c[0], c[1]);
-        Course course = SeedCache.course(e.getKey());
+        Course course = ClassHelper.SeedCache.course(e.getKey());
         String code;
         if (course == null) {
             code = e.getKey();

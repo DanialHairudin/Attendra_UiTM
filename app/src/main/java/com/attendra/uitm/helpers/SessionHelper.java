@@ -4,7 +4,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import com.attendra.uitm.R;
 import com.attendra.uitm.activities.SessionText;
-import com.attendra.uitm.data.TestWorld;
 import com.attendra.uitm.model.Attempt;
 import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.AttendanceRecord;
@@ -56,7 +55,7 @@ public final class SessionHelper {
          */
         public void create(Session s, String title, String body, Callback<String> callback) {
             // A session by the Test Lecturer is marked isTest, so it stays in the test world.
-            TestWorld.mine(Registration.ROLE_LECTURER, new Callback<Boolean>() {
+            TestAccountsHelper.TestWorld.mine(Registration.ROLE_LECTURER, new Callback<Boolean>() {
                 @Override
                 public void onSuccess(Boolean test) {
                     s.isTest = test;
@@ -90,7 +89,7 @@ public final class SessionHelper {
         // Idea: Moodle Attendance "Repeat the session above as follows" (idea only, no code copied) - https://github.com/danmarsden/moodle-mod_attendance
         public void createSeries(Session s, List<RecurringWeeks.Week> weeks, String title,
                                  String bodyStart, Callback<String> callback) {
-            TestWorld.mine(Registration.ROLE_LECTURER, new Callback<Boolean>() {
+            TestAccountsHelper.TestWorld.mine(Registration.ROLE_LECTURER, new Callback<Boolean>() {
                 @Override
                 public void onSuccess(Boolean test) {
                     s.isTest = test;
@@ -352,7 +351,7 @@ public final class SessionHelper {
             readEligible(eligibleIndexPaths(s), 0, new LinkedHashSet<>(), new Callback<Set<String>>() {
                 @Override
                 public void onSuccess(Set<String> uids) {
-                    TestWorld.filter(uids, TestWorld.of(s), callback);
+                    TestAccountsHelper.TestWorld.filter(uids, TestAccountsHelper.TestWorld.of(s), callback);
                 }
     
                 @Override
@@ -875,7 +874,7 @@ public final class SessionHelper {
                     @Override
                     public void onSuccess(DataSnapshot snapshot) {
                         // Only students in the session's world (real or test) are expected.
-                        TestWorld.filter(TestWorld.keys(snapshot), TestWorld.of(s),
+                        TestAccountsHelper.TestWorld.filter(TestAccountsHelper.TestWorld.keys(snapshot), TestAccountsHelper.TestWorld.of(s),
                                 new Callback<Set<String>>() {
                                     @Override
                                     public void onSuccess(Set<String> uids) {

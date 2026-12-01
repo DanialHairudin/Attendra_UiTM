@@ -16,7 +16,7 @@ import androidx.core.content.FileProvider;
 
 import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
-import com.attendra.uitm.data.SeedCache;
+import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.databinding.SessionReportPageBinding;
 import com.attendra.uitm.model.Attendance;
@@ -194,7 +194,7 @@ public class SessionReportActivity extends BaseActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        SeedCache.load(new Callback<Void>() {
+        ClassHelper.SeedCache.load(new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 seedReady = true;
