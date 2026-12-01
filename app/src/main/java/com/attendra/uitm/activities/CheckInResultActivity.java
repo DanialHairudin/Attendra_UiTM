@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -94,7 +96,7 @@ public class CheckInResultActivity extends BaseActivity {
         if (unnamedPin) {
             return c.getString(R.string.result_pinned_place);
         }
-        return SessionText.room(c, s);
+        return ScreenHelper.SessionText.room(c, s);
     }
 
     private CheckInResultPageBinding binding;
@@ -224,7 +226,7 @@ public class CheckInResultActivity extends BaseActivity {
         binding.resultIcon.setColorFilter(ContextCompat.getColor(this, color));
         binding.resultIconBg.setBackgroundTintList(ContextCompat.getColorStateList(this, tint));
         binding.resultBadge.setText(badge);
-        Ui.tintBadge(binding.resultBadge, color, tint);
+        ScreenHelper.Ui.tintBadge(binding.resultBadge, color, tint);
         binding.resultTitle.setText(title);
         binding.resultBody.setText(body);
     }
@@ -236,7 +238,7 @@ public class CheckInResultActivity extends BaseActivity {
         row.infoLabel.setText(label);
         row.infoValue.setText(value);
         row.infoValue.setGravity(Gravity.END);
-        Ui.addRow(binding.resultRows, row.getRoot());
+        ScreenHelper.Ui.addRow(binding.resultRows, row.getRoot());
     }
 
     /** The text colour for a status. */

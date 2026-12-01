@@ -14,7 +14,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.util.HomeRouter;
+import com.attendra.uitm.helpers.ScreenHelper;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationBarView;
 import com.google.firebase.auth.FirebaseAuth;
@@ -36,7 +36,7 @@ public abstract class MainTabsActivity extends BaseActivity {
     /** Returns false (and goes to the splash) if nobody is signed in. */
     protected boolean requireSignedIn() {
         if (FirebaseAuth.getInstance().getCurrentUser() == null) {
-            HomeRouter.openSplash(this);
+            ScreenHelper.HomeRouter.openSplash(this);
             return false;
         }
         return true;

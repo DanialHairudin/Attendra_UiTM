@@ -16,7 +16,7 @@ import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.databinding.PhoneCheckPageBinding;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.helpers.DateHelper;
-import com.attendra.uitm.util.HomeRouter;
+import com.attendra.uitm.helpers.ScreenHelper;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -53,7 +53,7 @@ public class PhoneCheckActivity extends BaseActivity {
 
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
-            HomeRouter.openSplash(this);
+            ScreenHelper.HomeRouter.openSplash(this);
             return;
         }
         uid = user.getUid();
@@ -251,13 +251,13 @@ public class PhoneCheckActivity extends BaseActivity {
 
     /** Opens the Student Dashboard. */
     private void openHome() {
-        HomeRouter.openDashboard(this, Registration.ROLE_STUDENT);
+        ScreenHelper.HomeRouter.openDashboard(this, Registration.ROLE_STUDENT);
     }
 
     /** Signs out and goes back to the first page. */
     private void logOut() {
         FirebaseAuth.getInstance().signOut();
-        HomeRouter.openSplash(this);
+        ScreenHelper.HomeRouter.openSplash(this);
     }
 
     /** "Phone already linked". The student is signed out straight away. */

@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -63,7 +65,7 @@ public class NotificationsFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = NotificationsPageBinding.inflate(inflater, container, false);
-        Ui.setEmpty(binding.emptyNotifications, R.drawable.ic_bell,
+        ScreenHelper.Ui.setEmpty(binding.emptyNotifications, R.drawable.ic_bell,
                 R.string.empty_notifications_title, R.string.empty_notifications_body);
         binding.btnMarkAll.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -189,15 +191,15 @@ public class NotificationsFragment extends Fragment {
         }
         if (items == null || shown.isEmpty()) {
             if (items == null) {
-                Ui.showListState(Ui.ListState.LOADING, binding.txtNotificationsLoading,
+                ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.LOADING, binding.txtNotificationsLoading,
                         binding.emptyNotifications, binding.listNotifications);
             } else {
-                Ui.showListState(Ui.ListState.EMPTY, binding.txtNotificationsLoading,
+                ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.EMPTY, binding.txtNotificationsLoading,
                         binding.emptyNotifications, binding.listNotifications);
             }
             return;
         }
-        Ui.showListState(Ui.ListState.CONTENT, binding.txtNotificationsLoading,
+        ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.CONTENT, binding.txtNotificationsLoading,
                 binding.emptyNotifications, binding.listNotifications);
         long now = System.currentTimeMillis();
         for (Item n : shown) {
@@ -244,7 +246,7 @@ public class NotificationsFragment extends Fragment {
             }
         });
         // Swipe to delete, long-press for Hide session / Delete.
-        SwipeToDismiss.attach(row.getRoot(), new Runnable() {
+        ScreenHelper.SwipeToDismiss.attach(row.getRoot(), new Runnable() {
             @Override
             public void run() {
                 delete(n);
@@ -265,7 +267,7 @@ public class NotificationsFragment extends Fragment {
                         return true;
                     }
                 });
-        Ui.addRow(binding.listNotifications, row.getRoot());
+        ScreenHelper.Ui.addRow(binding.listNotifications, row.getRoot());
     }
 
     // ------------------------------------------------- hide and delete

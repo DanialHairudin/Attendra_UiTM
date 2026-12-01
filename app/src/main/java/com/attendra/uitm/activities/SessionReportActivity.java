@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -104,7 +106,7 @@ public class SessionReportActivity extends BaseActivity {
         shareWhenReady = savedInstanceState == null
                 && getIntent().getBooleanExtra(EXTRA_SHARE, false);
         binding.tiles.labelThird.setText(R.string.status_absent);
-        Ui.setEmpty(binding.emptyAbsent, R.drawable.ic_book,
+        ScreenHelper.Ui.setEmpty(binding.emptyAbsent, R.drawable.ic_book,
                 R.string.report_no_absent_title, R.string.report_no_absent_body);
 
         watcher = new SessionHelper.SessionAttendanceWatcher(getIntent().getStringExtra(EXTRA_SESSION),
@@ -164,7 +166,7 @@ public class SessionReportActivity extends BaseActivity {
 
     /** Asks before deleting the session. */
     private void confirmDelete(Session s) {
-        DeleteSessionDialog.show(this, s, new DeleteSessionDialog.Listener() {
+        ScreenHelper.DeleteSessionDialog.show(this, s, new ScreenHelper.DeleteSessionDialog.Listener() {
             @Override
             public void onShareCsvFirst() {
                 shareCsv();
@@ -218,14 +220,14 @@ public class SessionReportActivity extends BaseActivity {
     private void render() {
         Session s = watcher.session;
         if (s == null || !seedReady) return;
-        SessionText.statusChip(binding.txtStatus, s, System.currentTimeMillis());
+        ScreenHelper.SessionText.statusChip(binding.txtStatus, s, System.currentTimeMillis());
         binding.txtTitle.setText(s.title);
         if (s.isClub()) {
             binding.btnSummary.setVisibility(View.GONE);
         } else {
             binding.btnSummary.setVisibility(View.VISIBLE);
         }
-        binding.txtMeta.setText(SessionText.join(SessionText.course(s), SessionText.groups(s),
+        binding.txtMeta.setText(ScreenHelper.SessionText.join(ScreenHelper.SessionText.course(s), ScreenHelper.SessionText.groups(s),
                 DateHelper.Formats.shortDate(s.start) + ", " + DateHelper.Formats.timeRange(s.start, s.end)));
         binding.btnShareCsv.setEnabled(watcher.ready());
         if (s.isOpen()) {
@@ -288,7 +290,7 @@ public class SessionReportActivity extends BaseActivity {
         }
         binding.listRejected.removeAllViews();
         for (Attempt a : rejected) {
-            AttendeeText.addRejected(binding.listRejected, watcher.person(a.uid), a);
+            ScreenHelper.AttendeeText.addRejected(binding.listRejected, watcher.person(a.uid), a);
         }
     }
 
@@ -311,17 +313,17 @@ public class SessionReportActivity extends BaseActivity {
         });
         binding.listAbsent.removeAllViews();
         if (absentees.isEmpty()) {
-            Ui.showListState(Ui.ListState.EMPTY, binding.txtLoading, binding.emptyAbsent,
+            ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.EMPTY, binding.txtLoading, binding.emptyAbsent,
                     binding.listAbsent);
             return;
         }
-        Ui.showListState(Ui.ListState.CONTENT, binding.txtLoading, binding.emptyAbsent,
+        ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.CONTENT, binding.txtLoading, binding.emptyAbsent,
                 binding.listAbsent);
         for (String uid : absentees) {
             if (watcher.records == null) {
-                AttendeeText.addStudent(binding.listAbsent, watcher.person(uid), null);
+                ScreenHelper.AttendeeText.addStudent(binding.listAbsent, watcher.person(uid), null);
             } else {
-                AttendeeText.addStudent(binding.listAbsent, watcher.person(uid),
+                ScreenHelper.AttendeeText.addStudent(binding.listAbsent, watcher.person(uid),
                         watcher.records.get(uid));
             }
         }
@@ -343,8 +345,8 @@ public class SessionReportActivity extends BaseActivity {
         // SECTION 2: write it to a file
         String date = DateHelper.Formats.isoDateTime(s.start).substring(0, 10); // yyyy-MM-dd
         File dir = new File(getCacheDir(), "reports");
-        File file = new File(dir, TextHelper.Csv.fileName(SessionText.join(
-                SessionText.course(s), s.title, date).replace(" - ", "_")));
+        File file = new File(dir, TextHelper.Csv.fileName(ScreenHelper.SessionText.join(
+                ScreenHelper.SessionText.course(s), s.title, date).replace(" - ", "_")));
         try {
             if (!dir.exists() && !dir.mkdirs()) throw new IOException("mkdirs " + dir);
             try (Writer w = new OutputStreamWriter(new FileOutputStream(file),

@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -22,7 +24,7 @@ import com.attendra.uitm.databinding.ItemAttendeeRowBinding;
 import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.Course;
 import com.attendra.uitm.helpers.TextHelper;
-import com.attendra.uitm.util.HomeRouter;
+import com.attendra.uitm.helpers.ScreenHelper;
 import com.attendra.uitm.helpers.DateHelper;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
@@ -90,7 +92,7 @@ public class SemesterSummaryActivity extends BaseActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (FirebaseAuth.getInstance().getUid() == null) {
-            HomeRouter.openSplash(this);
+            ScreenHelper.HomeRouter.openSplash(this);
             return;
         }
         binding = SemesterSummaryPageBinding.inflate(getLayoutInflater());
@@ -105,7 +107,7 @@ public class SemesterSummaryActivity extends BaseActivity {
         }
         binding.appbar.txtAppbarTitle.setText(R.string.semester_summary);
         binding.chipBelow.setText(getString(R.string.below_limit, Attendance.ATTENDANCE_LIMIT));
-        binding.txtSummaryGroup.setText(SessionText.join(groupId, semester));
+        binding.txtSummaryGroup.setText(ScreenHelper.SessionText.join(groupId, semester));
         setUpButtons();
         loadSeed();
     }
@@ -261,17 +263,17 @@ public class SemesterSummaryActivity extends BaseActivity {
         binding.listSummaryRows.removeAllViews();
         if (noSessions || shown.isEmpty()) {
             if (noSessions) {
-                Ui.setEmpty(binding.emptySummary, R.drawable.ic_chart,
+                ScreenHelper.Ui.setEmpty(binding.emptySummary, R.drawable.ic_chart,
                         R.string.summary_empty_title, R.string.summary_empty_body);
             } else {
-                Ui.setEmpty(binding.emptySummary, R.drawable.ic_check,
+                ScreenHelper.Ui.setEmpty(binding.emptySummary, R.drawable.ic_check,
                         R.string.summary_none_title, R.string.summary_none_body);
             }
-            Ui.showListState(Ui.ListState.EMPTY, binding.txtSummaryLoading, binding.emptySummary,
+            ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.EMPTY, binding.txtSummaryLoading, binding.emptySummary,
                     binding.listSummaryRows);
             return;
         }
-        Ui.showListState(Ui.ListState.CONTENT, binding.txtSummaryLoading, binding.emptySummary,
+        ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.CONTENT, binding.txtSummaryLoading, binding.emptySummary,
                 binding.listSummaryRows);
         for (Row row : shown) {
             addRow(row);
@@ -289,21 +291,21 @@ public class SemesterSummaryActivity extends BaseActivity {
         if (below) {
             warning = getString(R.string.below_limit, Attendance.ATTENDANCE_LIMIT);
         }
-        view.rowMeta.setText(SessionText.join(warning, getString(R.string.n_present, row.present),
+        view.rowMeta.setText(ScreenHelper.SessionText.join(warning, getString(R.string.n_present, row.present),
                 getString(R.string.n_late, row.late), getString(R.string.n_absent, row.absent)));
         if (row.total() == 0) {
             view.rowChip.setText(R.string.dash);
-            Ui.tintBadge(view.rowChip, R.color.absent, R.color.absent_tint);
+            ScreenHelper.Ui.tintBadge(view.rowChip, R.color.absent, R.color.absent_tint);
         } else if (below) {
             view.rowChip.setText(getString(R.string.percent,
                     Attendance.percent(row.attended(), row.total())));
-            Ui.tintBadge(view.rowChip, R.color.rejected, R.color.rejected_tint);
+            ScreenHelper.Ui.tintBadge(view.rowChip, R.color.rejected, R.color.rejected_tint);
         } else {
             view.rowChip.setText(getString(R.string.percent,
                     Attendance.percent(row.attended(), row.total())));
-            Ui.tintBadge(view.rowChip, R.color.present, R.color.present_tint);
+            ScreenHelper.Ui.tintBadge(view.rowChip, R.color.present, R.color.present_tint);
         }
-        Ui.addRow(binding.listSummaryRows, view.getRoot());
+        ScreenHelper.Ui.addRow(binding.listSummaryRows, view.getRoot());
     }
 
     // ------------------------------------------------------------- CSV

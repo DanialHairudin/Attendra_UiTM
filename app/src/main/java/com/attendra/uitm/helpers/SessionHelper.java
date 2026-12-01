@@ -3,7 +3,6 @@ package com.attendra.uitm.helpers;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import com.attendra.uitm.R;
-import com.attendra.uitm.activities.SessionText;
 import com.attendra.uitm.model.Attempt;
 import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.AttendanceRecord;
@@ -134,7 +133,7 @@ public final class SessionHelper {
                 if (firstId == null) {
                     firstId = id;
                 }
-                String body = SessionText.join(bodyStart,
+                String body = ScreenHelper.SessionText.join(bodyStart,
                         str(R.string.notify_body_time, DateHelper.Formats.timeRange(w.start, w.end)));
                 addSession(updates, id, s, students, title, body);
             }

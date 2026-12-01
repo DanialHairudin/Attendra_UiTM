@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -43,7 +45,7 @@ public class ReviewStepFragment extends BaseStepFragment {
         CreateSessionViewModel vm = vm();
         Session s = vm.toSession();
 
-        binding.txtTypeBadge.setText(SessionTypes.name(s.type));
+        binding.txtTypeBadge.setText(ScreenHelper.SessionTypes.name(s.type));
         binding.txtTitle.setText(s.title);
         binding.txtSubtitle.setText(subtitle(s));
 
@@ -56,11 +58,11 @@ public class ReviewStepFragment extends BaseStepFragment {
                     vm.eligibleCount);
         }
         if (s.isClub()) {
-            addRow(R.string.review_who, SessionText.join(SessionText.course(s), students));
+            addRow(R.string.review_who, ScreenHelper.SessionText.join(ScreenHelper.SessionText.course(s), students));
         } else {
-            addRow(R.string.review_who, SessionText.join(SessionText.groups(s), students));
+            addRow(R.string.review_who, ScreenHelper.SessionText.join(ScreenHelper.SessionText.groups(s), students));
         }
-        addRow(R.string.review_where, SessionText.room(requireContext(), s));
+        addRow(R.string.review_where, ScreenHelper.SessionText.room(requireContext(), s));
         if ("pin".equals(s.where)) {
             addRow(R.string.review_geofence, getString(R.string.review_geofence_pin, s.radius));
         } else {
@@ -74,7 +76,7 @@ public class ReviewStepFragment extends BaseStepFragment {
             firstStart = vm.tickedWeeks().get(0).start;
             firstEnd = vm.tickedWeeks().get(0).end;
         }
-        addRow(R.string.review_time, SessionText.join(DateHelper.Formats.shortDate(firstStart),
+        addRow(R.string.review_time, ScreenHelper.SessionText.join(DateHelper.Formats.shortDate(firstStart),
                 DateHelper.Formats.timeRange(firstStart, firstEnd)));
         addRow(R.string.review_late, getResources().getQuantityString(R.plurals.review_late_value,
                 vm.lateMinutes, vm.lateMinutes,
@@ -124,7 +126,7 @@ public class ReviewStepFragment extends BaseStepFragment {
         row.infoLabel.setText(label);
         row.infoValue.setText(value);
         row.infoValue.setGravity(android.view.Gravity.START);
-        Ui.addRow(binding.listSummary, row.getRoot());
+        ScreenHelper.Ui.addRow(binding.listSummary, row.getRoot());
     }
 
     @Override
@@ -161,8 +163,8 @@ public class ReviewStepFragment extends BaseStepFragment {
 
         Session s = vm.toSession();
         String title = getString(R.string.notify_title, s.title);
-        String body = SessionText.join(SessionText.course(s),
-                SessionText.room(requireContext(), s),
+        String body = ScreenHelper.SessionText.join(ScreenHelper.SessionText.course(s),
+                ScreenHelper.SessionText.room(requireContext(), s),
                 getString(R.string.notify_body_time, DateHelper.Formats.timeRange(s.start, s.end)));
         Callback<String> answer = new Callback<String>() {
             @Override
@@ -191,8 +193,8 @@ public class ReviewStepFragment extends BaseStepFragment {
         };
         if (vm.repeatWeekly) {
             // Each week adds its own "Check in ..." time to this start.
-            String bodyStart = SessionText.join(SessionText.course(s),
-                    SessionText.room(requireContext(), s));
+            String bodyStart = ScreenHelper.SessionText.join(ScreenHelper.SessionText.course(s),
+                    ScreenHelper.SessionText.room(requireContext(), s));
             new SessionHelper.Sessions().createSeries(s, vm.weeks, title, bodyStart, answer);
         } else {
             new SessionHelper.Sessions().create(s, title, body, answer);

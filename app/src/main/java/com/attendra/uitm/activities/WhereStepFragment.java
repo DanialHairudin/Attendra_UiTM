@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.content.Context;
 import android.os.Bundle;
 import android.text.Editable;
@@ -29,7 +31,6 @@ import com.attendra.uitm.helpers.MapHelper;
 import com.attendra.uitm.model.Building;
 import com.attendra.uitm.model.Session;
 import com.attendra.uitm.model.Venue;
-import com.attendra.uitm.util.DropdownAdapter;
 import com.google.android.material.slider.Slider;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -72,7 +73,7 @@ public class WhereStepFragment extends BaseStepFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         CreateSessionViewModel vm = vm();
-        binding.txtTypeBadge.setText(SessionTypes.name(vm.type));
+        binding.txtTypeBadge.setText(ScreenHelper.SessionTypes.name(vm.type));
 
         boolean club = vm.isType(Session.TYPE_CLUB);
         if (club) {
@@ -162,7 +163,7 @@ public class WhereStepFragment extends BaseStepFragment {
         for (Building b : list) {
             labels.add(buildingLabel(b));
         }
-        binding.inputBuilding.setAdapter(new DropdownAdapter(requireContext(), labels));
+        binding.inputBuilding.setAdapter(new ScreenHelper.DropdownAdapter(requireContext(), labels));
         Building chosen = vm.selectedBuilding();
         if (chosen != null) {
             binding.inputBuilding.setText(buildingLabel(chosen), false);
@@ -220,7 +221,7 @@ public class WhereStepFragment extends BaseStepFragment {
         for (Venue v : rooms) {
             labels.add(roomLabel(v));
         }
-        binding.inputRoom.setAdapter(new DropdownAdapter(requireContext(), labels));
+        binding.inputRoom.setAdapter(new ScreenHelper.DropdownAdapter(requireContext(), labels));
         Venue chosen = ClassHelper.SeedCache.venue(vm.venueId);
         if (chosen != null) {
             binding.inputRoom.setText(roomLabel(chosen), false);
@@ -311,7 +312,7 @@ public class WhereStepFragment extends BaseStepFragment {
         venueMap.setPin(vm.pinLat, vm.pinLng, true);
         setSearchText(vm.placeName);
         // Show the blue "you are here" dot straight away if allowed already.
-        if (LocationPermission.granted(requireContext())) {
+        if (ScreenHelper.LocationPermission.granted(requireContext())) {
             venueMap.showMyLocation();
         }
         showPinCoords();
@@ -446,15 +447,15 @@ public class WhereStepFragment extends BaseStepFragment {
 
     /** "Use my location": explain first, then ask Android, then move the pin. */
     private void useMyLocation() {
-        if (LocationPermission.granted(requireContext())) {
+        if (ScreenHelper.LocationPermission.granted(requireContext())) {
             moveToMyLocation();
             return;
         }
-        LocationPermission.explain(requireContext(), R.string.location_permission_body_venue,
+        ScreenHelper.LocationPermission.explain(requireContext(), R.string.location_permission_body_venue,
                 new Runnable() {
                     @Override
                     public void run() {
-                        askLocation.launch(LocationPermission.PERMISSIONS);
+                        askLocation.launch(ScreenHelper.LocationPermission.PERMISSIONS);
                     }
                 });
     }
@@ -462,7 +463,7 @@ public class WhereStepFragment extends BaseStepFragment {
     /** Runs after the user answers the location question. */
     private void onLocationAnswer(Map<String, Boolean> result) {
         if (binding == null) return;
-        if (LocationPermission.granted(requireContext())) {
+        if (ScreenHelper.LocationPermission.granted(requireContext())) {
             moveToMyLocation();
         } else {
             Snackbar.make(binding.getRoot(), R.string.location_permission_denied_venue,

@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -19,7 +21,7 @@ import com.attendra.uitm.databinding.ItemSessionRowBinding;
 import com.attendra.uitm.model.Course;
 import com.attendra.uitm.model.Session;
 import com.attendra.uitm.helpers.DateHelper;
-import com.attendra.uitm.util.HomeRouter;
+import com.attendra.uitm.helpers.ScreenHelper;
 import com.attendra.uitm.helpers.TextHelper;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
@@ -85,9 +87,9 @@ public class ClassDetailActivity extends BaseActivity {
             }
         });
         binding.txtGroup.setText(groupId);
-        Ui.setEmpty(binding.emptySessions, R.drawable.ic_clock,
+        ScreenHelper.Ui.setEmpty(binding.emptySessions, R.drawable.ic_clock,
                 R.string.empty_class_sessions_title, R.string.empty_class_sessions_body);
-        Ui.setEmpty(binding.emptyStudents, R.drawable.ic_book,
+        ScreenHelper.Ui.setEmpty(binding.emptyStudents, R.drawable.ic_book,
                 R.string.empty_students_title, R.string.empty_students_body);
     }
 
@@ -96,7 +98,7 @@ public class ClassDetailActivity extends BaseActivity {
         super.onStart();
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
-            HomeRouter.openSplash(this);
+            ScreenHelper.HomeRouter.openSplash(this);
             return;
         }
 
@@ -258,15 +260,15 @@ public class ClassDetailActivity extends BaseActivity {
         binding.listSessions.removeAllViews();
         if (mine.isEmpty()) {
             if (sessionsReady) {
-                Ui.showListState(Ui.ListState.EMPTY, binding.txtSessionsLoading,
+                ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.EMPTY, binding.txtSessionsLoading,
                         binding.emptySessions, binding.listSessions);
             } else {
-                Ui.showListState(Ui.ListState.LOADING, binding.txtSessionsLoading,
+                ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.LOADING, binding.txtSessionsLoading,
                         binding.emptySessions, binding.listSessions);
             }
             return;
         }
-        Ui.showListState(Ui.ListState.CONTENT, binding.txtSessionsLoading, binding.emptySessions,
+        ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.CONTENT, binding.txtSessionsLoading, binding.emptySessions,
                 binding.listSessions);
         // Weekly sessions more than 7 days ahead are listed in History > Upcoming only.
         long nextWeek = System.currentTimeMillis() + SessionHelper.Sessions.ONE_WEEK_MS;
@@ -286,14 +288,14 @@ public class ClassDetailActivity extends BaseActivity {
         for (Session s : mine) {
             ItemSessionRowBinding row = ItemSessionRowBinding.inflate(getLayoutInflater(),
                     binding.listSessions, false);
-            row.rowIcon.setImageResource(SessionText.icon(s));
+            row.rowIcon.setImageResource(ScreenHelper.SessionText.icon(s));
             row.rowTitle.setText(s.title);
-            row.rowMeta.setText(SessionText.join(DateHelper.Formats.shortDate(s.start),
-                    DateHelper.Formats.timeRange(s.start, s.end), SessionText.room(this, s)));
-            SessionText.statusChip(row.rowChip, s, now);
+            row.rowMeta.setText(ScreenHelper.SessionText.join(DateHelper.Formats.shortDate(s.start),
+                    DateHelper.Formats.timeRange(s.start, s.end), ScreenHelper.SessionText.room(this, s)));
+            ScreenHelper.SessionText.statusChip(row.rowChip, s, now);
             row.getRoot().setClickable(false);
             row.getRoot().setBackground(null);
-            Ui.addRow(binding.listSessions, row.getRoot());
+            ScreenHelper.Ui.addRow(binding.listSessions, row.getRoot());
         }
     }
 
@@ -310,15 +312,15 @@ public class ClassDetailActivity extends BaseActivity {
         binding.listStudents.removeAllViews();
         if (!rosterLoaded || count == 0) {
             if (rosterLoaded) {
-                Ui.showListState(Ui.ListState.EMPTY, binding.txtStudentsLoading,
+                ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.EMPTY, binding.txtStudentsLoading,
                         binding.emptyStudents, binding.listStudents);
             } else {
-                Ui.showListState(Ui.ListState.LOADING, binding.txtStudentsLoading,
+                ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.LOADING, binding.txtStudentsLoading,
                         binding.emptyStudents, binding.listStudents);
             }
             return;
         }
-        Ui.showListState(Ui.ListState.CONTENT, binding.txtStudentsLoading, binding.emptyStudents,
+        ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.CONTENT, binding.txtStudentsLoading, binding.emptyStudents,
                 binding.listStudents);
 
         List<Student> list = new ArrayList<>();
@@ -345,8 +347,8 @@ public class ClassDetailActivity extends BaseActivity {
             }
             row.personAvatar.setText(TextHelper.Names.initials(name));
             row.personName.setText(name);
-            row.personMeta.setText(SessionText.join(s.studentId, groupId));
-            Ui.addRow(binding.listStudents, row.getRoot());
+            row.personMeta.setText(ScreenHelper.SessionText.join(s.studentId, groupId));
+            ScreenHelper.Ui.addRow(binding.listStudents, row.getRoot());
         }
     }
 

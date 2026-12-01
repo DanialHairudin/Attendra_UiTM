@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -85,7 +87,7 @@ public class LecturerHomeFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        Ui.setEmpty(binding.emptyToday, R.drawable.ic_clock,
+        ScreenHelper.Ui.setEmpty(binding.emptyToday, R.drawable.ic_clock,
                 R.string.empty_today_title, R.string.empty_today_body);
         binding.btnAvatar.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -129,7 +131,7 @@ public class LecturerHomeFragment extends Fragment {
                     public void onSuccess(DataSnapshot profile) {
                         String name = profile.child("name").getValue(String.class);
                         if (binding == null || name == null) return;
-                        binding.txtGreeting.setText(Ui.greeting(requireContext(),
+                        binding.txtGreeting.setText(ScreenHelper.Ui.greeting(requireContext(),
                                 TextHelper.Names.greetingName(profile), now()));
                         binding.btnAvatar.setText(TextHelper.Names.initials(name));
                     }
@@ -243,9 +245,9 @@ public class LecturerHomeFragment extends Fragment {
         binding.cardLive.setVisibility(View.VISIBLE);
         binding.txtLiveCloses.setText(getString(R.string.closes_at, DateHelper.Formats.time(live.end)));
         binding.txtLiveTitle.setText(live.title);
-        binding.txtLiveCourse.setText(SessionText.join(SessionText.course(live),
-                SessionText.groups(live)));
-        binding.txtLiveRoom.setText(SessionText.room(requireContext(), live));
+        binding.txtLiveCourse.setText(ScreenHelper.SessionText.join(ScreenHelper.SessionText.course(live),
+                ScreenHelper.SessionText.groups(live)));
+        binding.txtLiveRoom.setText(ScreenHelper.SessionText.room(requireContext(), live));
 
         if (attendanceLoaded) {
             binding.txtCountChecked.setText(String.valueOf(checkedIn.size()));
@@ -396,29 +398,29 @@ public class LecturerHomeFragment extends Fragment {
         binding.listToday.removeAllViews();
         if (today.isEmpty()) {
             if (sessionsReady) {
-                Ui.showListState(Ui.ListState.EMPTY, binding.txtTodayLoading, binding.emptyToday,
+                ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.EMPTY, binding.txtTodayLoading, binding.emptyToday,
                         binding.listToday);
             } else {
-                Ui.showListState(Ui.ListState.LOADING, binding.txtTodayLoading, binding.emptyToday,
+                ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.LOADING, binding.txtTodayLoading, binding.emptyToday,
                         binding.listToday);
             }
             return;
         }
-        Ui.showListState(Ui.ListState.CONTENT, binding.txtTodayLoading, binding.emptyToday,
+        ScreenHelper.Ui.showListState(ScreenHelper.Ui.ListState.CONTENT, binding.txtTodayLoading, binding.emptyToday,
                 binding.listToday);
         for (Session s : today) {
             ItemSessionRowBinding row = ItemSessionRowBinding.inflate(getLayoutInflater(),
                     binding.listToday, false);
-            row.rowIcon.setImageResource(SessionText.icon(s));
+            row.rowIcon.setImageResource(ScreenHelper.SessionText.icon(s));
             row.rowTitle.setText(s.title);
             if (s.isClub()) {
-                row.rowMeta.setText(SessionText.join(SessionText.course(s),
-                        SessionText.room(requireContext(), s), DateHelper.Formats.timeRange(s.start, s.end)));
+                row.rowMeta.setText(ScreenHelper.SessionText.join(ScreenHelper.SessionText.course(s),
+                        ScreenHelper.SessionText.room(requireContext(), s), DateHelper.Formats.timeRange(s.start, s.end)));
             } else {
-                row.rowMeta.setText(SessionText.join(SessionText.groups(s),
-                        SessionText.room(requireContext(), s), DateHelper.Formats.timeRange(s.start, s.end)));
+                row.rowMeta.setText(ScreenHelper.SessionText.join(ScreenHelper.SessionText.groups(s),
+                        ScreenHelper.SessionText.room(requireContext(), s), DateHelper.Formats.timeRange(s.start, s.end)));
             }
-            SessionText.statusChip(row.rowChip, s, now);
+            ScreenHelper.SessionText.statusChip(row.rowChip, s, now);
             row.getRoot().setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -429,7 +431,7 @@ public class LecturerHomeFragment extends Fragment {
                     }
                 }
             });
-            Ui.addRow(binding.listToday, row.getRoot());
+            ScreenHelper.Ui.addRow(binding.listToday, row.getRoot());
         }
     }
 

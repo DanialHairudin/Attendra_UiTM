@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -24,8 +26,7 @@ import com.attendra.uitm.model.Group;
 import com.attendra.uitm.model.Programme;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.model.TeachingAssignment;
-import com.attendra.uitm.util.DropdownAdapter;
-import com.attendra.uitm.util.HomeRouter;
+import com.attendra.uitm.helpers.ScreenHelper;
 import com.attendra.uitm.helpers.DateHelper;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.snackbar.Snackbar;
@@ -86,7 +87,7 @@ public class AddTeachingClassActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
-            HomeRouter.openSplash(this);
+            ScreenHelper.HomeRouter.openSplash(this);
             return;
         }
         uid = user.getUid();
@@ -205,7 +206,7 @@ public class AddTeachingClassActivity extends BaseActivity {
     /** Cancel / back / Skip for now. */
     private void close() {
         if (mode == MODE_SETUP) {
-            HomeRouter.openHome(this, Registration.ROLE_LECTURER);
+            ScreenHelper.HomeRouter.openHome(this, Registration.ROLE_LECTURER);
         } else {
             finish();
         }
@@ -228,7 +229,7 @@ public class AddTeachingClassActivity extends BaseActivity {
         if (!options.contains(vm.semester)) {
             options.add(0, vm.semester); // Editing an older label
         }
-        binding.inputSemester.setAdapter(new DropdownAdapter(this, options));
+        binding.inputSemester.setAdapter(new ScreenHelper.DropdownAdapter(this, options));
         binding.inputSemester.setText(vm.semester, false);
         binding.inputSemester.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
@@ -245,7 +246,7 @@ public class AddTeachingClassActivity extends BaseActivity {
         for (Programme p : programmes) {
             labels.add(p.label());
         }
-        binding.inputProgramme.setAdapter(new DropdownAdapter(this, labels));
+        binding.inputProgramme.setAdapter(new ScreenHelper.DropdownAdapter(this, labels));
         if (vm.programme != null) {
             binding.inputProgramme.setText(vm.programme.label(), false);
         }
@@ -275,7 +276,7 @@ public class AddTeachingClassActivity extends BaseActivity {
             parts.add(i);
             labels.add(getString(R.string.part_n, i));
         }
-        binding.inputPart.setAdapter(new DropdownAdapter(this, labels));
+        binding.inputPart.setAdapter(new ScreenHelper.DropdownAdapter(this, labels));
         if (vm.part != 0) {
             binding.inputPart.setText(getString(R.string.part_n, vm.part), false);
         }
@@ -302,7 +303,7 @@ public class AddTeachingClassActivity extends BaseActivity {
         for (Course c : courses) {
             labels.add(c.label());
         }
-        binding.inputCourse.setAdapter(new DropdownAdapter(this, labels));
+        binding.inputCourse.setAdapter(new ScreenHelper.DropdownAdapter(this, labels));
         if (vm.course != null) {
             binding.inputCourse.setText(vm.course.label(), false);
         } else {
@@ -358,7 +359,7 @@ public class AddTeachingClassActivity extends BaseActivity {
                 hint.setText(R.string.teach_groups_none);
             }
             hint.setTextAppearance(R.style.TextAppearance_Attendra_Caption);
-            int pad = Ui.dp(this, 12);
+            int pad = ScreenHelper.Ui.dp(this, 12);
             hint.setPadding(pad, pad, pad, pad);
             binding.listGroups.addView(hint);
             return;
@@ -366,7 +367,7 @@ public class AddTeachingClassActivity extends BaseActivity {
         for (Group g : groups) {
             MaterialCheckBox box = new MaterialCheckBox(this);
             box.setText(g.id);
-            box.setMinHeight(Ui.dp(this, 48));
+            box.setMinHeight(ScreenHelper.Ui.dp(this, 48));
             box.setSaveEnabled(false); // The ViewModel keeps the ticks across rotation
             box.setChecked(vm.groups.contains(g.id));
             box.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {

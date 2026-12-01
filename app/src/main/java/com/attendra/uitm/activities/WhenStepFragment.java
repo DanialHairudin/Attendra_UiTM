@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.os.Bundle;
 import android.text.format.DateFormat;
 import android.view.LayoutInflater;
@@ -190,8 +192,8 @@ public class WhenStepFragment extends BaseStepFragment {
 
     /** Opens the date and time pickers for one week, then marks it "(changed)". */
     private void editWeek(int weekNo, long start, long end) {
-        WeekTimePicker.show(requireContext(), getParentFragmentManager(), start, end,
-                new WeekTimePicker.Listener() {
+        ScreenHelper.WeekTimePicker.show(requireContext(), getParentFragmentManager(), start, end,
+                new ScreenHelper.WeekTimePicker.Listener() {
                     @Override
                     public void onPicked(long newStart, long newEnd) {
                         if (binding == null) return;

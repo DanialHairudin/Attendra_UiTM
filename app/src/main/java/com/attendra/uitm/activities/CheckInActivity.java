@@ -1,5 +1,7 @@
 package com.attendra.uitm.activities;
 
+import com.attendra.uitm.helpers.ScreenHelper;
+
 import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
@@ -116,7 +118,7 @@ public class CheckInActivity extends BaseActivity {
             new ActivityResultContracts.RequestMultiplePermissions(), new ActivityResultCallback<Map<String, Boolean>>() {
                 @Override
                 public void onActivityResult(Map<String, Boolean> result) {
-                    if (LocationPermission.granted(CheckInActivity.this)) {
+                    if (ScreenHelper.LocationPermission.granted(CheckInActivity.this)) {
                         showMyLocationOnMap();
                     } else if (!shouldShowRequestPermissionRationale(
                             android.Manifest.permission.ACCESS_FINE_LOCATION)) {
@@ -139,7 +141,7 @@ public class CheckInActivity extends BaseActivity {
             new ActivityResultContracts.RequestMultiplePermissions(), new ActivityResultCallback<Map<String, Boolean>>() {
                 @Override
                 public void onActivityResult(Map<String, Boolean> result) {
-                    if (LocationPermission.granted(CheckInActivity.this)) {
+                    if (ScreenHelper.LocationPermission.granted(CheckInActivity.this)) {
                         hideState();
                         startCheckIn();
                     } else {
@@ -258,7 +260,7 @@ public class CheckInActivity extends BaseActivity {
         if (shownState == State.GPS_OFF && gpsOn()) {
             hideState();
         }
-        if (shownState == State.PERMISSION && LocationPermission.granted(this)) {
+        if (shownState == State.PERMISSION && ScreenHelper.LocationPermission.granted(this)) {
             hideState();
         }
         if (venueMap != null) {
@@ -342,11 +344,11 @@ public class CheckInActivity extends BaseActivity {
         } else {
             binding.btnCheckIn.setVisibility(View.GONE);
         }
-        binding.txtType.setText(SessionTypes.name(session.type));
+        binding.txtType.setText(ScreenHelper.SessionTypes.name(session.type));
         binding.txtTimeRange.setText(DateHelper.Formats.timeRange(session.start, session.end));
         binding.txtTitle.setText(session.title);
-        binding.txtCourse.setText(SessionText.course(session));
-        binding.txtVenue.setText(SessionText.room(this, session));
+        binding.txtCourse.setText(ScreenHelper.SessionText.course(session));
+        binding.txtVenue.setText(ScreenHelper.SessionText.room(this, session));
         showVenueOnMap(session);
         if (!busy) {
             showReady();
@@ -358,7 +360,7 @@ public class CheckInActivity extends BaseActivity {
 
     /** Pin at the session's lat/lng and the circle with its radius. */
     private void showVenueOnMap(Session s) {
-        binding.txtMapPlace.setText(SessionText.room(this, s));
+        binding.txtMapPlace.setText(ScreenHelper.SessionText.room(this, s));
         if (venueMap == null) {
             venueMap = new MapHelper.VenuePinMap(binding.mapVenue, s.lat, s.lng, s.radius);
             venueMap.setEditable(false); // Students cannot drag or tap-move the pin
@@ -370,12 +372,12 @@ public class CheckInActivity extends BaseActivity {
     /** "Show my location": explain and ask for permission first, then show the blue dot. */
     private void onShowMyLocation() {
         if (venueMap == null) return;
-        if (!LocationPermission.granted(this)) {
-            LocationPermission.explain(this, R.string.state_permission_body,
+        if (!ScreenHelper.LocationPermission.granted(this)) {
+            ScreenHelper.LocationPermission.explain(this, R.string.state_permission_body,
                     new Runnable() {
                         @Override
                         public void run() {
-                            askMapLocation.launch(LocationPermission.PERMISSIONS);
+                            askMapLocation.launch(ScreenHelper.LocationPermission.PERMISSIONS);
                         }
                     });
             return;
@@ -421,7 +423,7 @@ public class CheckInActivity extends BaseActivity {
         if (s == null) return;
         String latLng = String.format(Locale.ROOT, "%.6f,%.6f", s.lat, s.lng);
         Uri uri = Uri.parse("geo:" + latLng + "?q=" + latLng
-                + "(" + Uri.encode(SessionText.room(this, s)) + ")");
+                + "(" + Uri.encode(ScreenHelper.SessionText.room(this, s)) + ")");
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri));
         } catch (ActivityNotFoundException e) {
@@ -574,7 +576,7 @@ public class CheckInActivity extends BaseActivity {
 
     /** 3. Location permission, then 4. GPS switched on. */
     private void checkPermissionAndGps(Session s) {
-        if (!LocationPermission.granted(this)) {
+        if (!ScreenHelper.LocationPermission.granted(this)) {
             notBusy();
             showState(State.PERMISSION, null);
             return;
@@ -837,7 +839,7 @@ public class CheckInActivity extends BaseActivity {
                     startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                             Uri.fromParts("package", getPackageName(), null)));
                 } else {
-                    askLocation.launch(LocationPermission.PERMISSIONS);
+                    askLocation.launch(ScreenHelper.LocationPermission.PERMISSIONS);
                 }
                 break;
             case GPS_OFF:

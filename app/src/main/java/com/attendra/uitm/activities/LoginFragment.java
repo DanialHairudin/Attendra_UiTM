@@ -22,7 +22,7 @@ import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.databinding.LoginPageBinding;
 import com.attendra.uitm.databinding.SheetTesterBinding;
 import com.attendra.uitm.model.Registration;
-import com.attendra.uitm.util.HomeRouter;
+import com.attendra.uitm.helpers.ScreenHelper;
 import com.attendra.uitm.helpers.TestAccountsHelper;
 import com.attendra.uitm.helpers.TextHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -180,7 +180,7 @@ public class LoginFragment extends Fragment {
                 if (route.unverified) {
                     host().showVerify(email, false);
                 } else {
-                    HomeRouter.open(requireActivity(), route);
+                    ScreenHelper.HomeRouter.open(requireActivity(), route);
                 }
             }
 
