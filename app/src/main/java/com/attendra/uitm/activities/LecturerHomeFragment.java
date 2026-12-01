@@ -17,8 +17,7 @@ import com.attendra.uitm.data.AttendanceJava;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
-import com.attendra.uitm.data.SessionWatcher;
-import com.attendra.uitm.data.Subscriptions;
+import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.data.TestWorld;
 import com.attendra.uitm.databinding.LecturerHomePageBinding;
 import com.attendra.uitm.databinding.ItemSessionRowBinding;
@@ -51,10 +50,10 @@ public class LecturerHomeFragment extends Fragment {
     private static final int MAX_SESSIONS = 400; // About 2 semesters of weekly sessions
 
     private LecturerHomePageBinding binding;
-    private final Subscriptions subs = new Subscriptions();
-    private final Subscriptions liveSubs = new Subscriptions();
+    private final SessionHelper.Subscriptions subs = new SessionHelper.Subscriptions();
+    private final SessionHelper.Subscriptions liveSubs = new SessionHelper.Subscriptions();
     private final AttendanceJava attendance = new AttendanceJava();
-    private SessionWatcher watcher;
+    private SessionHelper.SessionWatcher watcher;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable tick = new Runnable() {
         @Override
@@ -154,7 +153,7 @@ public class LecturerHomeFragment extends Fragment {
             }
         });
 
-        watcher = new SessionWatcher(new SessionWatcher.Listener() {
+        watcher = new SessionHelper.SessionWatcher(new SessionHelper.SessionWatcher.Listener() {
             @Override
             public void onSessions(Map<String, Session> all, boolean ready) {
                 sessions = all;

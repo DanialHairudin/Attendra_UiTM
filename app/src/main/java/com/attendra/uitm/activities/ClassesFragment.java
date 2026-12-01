@@ -15,7 +15,7 @@ import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
-import com.attendra.uitm.data.Subscriptions;
+import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.data.TeachingJava;
 import com.attendra.uitm.data.TestWorld;
 import com.attendra.uitm.databinding.ClassesPageBinding;
@@ -42,7 +42,7 @@ import java.util.Set;
 public class ClassesFragment extends Fragment {
 
     private ClassesPageBinding binding;
-    private final Subscriptions subs = new Subscriptions();
+    private final SessionHelper.Subscriptions subs = new SessionHelper.Subscriptions();
 
     private List<TeachingAssignment> assignments; // Null = not loaded yet
     private boolean showPrevious;
@@ -50,7 +50,7 @@ public class ClassesFragment extends Fragment {
     /** groupId or clubId → count. */
     private final Map<String, Integer> groupCounts = new HashMap<>();
     private final Map<String, Integer> clubCounts = new HashMap<>();
-    private final Map<String, Subscriptions.Handle> countHandles = new HashMap<>();
+    private final Map<String, SessionHelper.Subscriptions.Handle> countHandles = new HashMap<>();
     private boolean seedReady;
 
     @Nullable

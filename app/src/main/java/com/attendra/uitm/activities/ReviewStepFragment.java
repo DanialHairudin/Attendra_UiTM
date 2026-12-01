@@ -13,7 +13,7 @@ import androidx.annotation.StringRes;
 
 import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
-import com.attendra.uitm.data.SessionJava;
+import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.databinding.ReviewStepPageBinding;
 import com.attendra.uitm.databinding.ItemInfoRowBinding;
 import com.attendra.uitm.model.Course;
@@ -194,9 +194,9 @@ public class ReviewStepFragment extends BaseStepFragment {
             // Each week adds its own "Check in ..." time to this start.
             String bodyStart = SessionText.join(SessionText.course(s),
                     SessionText.room(requireContext(), s));
-            new SessionJava().createSeries(s, vm.weeks, title, bodyStart, answer);
+            new SessionHelper.Sessions().createSeries(s, vm.weeks, title, bodyStart, answer);
         } else {
-            new SessionJava().create(s, title, body, answer);
+            new SessionHelper.Sessions().create(s, title, body, answer);
         }
     }
 

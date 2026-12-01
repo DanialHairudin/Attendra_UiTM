@@ -1,5 +1,7 @@
 package com.attendra.uitm.data;
 
+import com.attendra.uitm.helpers.SessionHelper;
+
 import com.attendra.uitm.helpers.Callback;
 
 import com.attendra.uitm.helpers.FirebaseHelper;
@@ -151,7 +153,7 @@ public class AttendanceJava {
     // ============================================================
     /** Closes a session (the Close button, or auto-close when the end time has passed). */
     public void close(Session s, Callback<Integer> callback) {
-        SessionJava.eligibleStudents(s, new Callback<Set<String>>() {
+        SessionHelper.Sessions.eligibleStudents(s, new Callback<Set<String>>() {
             @Override
             public void onSuccess(Set<String> eligible) {
                 FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("attendance").child(s.id),

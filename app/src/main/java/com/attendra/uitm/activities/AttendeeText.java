@@ -7,7 +7,7 @@ import android.widget.LinearLayout;
 import androidx.annotation.Nullable;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.SessionAttendanceWatcher;
+import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.databinding.ItemAttendeeRowBinding;
 import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.AttendanceRecord;
@@ -39,7 +39,7 @@ public final class AttendeeText {
     }
 
     /** One student row. */
-    public static View addStudent(LinearLayout list, SessionAttendanceWatcher.Person p,
+    public static View addStudent(LinearLayout list, SessionHelper.SessionAttendanceWatcher.Person p,
                                   @Nullable AttendanceRecord r) {
         Context c = list.getContext();
         ItemAttendeeRowBinding row = ItemAttendeeRowBinding.inflate(
@@ -77,7 +77,7 @@ public final class AttendeeText {
     }
 
     /** One rejected attempt: "9:05 AM · 214 m away" with a red reason chip. */
-    public static View addRejected(LinearLayout list, SessionAttendanceWatcher.Person p,
+    public static View addRejected(LinearLayout list, SessionHelper.SessionAttendanceWatcher.Person p,
                                    Attempt a) {
         Context c = list.getContext();
         ItemAttendeeRowBinding row = ItemAttendeeRowBinding.inflate(

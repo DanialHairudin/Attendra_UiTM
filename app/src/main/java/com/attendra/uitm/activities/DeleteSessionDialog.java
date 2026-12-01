@@ -5,7 +5,7 @@ import android.content.DialogInterface;
 
 import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
-import com.attendra.uitm.data.SessionJava;
+import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.model.Session;
 import com.attendra.uitm.util.Formats;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -37,7 +37,7 @@ final class DeleteSessionDialog {
                 .setPositiveButton(R.string.delete_session_confirm, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int w) {
-                        new SessionJava().delete(s, new Callback<Void>() {
+                        new SessionHelper.Sessions().delete(s, new Callback<Void>() {
                                     @Override
                                     public void onSuccess(Void unused) {
                                         listener.onDeleted();

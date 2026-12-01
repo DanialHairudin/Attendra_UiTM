@@ -15,7 +15,7 @@ import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
-import com.attendra.uitm.data.Subscriptions;
+import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.data.TeachingJava;
 import com.attendra.uitm.databinding.ProfilePageBinding;
 import com.attendra.uitm.databinding.ItemInfoRowBinding;
@@ -52,7 +52,7 @@ public class ProfileActivity extends BaseActivity {
     }
 
     private ProfilePageBinding binding;
-    private final Subscriptions subs = new Subscriptions();
+    private final SessionHelper.Subscriptions subs = new SessionHelper.Subscriptions();
     private String role;
     private DataSnapshot profile;
     private List<String> clubIds;

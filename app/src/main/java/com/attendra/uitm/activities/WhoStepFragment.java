@@ -16,7 +16,7 @@ import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
-import com.attendra.uitm.data.Subscriptions;
+import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.data.TestWorld;
 import com.attendra.uitm.databinding.WhoStepPageBinding;
 import com.attendra.uitm.databinding.ItemPickRowBinding;
@@ -35,7 +35,7 @@ import java.util.Set;
 public class WhoStepFragment extends BaseStepFragment {
 
     private WhoStepPageBinding binding;
-    private final Subscriptions subs = new Subscriptions();
+    private final SessionHelper.Subscriptions subs = new SessionHelper.Subscriptions();
     /** groupId or clubId → number of students. */
     private final Map<String, Integer> counts = new HashMap<>();
 

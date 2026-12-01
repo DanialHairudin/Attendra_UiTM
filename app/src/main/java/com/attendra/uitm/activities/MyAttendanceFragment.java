@@ -16,9 +16,8 @@ import androidx.fragment.app.Fragment;
 import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
-import com.attendra.uitm.data.HiddenSessions;
+import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.data.SeedCache;
-import com.attendra.uitm.data.Subscriptions;
 import com.attendra.uitm.databinding.MyAttendancePageBinding;
 import com.attendra.uitm.databinding.ItemCourseCardBinding;
 import com.attendra.uitm.databinding.ItemSessionRowBinding;
@@ -58,7 +57,7 @@ public class MyAttendanceFragment extends Fragment {
     }
 
     private MyAttendancePageBinding binding;
-    private final Subscriptions subs = new Subscriptions();
+    private final SessionHelper.Subscriptions subs = new SessionHelper.Subscriptions();
     /** sessionId → my mark. */
     @Nullable
     private Map<String, Mark> marks;
@@ -162,10 +161,10 @@ public class MyAttendanceFragment extends Fragment {
 
     /** Follows the sessions the student has hidden. */
     private void watchHidden(FirebaseUser user) {
-        subs.listen(HiddenSessions.ref(user.getUid()), new Callback<DataSnapshot>() {
+        subs.listen(SessionHelper.HiddenSessions.ref(user.getUid()), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
-                hidden = HiddenSessions.ids(snapshot);
+                hidden = SessionHelper.HiddenSessions.ids(snapshot);
                 render();
             }
 
@@ -427,7 +426,7 @@ public class MyAttendanceFragment extends Fragment {
                     public void onClick(DialogInterface d, int w) {
                         String uid = FirebaseAuth.getInstance().getUid();
                         if (uid != null) {
-                            HiddenSessions.hide(uid, s.id, snackOnError());
+                            SessionHelper.HiddenSessions.hide(uid, s.id, snackOnError());
                         }
                     }
                 })
@@ -444,7 +443,7 @@ public class MyAttendanceFragment extends Fragment {
                     public void onClick(DialogInterface d, int w) {
                         String uid = FirebaseAuth.getInstance().getUid();
                         if (uid != null) {
-                            HiddenSessions.unhide(uid, s.id, snackOnError());
+                            SessionHelper.HiddenSessions.unhide(uid, s.id, snackOnError());
                         }
                     }
                 })

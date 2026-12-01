@@ -9,8 +9,7 @@ import androidx.fragment.app.Fragment;
 import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
-import com.attendra.uitm.data.HiddenSessions;
-import com.attendra.uitm.data.Subscriptions;
+import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.databinding.StudentMainPageBinding;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.util.NotificationPrefs;
@@ -26,7 +25,7 @@ import java.util.Set;
 public class StudentMainActivity extends MainTabsActivity {
 
     private BottomNavigationView nav;
-    private final Subscriptions subs = new Subscriptions();
+    private final SessionHelper.Subscriptions subs = new SessionHelper.Subscriptions();
     /** Last unread count from the database, kept so the switch can redraw the badge. */
     private int unread;
     @Nullable
@@ -62,10 +61,10 @@ public class StudentMainActivity extends MainTabsActivity {
             }
         });
         // Notifications of hidden sessions are not listed, so they are not counted either.
-        subs.listen(HiddenSessions.ref(uid), new Callback<DataSnapshot>() {
+        subs.listen(SessionHelper.HiddenSessions.ref(uid), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
-                hidden = HiddenSessions.ids(snapshot);
+                hidden = SessionHelper.HiddenSessions.ids(snapshot);
                 countUnread();
             }
 

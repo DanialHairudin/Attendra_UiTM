@@ -15,8 +15,7 @@ import androidx.fragment.app.Fragment;
 import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
-import com.attendra.uitm.data.HiddenSessions;
-import com.attendra.uitm.data.Subscriptions;
+import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.databinding.NotificationsPageBinding;
 import com.attendra.uitm.databinding.ItemNotificationRowBinding;
 import com.attendra.uitm.model.Session;
@@ -54,7 +53,7 @@ public class NotificationsFragment extends Fragment {
     }
 
     private NotificationsPageBinding binding;
-    private final Subscriptions subs = new Subscriptions();
+    private final SessionHelper.Subscriptions subs = new SessionHelper.Subscriptions();
     private List<Item> items; // Null = not loaded yet
     /** hiddenSessions/{uid}: notifications about these sessions are not listed. */
     private Set<String> hidden = new HashSet<>();
@@ -138,10 +137,10 @@ public class NotificationsFragment extends Fragment {
 
     /** Follows the sessions the student has hidden. */
     private void watchHidden(String uid) {
-        subs.listen(HiddenSessions.ref(uid), new Callback<DataSnapshot>() {
+        subs.listen(SessionHelper.HiddenSessions.ref(uid), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
-                hidden = HiddenSessions.ids(snapshot);
+                hidden = SessionHelper.HiddenSessions.ids(snapshot);
                 render();
             }
 
@@ -319,7 +318,7 @@ public class NotificationsFragment extends Fragment {
                             showError(getString(R.string.hide_open_refused));
                             return;
                         }
-                        HiddenSessions.hide(uid, n.sessionId, new Callback<Void>() {
+                        SessionHelper.HiddenSessions.hide(uid, n.sessionId, new Callback<Void>() {
                             @Override
                             public void onSuccess(Void unused) {
                                 showMessage(R.string.session_hidden);
