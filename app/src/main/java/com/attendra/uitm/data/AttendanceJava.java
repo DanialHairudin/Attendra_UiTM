@@ -6,7 +6,7 @@ import com.attendra.uitm.R;
 import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.AttendanceRecord;
 import com.attendra.uitm.model.Session;
-import com.attendra.uitm.ui.common.SessionText;
+import com.attendra.uitm.activities.SessionText;
 import com.attendra.uitm.util.SemesterUtil;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.ServerValue;

@@ -5,7 +5,7 @@ import static com.attendra.uitm.AttendraApp.str;
 import com.attendra.uitm.R;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.model.Session;
-import com.attendra.uitm.ui.common.SessionText;
+import com.attendra.uitm.activities.SessionText;
 import com.attendra.uitm.util.Formats;
 import com.attendra.uitm.util.RecurringWeeks;
 import com.google.firebase.database.DataSnapshot;
