@@ -8,8 +8,8 @@ import android.view.View;
 import androidx.annotation.Nullable;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.Callback;
-import com.attendra.uitm.data.Db;
+import com.attendra.uitm.helpers.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
 import com.attendra.uitm.data.SessionJava;
 import com.attendra.uitm.data.SessionWatcher;
@@ -141,12 +141,12 @@ public class ClassDetailActivity extends BaseActivity {
             }
         });
         watcher.watchIndex("lecturer",
-                Db.root().child("sessionsByLecturer").child(user.getUid()));
+                FirebaseHelper.Db.root().child("sessionsByLecturer").child(user.getUid()));
     }
 
     /** Follows the students of this group. */
     private void watchStudents() {
-        subs.listen(Db.root().child("studentsByGroup").child(groupId), new Callback<DataSnapshot>() {
+        subs.listen(FirebaseHelper.Db.root().child("studentsByGroup").child(groupId), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 // Only students in the lecturer's world (the Test Student is hidden).
@@ -199,13 +199,13 @@ public class ClassDetailActivity extends BaseActivity {
         for (String uid : uids) {
             if (studentHandles.containsKey(uid)) continue;
             roster.put(uid, null);
-            studentHandles.put(uid, subs.listen(Db.root().child("students").child(uid),
+            studentHandles.put(uid, subs.listen(FirebaseHelper.Db.root().child("students").child(uid),
                     new Callback<DataSnapshot>() {
                         @Override
                         public void onSuccess(DataSnapshot profile) {
                             Student s = new Student();
                             s.name = profile.child("name").getValue(String.class);
-                            s.studentId = Db.text(profile.child("studentId"));
+                            s.studentId = FirebaseHelper.Db.text(profile.child("studentId"));
                             roster.put(uid, s);
                             render();
                         }

@@ -28,7 +28,7 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.AuthJava;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.databinding.VerificationPageBinding;
 import com.attendra.uitm.util.HomeRouter;
 import com.google.android.material.snackbar.Snackbar;
@@ -50,7 +50,7 @@ public class VerificationFragment extends Fragment {
 
     private VerificationPageBinding binding;
     private VerificationViewModel vm;
-    private final AuthJava auth = new AuthJava();
+    private final FirebaseHelper.Auth auth = new FirebaseHelper.Auth();
     private EditText[] boxes;
     /** True while the code changes box text itself, so the TextWatchers ignore it. */
     private boolean filling;

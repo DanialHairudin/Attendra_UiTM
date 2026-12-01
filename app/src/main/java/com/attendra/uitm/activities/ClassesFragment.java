@@ -12,13 +12,12 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.Callback;
-import com.attendra.uitm.data.Db;
+import com.attendra.uitm.helpers.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
 import com.attendra.uitm.data.Subscriptions;
 import com.attendra.uitm.data.TeachingJava;
 import com.attendra.uitm.data.TestWorld;
-import com.attendra.uitm.data.UserJava;
 import com.attendra.uitm.databinding.ClassesPageBinding;
 import com.attendra.uitm.databinding.ItemClassCardBinding;
 import com.attendra.uitm.databinding.ItemClubRowBinding;
@@ -120,10 +119,10 @@ public class ClassesFragment extends Fragment {
         });
 
         String role = Registration.ROLE_LECTURER;
-        subs.listen(UserJava.clubsQuery(uid, role), new Callback<DataSnapshot>() {
+        subs.listen(FirebaseHelper.User.clubsQuery(uid, role), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
-                clubIds = UserJava.clubIds(snapshot, uid, role);
+                clubIds = FirebaseHelper.User.clubIds(snapshot, uid, role);
                 for (String id : clubIds) {
                     watchCount("clubMembers/", id, clubCounts);
                 }
@@ -154,7 +153,7 @@ public class ClassesFragment extends Fragment {
     private void watchCount(String prefix, String id, Map<String, Integer> into) {
         String path = prefix + id;
         if (countHandles.containsKey(path)) return;
-        countHandles.put(path, subs.listen(Db.root().child(path), new Callback<DataSnapshot>() {
+        countHandles.put(path, subs.listen(FirebaseHelper.Db.root().child(path), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 // Count only students in the lecturer's world (the Test Student is hidden).

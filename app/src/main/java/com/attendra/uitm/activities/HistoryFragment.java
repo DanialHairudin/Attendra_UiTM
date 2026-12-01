@@ -22,8 +22,8 @@ import androidx.fragment.app.Fragment;
 
 import com.attendra.uitm.R;
 import com.attendra.uitm.data.AttendanceJava;
-import com.attendra.uitm.data.Callback;
-import com.attendra.uitm.data.Db;
+import com.attendra.uitm.helpers.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
 import com.attendra.uitm.data.SessionJava;
 import com.attendra.uitm.data.SessionWatcher;
@@ -150,7 +150,7 @@ public class HistoryFragment extends Fragment {
                 showError(message);
             }
         });
-        watcher.watchIndex("lecturer", Db.root().child("sessionsByLecturer")
+        watcher.watchIndex("lecturer", FirebaseHelper.Db.root().child("sessionsByLecturer")
                 .child(user.getUid()).limitToLast(MAX_SESSIONS));
     }
 
@@ -185,7 +185,7 @@ public class HistoryFragment extends Fragment {
     /** Reads attendance/{sid} once for a closed session we have no counts for. */
     private void lookUpCounts(Session s) {
         if (counts.containsKey(s.id) || !lookups.add(s.id)) return;
-        Db.readOnce(Db.root().child("attendance").child(s.id), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("attendance").child(s.id), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 int attended = 0;

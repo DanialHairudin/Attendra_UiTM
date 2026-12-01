@@ -1,5 +1,9 @@
 package com.attendra.uitm.data;
 
+import com.attendra.uitm.helpers.Callback;
+
+import com.attendra.uitm.helpers.FirebaseHelper;
+
 import static com.attendra.uitm.AttendraApp.str;
 
 import com.attendra.uitm.R;
@@ -98,7 +102,7 @@ public class SessionJava {
                              String title, String bodyStart, Callback<String> callback) {
         // SECTION 1: build the series
         Map<String, Object> updates = new HashMap<>();
-        s.seriesId = Db.root().child("sessionSeries").push().getKey();
+        s.seriesId = FirebaseHelper.Db.root().child("sessionSeries").push().getKey();
         s.weekTotal = weeks.size(); // "Week 9 of 14": unticked weeks keep their number
         updates.put("sessionSeries/" + s.seriesId, seriesValues(s, weeks));
 
@@ -111,7 +115,7 @@ public class SessionJava {
             s.end = w.end;
             s.lateAfter = w.start + lateMinutes;
             s.weekNo = w.weekNo;
-            String id = Db.root().child("sessions").push().getKey();
+            String id = FirebaseHelper.Db.root().child("sessions").push().getKey();
             if (firstId == null) {
                 firstId = id;
             }
@@ -122,7 +126,7 @@ public class SessionJava {
 
         // SECTION 3: save everything with one write (all or nothing)
         final String answer = firstId;
-        Db.write(updates, new Callback<Void>() {
+        FirebaseHelper.Db.write(updates, new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 callback.onSuccess(answer);
@@ -182,7 +186,7 @@ public class SessionJava {
                 Map<String, Object> updates = new HashMap<>();
                 // STEP 2: "Cancelled: ICT602 lecture" for each student, shown now
                 for (String uid : students) {
-                    String key = Db.root().child("notifications").child(uid).push().getKey();
+                    String key = FirebaseHelper.Db.root().child("notifications").child(uid).push().getKey();
                     updates.put("notifications/" + uid + "/" + key, cancelNotice(weeks));
                 }
                 // STEP 3: remove each week, its indexes and its waiting notification
@@ -201,7 +205,7 @@ public class SessionJava {
                     }
                 }
                 // STEP 4: one write, all or nothing
-                Db.write(updates, callback);
+                FirebaseHelper.Db.write(updates, callback);
             }
 
             @Override
@@ -282,11 +286,11 @@ public class SessionJava {
                                           String body, Map<String, Object> updates,
                                           Callback<Void> callback) {
         if (i == students.size()) {
-            Db.write(updates, callback);
+            FirebaseHelper.Db.write(updates, callback);
             return;
         }
         String uid = students.get(i);
-        Db.readOnce(Db.root().child("notifications").child(uid)
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("notifications").child(uid)
                 .orderByChild("sessionId").equalTo(sid), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot found) {
@@ -347,7 +351,7 @@ public class SessionJava {
             callback.onSuccess(into);
             return;
         }
-        Db.readOnce(Db.root().child(paths.get(i)), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child(paths.get(i)), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 for (DataSnapshot child : snapshot.getChildren()) {
@@ -377,7 +381,7 @@ public class SessionJava {
         eligibleStudents(s, new Callback<Set<String>>() {
             @Override
             public void onSuccess(Set<String> eligible) {
-                Db.readOnce(Db.root().child("attendance").child(s.id), new Callback<DataSnapshot>() {
+                FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("attendance").child(s.id), new Callback<DataSnapshot>() {
                     @Override
                     public void onSuccess(DataSnapshot records) {
                         Set<String> withRecord = new LinkedHashSet<>();
@@ -423,11 +427,11 @@ public class SessionJava {
     private static void addNotificationPaths(String sid, List<String> students, int i,
                                              Map<String, Object> updates, Callback<Void> callback) {
         if (i == students.size()) {
-            Db.write(updates, callback);
+            FirebaseHelper.Db.write(updates, callback);
             return;
         }
         String uid = students.get(i);
-        Db.readOnce(Db.root().child("notifications").child(uid)
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("notifications").child(uid)
                 .orderByChild("sessionId").equalTo(sid), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot found) {
@@ -450,7 +454,7 @@ public class SessionJava {
                        Callback<String> callback) {
         // SECTION 1: make the session ID
         // push() makes a unique, time-ordered key on the phone; nothing is sent yet.
-        String id = Db.root().child("sessions").push().getKey();
+        String id = FirebaseHelper.Db.root().child("sessions").push().getKey();
         if (id == null) {
             callback.onError(str(R.string.error_generic));
             return;
@@ -461,7 +465,7 @@ public class SessionJava {
         addSession(updates, id, s, students, title, body);
 
         // SECTION 3: save everything with one write
-        Db.write(updates, new Callback<Void>() {
+        FirebaseHelper.Db.write(updates, new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 callback.onSuccess(id);
@@ -494,7 +498,7 @@ public class SessionJava {
             n.put("sessionId", id);
             n.put("time", ServerValue.TIMESTAMP);
             n.put("read", false);
-            String key = Db.root().child("notifications").child(studentUid).push().getKey();
+            String key = FirebaseHelper.Db.root().child("notifications").child(studentUid).push().getKey();
             if (s.seriesId != null) {
                 // Shown when the week starts. The session ID is the key, so cancelling the week
                 // can delete it without searching.

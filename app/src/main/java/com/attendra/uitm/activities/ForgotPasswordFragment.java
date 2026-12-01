@@ -12,8 +12,8 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.AuthJava;
-import com.attendra.uitm.data.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
+import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.databinding.ForgotPasswordPageBinding;
 import com.attendra.uitm.util.Validators;
 import com.google.android.material.snackbar.Snackbar;
@@ -24,7 +24,7 @@ import java.util.Locale;
 public class ForgotPasswordFragment extends Fragment {
 
     private ForgotPasswordPageBinding binding;
-    private final AuthJava auth = new AuthJava();
+    private final FirebaseHelper.Auth auth = new FirebaseHelper.Auth();
 
     @Nullable
     @Override

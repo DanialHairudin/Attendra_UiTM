@@ -14,13 +14,12 @@ import androidx.fragment.app.Fragment;
 import com.attendra.uitm.BuildConfig;
 import com.attendra.uitm.R;
 import com.attendra.uitm.data.AttendanceJava;
-import com.attendra.uitm.data.Callback;
-import com.attendra.uitm.data.Db;
+import com.attendra.uitm.helpers.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
 import com.attendra.uitm.data.SessionWatcher;
 import com.attendra.uitm.data.TestWorld;
 import com.attendra.uitm.data.Subscriptions;
-import com.attendra.uitm.data.UserJava;
 import com.attendra.uitm.databinding.StudentHomePageBinding;
 import com.attendra.uitm.databinding.ItemCourseRowBinding;
 import com.attendra.uitm.model.Attendance;
@@ -172,7 +171,7 @@ public class StudentHomeFragment extends Fragment {
 
     /** Follows the student's profile (name and group). */
     private void watchProfile(String uid) {
-        subs.listen(UserJava.profileRef(uid, Registration.ROLE_STUDENT),
+        subs.listen(FirebaseHelper.User.profileRef(uid, Registration.ROLE_STUDENT),
                 new Callback<DataSnapshot>() {
                     @Override
                     public void onSuccess(DataSnapshot profile) {
@@ -192,7 +191,7 @@ public class StudentHomeFragment extends Fragment {
                         if (groupId != null && !groupId.equals(watchedGroup)) {
                             watcher.unwatchIndex(INDEX_GROUP);
                             watcher.watchIndex(INDEX_GROUP,
-                                    Db.root().child("sessionsByGroup").child(groupId));
+                                    FirebaseHelper.Db.root().child("sessionsByGroup").child(groupId));
                             watchedGroup = groupId;
                         }
                     }
@@ -206,11 +205,11 @@ public class StudentHomeFragment extends Fragment {
 
     /** Follows the student's clubs. */
     private void watchClubs(String uid) {
-        subs.listen(UserJava.clubsQuery(uid, Registration.ROLE_STUDENT),
+        subs.listen(FirebaseHelper.User.clubsQuery(uid, Registration.ROLE_STUDENT),
                 new Callback<DataSnapshot>() {
                     @Override
                     public void onSuccess(DataSnapshot snapshot) {
-                        List<String> clubs = UserJava.clubIds(snapshot, uid,
+                        List<String> clubs = FirebaseHelper.User.clubIds(snapshot, uid,
                                 Registration.ROLE_STUDENT);
                         // Follow sessionsByClub for every joined club, and stop following clubs the
                         // student has left.
@@ -222,7 +221,7 @@ public class StudentHomeFragment extends Fragment {
                         }
                         for (String clubId : clubs) {
                             watcher.watchIndex(INDEX_CLUB + clubId,
-                                    Db.root().child("sessionsByClub").child(clubId));
+                                    FirebaseHelper.Db.root().child("sessionsByClub").child(clubId));
                         }
                     }
 
@@ -235,7 +234,7 @@ public class StudentHomeFragment extends Fragment {
 
     /** Follows the student's attendance records. */
     private void watchAttendance(String uid) {
-        subs.listen(Db.root().child("studentAttendance").child(uid), new Callback<DataSnapshot>() {
+        subs.listen(FirebaseHelper.Db.root().child("studentAttendance").child(uid), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 Map<String, String> map = new HashMap<>();
@@ -275,7 +274,7 @@ public class StudentHomeFragment extends Fragment {
     private void lookUpCourses(Set<String> sessionIds) {
         for (String sid : sessionIds) {
             if (courseOfSession.containsKey(sid) || !courseLookups.add(sid)) continue;
-            Db.readOnce(Db.root().child("sessions").child(sid).child("courseId"),
+            FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("sessions").child(sid).child("courseId"),
                     new Callback<DataSnapshot>() {
                         @Override
                         public void onSuccess(DataSnapshot snapshot) {

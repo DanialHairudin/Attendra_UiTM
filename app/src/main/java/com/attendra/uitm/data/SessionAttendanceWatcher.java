@@ -1,5 +1,9 @@
 package com.attendra.uitm.data;
 
+import com.attendra.uitm.helpers.Callback;
+
+import com.attendra.uitm.helpers.FirebaseHelper;
+
 import androidx.annotation.Nullable;
 
 import com.attendra.uitm.model.Attendance;
@@ -95,7 +99,7 @@ public class SessionAttendanceWatcher {
 
     /** Follows the session itself (time, radius, status). */
     private void listenToSession() {
-        subs.listen(Db.root().child("sessions").child(sessionId), new Callback<DataSnapshot>() {
+        subs.listen(FirebaseHelper.Db.root().child("sessions").child(sessionId), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 session = snapshot.getValue(Session.class);
@@ -115,7 +119,7 @@ public class SessionAttendanceWatcher {
 
     /** Follows the attendance records of the session. */
     private void listenToAttendance() {
-        subs.listen(Db.root().child("attendance").child(sessionId), new Callback<DataSnapshot>() {
+        subs.listen(FirebaseHelper.Db.root().child("attendance").child(sessionId), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 Map<String, AttendanceRecord> map = new LinkedHashMap<>();
@@ -140,7 +144,7 @@ public class SessionAttendanceWatcher {
 
     /** Follows the check-in attempts of the session. */
     private void listenToAttempts() {
-        subs.listen(Db.root().child("attempts").child(sessionId), new Callback<DataSnapshot>() {
+        subs.listen(FirebaseHelper.Db.root().child("attempts").child(sessionId), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 List<Attempt> list = new ArrayList<>();
@@ -176,7 +180,7 @@ public class SessionAttendanceWatcher {
         indexesAttached = true;
         for (String path : SessionJava.eligibleIndexPaths(s)) {
             eligibleByIndex.put(path, null);
-            subs.listen(Db.root().child(path), new Callback<DataSnapshot>() {
+            subs.listen(FirebaseHelper.Db.root().child(path), new Callback<DataSnapshot>() {
                 @Override
                 public void onSuccess(DataSnapshot snapshot) {
                     // Only students in the session's world (real or test) are expected.
@@ -210,11 +214,11 @@ public class SessionAttendanceWatcher {
     /** Reads students/{uid} once for a uid we have not seen yet. */
     private void lookUp(@Nullable String uid) {
         if (uid == null || !lookups.add(uid)) return;
-        Db.readOnce(Db.root().child("students").child(uid), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("students").child(uid), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot p) {
                 people.put(uid, new Person(p.child("name").getValue(String.class),
-                        Db.text(p.child("studentId")),
+                        FirebaseHelper.Db.text(p.child("studentId")),
                         p.child("groupId").getValue(String.class)));
                 listener.onChanged();
             }

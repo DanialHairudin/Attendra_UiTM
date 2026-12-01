@@ -1,5 +1,9 @@
 package com.attendra.uitm.data;
 
+import com.attendra.uitm.helpers.Callback;
+
+import com.attendra.uitm.helpers.FirebaseHelper;
+
 import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.AttendanceRecord;
 import com.attendra.uitm.model.Registration;
@@ -38,7 +42,7 @@ public class CheckInJava {
     /** True if the student is in the session's club or group. */
     private void isMember(Session s, String uid, Callback<Boolean> callback) {
         if (s.isClub()) {
-            Db.readOnce(Db.root().child("clubMembers").child(s.clubId).child(uid),
+            FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("clubMembers").child(s.clubId).child(uid),
                     new Callback<DataSnapshot>() {
                         @Override
                         public void onSuccess(DataSnapshot snap) {
@@ -52,7 +56,7 @@ public class CheckInJava {
                     });
             return;
         }
-        Db.readOnce(Db.root().child("students").child(uid).child("groupId"),
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("students").child(uid).child("groupId"),
                 new Callback<DataSnapshot>() {
                     @Override
                     public void onSuccess(DataSnapshot snap) {
@@ -73,7 +77,7 @@ public class CheckInJava {
     /** The student's existing record for this session, or null if there is none. */
     public void existingRecord(String sessionId, String uid,
                                Callback<AttendanceRecord> callback) {
-        Db.readOnce(Db.root().child("attendance").child(sessionId).child(uid),
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("attendance").child(sessionId).child(uid),
                 new Callback<DataSnapshot>() {
                     @Override
                     public void onSuccess(DataSnapshot snap) {
@@ -119,7 +123,7 @@ public class CheckInJava {
                 attempt(uid, deviceHash, Attendance.RESULT_ACCEPTED, null, lat, lng, distance,
                         accuracy));
 
-        Db.write(updates, new Callback<Void>() {
+        FirebaseHelper.Db.write(updates, new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 // Read the record back to show the exact server time it was saved at.
@@ -161,12 +165,12 @@ public class CheckInJava {
         updates.put("attempts/" + s.id + "/" + newAttemptKey(s.id),
                 attempt(uid, deviceHash, Attendance.RESULT_REJECTED, reason, lat, lng, distance,
                         accuracy));
-        Db.write(updates, callback);
+        FirebaseHelper.Db.write(updates, callback);
     }
 
     /** A new unique key under attempts/{sessionId}. */
     private static String newAttemptKey(String sessionId) {
-        return Db.root().child("attempts").child(sessionId).push().getKey();
+        return FirebaseHelper.Db.root().child("attempts").child(sessionId).push().getKey();
     }
 
     /** The values saved for one check-in attempt. */

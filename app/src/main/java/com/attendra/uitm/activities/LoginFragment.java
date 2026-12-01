@@ -17,8 +17,8 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.AuthJava;
-import com.attendra.uitm.data.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
+import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.databinding.LoginPageBinding;
 import com.attendra.uitm.databinding.SheetTesterBinding;
 import com.attendra.uitm.model.Registration;
@@ -35,7 +35,7 @@ public class LoginFragment extends Fragment {
     private static final long TESTER_HOLD_MS = 2_000;
 
     private LoginPageBinding binding;
-    private final AuthJava auth = new AuthJava();
+    private final FirebaseHelper.Auth auth = new FirebaseHelper.Auth();
 
     @Nullable
     @Override
@@ -173,9 +173,9 @@ public class LoginFragment extends Fragment {
      */
     private void login(String email, String password) {
         setLoading(true);
-        auth.login(email, password, new Callback<AuthJava.Route>() {
+        auth.login(email, password, new Callback<FirebaseHelper.Auth.Route>() {
             @Override
-            public void onSuccess(AuthJava.Route route) {
+            public void onSuccess(FirebaseHelper.Auth.Route route) {
                 if (binding == null) return; // Screen was closed meanwhile
                 if (route.unverified) {
                     host().showVerify(email, false);

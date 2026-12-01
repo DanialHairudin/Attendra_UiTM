@@ -15,7 +15,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.FileProvider;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.Callback;
+import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.data.SeedCache;
 import com.attendra.uitm.data.SessionAttendanceWatcher;
 import com.attendra.uitm.databinding.SessionReportPageBinding;

@@ -1,5 +1,9 @@
 package com.attendra.uitm.data;
 
+import com.attendra.uitm.helpers.Callback;
+
+import com.attendra.uitm.helpers.FirebaseHelper;
+
 import static com.attendra.uitm.AttendraApp.str;
 
 import com.attendra.uitm.R;
@@ -38,7 +42,7 @@ public class AttendanceJava {
         record.put("method", AttendanceRecord.METHOD_MANUAL);
         record.put("reason", reason);
         record.put("markedBy", lecturerUid);
-        Db.write(withMirror(sessionId, studentUid, status, record), callback);
+        FirebaseHelper.Db.write(withMirror(sessionId, studentUid, status, record), callback);
     }
 
     // ============================================================
@@ -59,7 +63,7 @@ public class AttendanceJava {
         record.put("status", status);
         record.put("time", ServerValue.TIMESTAMP);
         record.put("method", AttendanceRecord.METHOD_DEBUG);
-        Db.write(withMirror(s.id, studentUid, status, record), new Callback<Void>() {
+        FirebaseHelper.Db.write(withMirror(s.id, studentUid, status, record), new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 callback.onSuccess(status);
@@ -80,7 +84,7 @@ public class AttendanceJava {
         long base = Math.max(s.end, System.currentTimeMillis());
         Map<String, Object> updates = new HashMap<>();
         updates.put("sessions/" + s.id + "/end", base + extraMs);
-        Db.write(updates, callback);
+        FirebaseHelper.Db.write(updates, callback);
     }
 
     // ============================================================
@@ -90,7 +94,7 @@ public class AttendanceJava {
     public void setRadius(String sessionId, int radius, Callback<Void> callback) {
         Map<String, Object> updates = new HashMap<>();
         updates.put("sessions/" + sessionId + "/radius", radius);
-        Db.write(updates, callback);
+        FirebaseHelper.Db.write(updates, callback);
     }
 
     /** True while closeOverdue is working, so Home and History never close the same one twice. */
@@ -150,7 +154,7 @@ public class AttendanceJava {
         SessionJava.eligibleStudents(s, new Callback<Set<String>>() {
             @Override
             public void onSuccess(Set<String> eligible) {
-                Db.readOnce(Db.root().child("attendance").child(s.id),
+                FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("attendance").child(s.id),
                         new Callback<DataSnapshot>() {
                             @Override
                             public void onSuccess(DataSnapshot existing) {
@@ -188,7 +192,7 @@ public class AttendanceJava {
             absent++;
         }
         final int marked = absent;
-        Db.write(updates, new Callback<Void>() {
+        FirebaseHelper.Db.write(updates, new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 // The Absent records are saved, so the percentages can be worked out now.
@@ -223,7 +227,7 @@ public class AttendanceJava {
     public static void countCourse(String lecturerUid, String courseId, String groupId,
                                    String semester, Callback<Map<String, int[]>> callback) {
         // SECTION 1: the session IDs of the group
-        Db.readOnce(Db.root().child("sessionsByGroup").child(groupId), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("sessionsByGroup").child(groupId), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot index) {
                 List<String> paths = new ArrayList<>();
@@ -313,7 +317,7 @@ public class AttendanceJava {
         final int[] left = {paths.size()};
         final boolean[] failed = {false};
         for (String path : paths) {
-            Db.readOnce(Db.root().child(path), new Callback<DataSnapshot>() {
+            FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child(path), new Callback<DataSnapshot>() {
                 @Override
                 public void onSuccess(DataSnapshot snapshot) {
                     found.put(path, snapshot);
@@ -353,7 +357,7 @@ public class AttendanceJava {
                 alertGroups(s, groups, i + 1, done);
             }
         };
-        Db.readOnce(Db.root().child("studentsByGroup").child(groupId), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("studentsByGroup").child(groupId), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot members) {
                 TestWorld.filter(TestWorld.keys(members), TestWorld.of(s), new Callback<Set<String>>() {
@@ -425,7 +429,7 @@ public class AttendanceJava {
                 }
             } else if (total >= Attendance.MIN_SESSIONS && (last == null || percent < last)) {
                 updates.put(path, percent);
-                String key = Db.root().child("notifications").child(uid).push().getKey();
+                String key = FirebaseHelper.Db.root().child("notifications").child(uid).push().getKey();
                 updates.put("notifications/" + uid + "/" + key,
                         alertValues(s, percent, attended, total));
             }
@@ -434,7 +438,7 @@ public class AttendanceJava {
             next.run();
             return;
         }
-        Db.write(updates, new Callback<Void>() {
+        FirebaseHelper.Db.write(updates, new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 next.run();

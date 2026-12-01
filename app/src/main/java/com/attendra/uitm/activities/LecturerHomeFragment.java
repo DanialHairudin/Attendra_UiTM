@@ -14,13 +14,12 @@ import androidx.fragment.app.Fragment;
 
 import com.attendra.uitm.R;
 import com.attendra.uitm.data.AttendanceJava;
-import com.attendra.uitm.data.Callback;
-import com.attendra.uitm.data.Db;
+import com.attendra.uitm.helpers.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
 import com.attendra.uitm.data.SessionWatcher;
 import com.attendra.uitm.data.Subscriptions;
 import com.attendra.uitm.data.TestWorld;
-import com.attendra.uitm.data.UserJava;
 import com.attendra.uitm.databinding.LecturerHomePageBinding;
 import com.attendra.uitm.databinding.ItemSessionRowBinding;
 import com.attendra.uitm.model.Attendance;
@@ -125,7 +124,7 @@ public class LecturerHomeFragment extends Fragment {
         if (user == null) return;
         String uid = user.getUid();
 
-        subs.listen(UserJava.profileRef(uid, Registration.ROLE_LECTURER),
+        subs.listen(FirebaseHelper.User.profileRef(uid, Registration.ROLE_LECTURER),
                 new Callback<DataSnapshot>() {
                     @Override
                     public void onSuccess(DataSnapshot profile) {
@@ -168,7 +167,7 @@ public class LecturerHomeFragment extends Fragment {
                 showError(message);
             }
         });
-        watcher.watchIndex("lecturer", Db.root().child("sessionsByLecturer").child(uid)
+        watcher.watchIndex("lecturer", FirebaseHelper.Db.root().child("sessionsByLecturer").child(uid)
                 .limitToLast(MAX_SESSIONS));
         handler.post(tick);
     }
@@ -283,7 +282,7 @@ public class LecturerHomeFragment extends Fragment {
 
     /** Counts the students who checked in. */
     private void watchCheckedIn(Session live) {
-        liveSubs.listen(Db.root().child("attendance").child(live.id), new Callback<DataSnapshot>() {
+        liveSubs.listen(FirebaseHelper.Db.root().child("attendance").child(live.id), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 checkedIn.clear();
@@ -305,7 +304,7 @@ public class LecturerHomeFragment extends Fragment {
 
     /** Collects the students with a rejected attempt. */
     private void watchRejected(Session live) {
-        liveSubs.listen(Db.root().child("attempts").child(live.id), new Callback<DataSnapshot>() {
+        liveSubs.listen(FirebaseHelper.Db.root().child("attempts").child(live.id), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 rejectedUids.clear();
@@ -341,7 +340,7 @@ public class LecturerHomeFragment extends Fragment {
         }
         for (String path : indexes) {
             expectedByIndex.put(path, -1);
-            liveSubs.listen(Db.root().child(path), new Callback<DataSnapshot>() {
+            liveSubs.listen(FirebaseHelper.Db.root().child(path), new Callback<DataSnapshot>() {
                 @Override
                 public void onSuccess(DataSnapshot snapshot) {
                     // Only students in the session's world (real or test) are expected.

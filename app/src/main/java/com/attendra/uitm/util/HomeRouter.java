@@ -3,7 +3,7 @@ package com.attendra.uitm.util;
 import android.app.Activity;
 import android.content.Intent;
 
-import com.attendra.uitm.data.AuthJava;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.model.Registration;
 import com.attendra.uitm.activities.LecturerMainActivity;
 import com.attendra.uitm.activities.PreferredNameActivity;
@@ -21,7 +21,7 @@ public final class HomeRouter {
      * Follows a verified user's route: the Preferred Name Page first if they have not picked a name
      * yet, otherwise their dashboard.
      */
-    public static void open(Activity from, AuthJava.Route route) {
+    public static void open(Activity from, FirebaseHelper.Auth.Route route) {
         if (route.needsName) {
             Intent intent = PreferredNameActivity.firstTimeIntent(from, route.role);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

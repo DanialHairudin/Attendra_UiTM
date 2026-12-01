@@ -15,9 +15,9 @@ import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.Callback;
+import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.data.Subscriptions;
-import com.attendra.uitm.data.UserJava;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.databinding.SettingsPageBinding;
 import com.attendra.uitm.databinding.ItemSettingRowBinding;
 import com.attendra.uitm.databinding.ItemSwitchRowBinding;
@@ -137,7 +137,7 @@ public class SettingsFragment extends Fragment {
         if (user == null) return;
         String uid = user.getUid();
 
-        subs.listen(UserJava.profileRef(uid, role), new Callback<DataSnapshot>() {
+        subs.listen(FirebaseHelper.User.profileRef(uid, role), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot profile) {
                 String name = profile.child("name").getValue(String.class);
@@ -152,11 +152,11 @@ public class SettingsFragment extends Fragment {
             }
         });
 
-        subs.listen(UserJava.clubsQuery(uid, role), new Callback<DataSnapshot>() {
+        subs.listen(FirebaseHelper.User.clubsQuery(uid, role), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 if (binding == null) return;
-                int n = UserJava.clubIds(snapshot, uid, role).size();
+                int n = FirebaseHelper.User.clubIds(snapshot, uid, role).size();
                 clubsRow.settingSubtitle.setText(
                         getResources().getQuantityString(R.plurals.clubs_count, n, n));
             }

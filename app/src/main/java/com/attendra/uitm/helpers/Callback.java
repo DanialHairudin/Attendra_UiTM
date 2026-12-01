@@ -1,4 +1,4 @@
-package com.attendra.uitm.data;
+package com.attendra.uitm.helpers;
 
 /** Result of an async Firebase call. */
 public interface Callback<T> {

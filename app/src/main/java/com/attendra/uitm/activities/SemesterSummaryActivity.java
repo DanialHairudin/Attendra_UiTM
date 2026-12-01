@@ -13,8 +13,8 @@ import androidx.core.content.FileProvider;
 
 import com.attendra.uitm.R;
 import com.attendra.uitm.data.AttendanceJava;
-import com.attendra.uitm.data.Callback;
-import com.attendra.uitm.data.Db;
+import com.attendra.uitm.helpers.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
 import com.attendra.uitm.data.TestWorld;
 import com.attendra.uitm.databinding.SemesterSummaryPageBinding;
@@ -156,7 +156,7 @@ public class SemesterSummaryActivity extends BaseActivity {
 
     /** SECTION 1: read the students of the group. */
     private void readStudents() {
-        Db.readOnce(Db.root().child("studentsByGroup").child(groupId), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("studentsByGroup").child(groupId), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 // Keeps tester accounts out of a real lecturer's list.

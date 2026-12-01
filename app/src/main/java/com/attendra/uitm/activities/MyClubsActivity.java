@@ -10,10 +10,10 @@ import android.widget.CompoundButton;
 import androidx.annotation.Nullable;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.Callback;
+import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.data.SeedCache;
 import com.attendra.uitm.data.Subscriptions;
-import com.attendra.uitm.data.UserJava;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.databinding.MyClubsPageBinding;
 import com.attendra.uitm.databinding.ItemClubRowBinding;
 import com.attendra.uitm.model.Club;
@@ -105,10 +105,10 @@ public class MyClubsActivity extends BaseActivity {
             }
         });
 
-        subs.listen(UserJava.clubsQuery(uid, role), new Callback<DataSnapshot>() {
+        subs.listen(FirebaseHelper.User.clubsQuery(uid, role), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
-                clubIds = UserJava.clubIds(snapshot, uid, role);
+                clubIds = FirebaseHelper.User.clubIds(snapshot, uid, role);
                 render();
             }
 
@@ -213,7 +213,7 @@ public class MyClubsActivity extends BaseActivity {
     private void save(Club club, boolean on) {
         saving.add(club.id);
         render();
-        new UserJava().setClub(uid, role, club.id, on, new Callback<Void>() {
+        new FirebaseHelper.User().setClub(uid, role, club.id, on, new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
                 saving.remove(club.id);

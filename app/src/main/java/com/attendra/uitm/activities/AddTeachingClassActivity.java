@@ -16,7 +16,7 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.Callback;
+import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.data.SeedCache;
 import com.attendra.uitm.data.TeachingJava;
 import com.attendra.uitm.databinding.AddTeachingClassPageBinding;

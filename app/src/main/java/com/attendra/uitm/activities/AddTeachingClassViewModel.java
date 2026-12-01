@@ -5,8 +5,8 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.attendra.uitm.data.Callback;
-import com.attendra.uitm.data.Db;
+import com.attendra.uitm.helpers.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
 import com.attendra.uitm.data.SeedJava;
 import com.attendra.uitm.data.TeachingJava;
@@ -120,7 +120,7 @@ public class AddTeachingClassViewModel extends ViewModel {
 
     /** Loads the classes the lecturer already has. */
     private void loadExisting(String uid) {
-        Db.readOnce(TeachingJava.ref(uid), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(TeachingJava.ref(uid), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 for (TeachingAssignment a : TeachingJava.parse(snapshot)) {

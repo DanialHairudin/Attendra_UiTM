@@ -1,5 +1,9 @@
 package com.attendra.uitm.data;
 
+import com.attendra.uitm.helpers.Callback;
+
+import com.attendra.uitm.helpers.FirebaseHelper;
+
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseReference;
 
@@ -19,7 +23,7 @@ public final class HiddenSessions {
 
     /** The student's hidden sessions: hiddenSessions/{uid}. */
     public static DatabaseReference ref(String uid) {
-        return Db.root().child("hiddenSessions").child(uid);
+        return FirebaseHelper.Db.root().child("hiddenSessions").child(uid);
     }
 
     /** The hidden session IDs in a snapshot of hiddenSessions/{uid}. */
@@ -52,6 +56,6 @@ public final class HiddenSessions {
     private static void set(String uid, String sessionId, Object value, Callback<Void> callback) {
         Map<String, Object> updates = new HashMap<>();
         updates.put("hiddenSessions/" + uid + "/" + sessionId, value);
-        Db.write(updates, callback);
+        FirebaseHelper.Db.write(updates, callback);
     }
 }

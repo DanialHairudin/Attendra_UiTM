@@ -1,5 +1,9 @@
 package com.attendra.uitm.data;
 
+import com.attendra.uitm.helpers.Callback;
+
+import com.attendra.uitm.helpers.FirebaseHelper;
+
 import com.attendra.uitm.model.Club;
 import com.attendra.uitm.model.Group;
 import com.attendra.uitm.model.Programme;
@@ -18,7 +22,7 @@ public class SeedJava {
     // [READ] Get the list of programmes
     // ============================================================
     public void loadProgrammes(Callback<List<Programme>> callback) {
-        Db.readOnce(Db.root().child("programmes"), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("programmes"), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 List<Programme> list = new ArrayList<>();
@@ -45,7 +49,7 @@ public class SeedJava {
     // [READ] Get the list of groups
     // ============================================================
     public void loadGroups(Callback<List<Group>> callback) {
-        Db.readOnce(Db.root().child("groups"), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("groups"), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 List<Group> list = new ArrayList<>();
@@ -70,7 +74,7 @@ public class SeedJava {
     // [READ] Get the list of clubs
     // ============================================================
     public void loadClubs(Callback<List<Club>> callback) {
-        Db.readOnce(Db.root().child("clubs"), new Callback<DataSnapshot>() {
+        FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("clubs"), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 List<Club> list = new ArrayList<>();

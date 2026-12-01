@@ -5,8 +5,8 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.attendra.uitm.data.AuthJava;
-import com.attendra.uitm.data.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
+import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.data.SeedJava;
 import com.attendra.uitm.model.Club;
 import com.attendra.uitm.model.Group;
@@ -53,7 +53,7 @@ public class RegisterViewModel extends ViewModel {
     /** Latest register error. */
     private final MutableLiveData<String> registerError = new MutableLiveData<>();
 
-    private final AuthJava auth = new AuthJava();
+    private final FirebaseHelper.Auth auth = new FirebaseHelper.Auth();
 
     /** Runs the register flow here instead of in the Fragment. */
     public void register(Registration r) {

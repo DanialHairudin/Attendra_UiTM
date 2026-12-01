@@ -7,8 +7,8 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.Callback;
-import com.attendra.uitm.data.Db;
+import com.attendra.uitm.helpers.Callback;
+import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.HiddenSessions;
 import com.attendra.uitm.data.Subscriptions;
 import com.attendra.uitm.databinding.StudentMainPageBinding;
@@ -48,7 +48,7 @@ public class StudentMainActivity extends MainTabsActivity {
         super.onStart();
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null || nav == null) return;
-        subs.listen(Db.root().child("notifications").child(uid), new Callback<DataSnapshot>() {
+        subs.listen(FirebaseHelper.Db.root().child("notifications").child(uid), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
                 notifications = snapshot;
