@@ -15,7 +15,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.AttendanceJava;
+import com.attendra.uitm.helpers.CheckInHelper;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.data.SeedCache;
 import com.attendra.uitm.helpers.SessionHelper;
@@ -63,7 +63,7 @@ public class LiveMonitorActivity extends BaseActivity {
 
     private LiveMonitorPageBinding binding;
     private SessionHelper.SessionAttendanceWatcher watcher;
-    private final AttendanceJava attendanceJava = new AttendanceJava();
+    private final CheckInHelper.AttendanceData attendanceJava = new CheckInHelper.AttendanceData();
     private String sessionId;
     private boolean seedReady;
     private boolean busy;

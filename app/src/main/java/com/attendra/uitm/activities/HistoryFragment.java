@@ -21,7 +21,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.fragment.app.Fragment;
 
 import com.attendra.uitm.R;
-import com.attendra.uitm.data.AttendanceJava;
+import com.attendra.uitm.helpers.CheckInHelper;
 import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.FirebaseHelper;
 import com.attendra.uitm.data.SeedCache;
@@ -164,7 +164,7 @@ public class HistoryFragment extends Fragment {
     /** Closes sessions that are past their end time, the same way as Home does. */
     private void closeOverdue() {
         if (!sessionsReady) return; // Wait for every session, so all past ones close together
-        new AttendanceJava().closeOverdue(sessions.values(), System.currentTimeMillis(),
+        new CheckInHelper.AttendanceData().closeOverdue(sessions.values(), System.currentTimeMillis(),
                 new Callback<Integer>() {
                     @Override
                     public void onSuccess(Integer closed) {
