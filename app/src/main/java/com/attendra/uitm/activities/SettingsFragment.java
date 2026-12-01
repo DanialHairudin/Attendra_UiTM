@@ -2,7 +2,6 @@ package com.attendra.uitm.activities;
 
 import com.attendra.uitm.helpers.ScreenHelper;
 
-import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -29,7 +28,6 @@ import com.attendra.uitm.helpers.ScreenHelper;
 import com.attendra.uitm.helpers.SettingsHelper;
 import com.attendra.uitm.helpers.TextHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.slider.LabelFormatter;
 import com.google.android.material.slider.Slider;
 import com.google.android.material.snackbar.Snackbar;
@@ -38,17 +36,12 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 
 /**
- * Settings Page for both roles: profile button, theme (Light / Dark / System), text size, My clubs,
- * session notifications (students) and Log out.
+ * Settings Page for both roles: profile button, text size, My clubs,
+ * session notifications (students) and Log out. The app is always light (no dark mode).
  */
 public class SettingsFragment extends Fragment {
 
     private static final String ARG_ROLE = "role";
-
-    private static final String[] THEME_MODES =
-            {SettingsHelper.ThemePrefs.MODE_LIGHT, SettingsHelper.ThemePrefs.MODE_DARK, SettingsHelper.ThemePrefs.MODE_SYSTEM};
-    private static final int[] THEME_LABELS =
-            {R.string.theme_light, R.string.theme_dark, R.string.theme_system};
 
     /** Creates the page for this role. */
     public static SettingsFragment newInstance(String role) {
@@ -62,7 +55,6 @@ public class SettingsFragment extends Fragment {
     private SettingsPageBinding binding;
     private final SessionHelper.Subscriptions subs = new SessionHelper.Subscriptions();
     private String role;
-    private ItemSettingRowBinding themeRow;
     private ItemSettingRowBinding textSizeRow;
     private ItemSettingRowBinding clubsRow;
 
@@ -82,15 +74,6 @@ public class SettingsFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 ProfileActivity.open(requireContext(), role);
-            }
-        });
-
-        themeRow = addRow(binding.listSettings, R.string.theme);
-        themeRow.settingSubtitle.setText(THEME_LABELS[themeIndex()]);
-        themeRow.getRoot().setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                chooseTheme();
             }
         });
 
@@ -172,37 +155,6 @@ public class SettingsFragment extends Fragment {
     public void onStop() {
         super.onStop();
         subs.clear();
-    }
-
-    // ------------------------------------------------------------------- theme
-
-    /** Which theme is chosen. */
-    private int themeIndex() {
-        String mode = SettingsHelper.ThemePrefs.get(requireContext());
-        for (int i = 0; i < THEME_MODES.length; i++) {
-            if (THEME_MODES[i].equals(mode)) return i;
-        }
-        return 2; // system
-    }
-
-    /** Saves the choice in SharedPreferences ("theme_mode") and applies it. */
-    private void chooseTheme() {
-        String[] labels = new String[THEME_LABELS.length];
-        for (int i = 0; i < labels.length; i++) {
-            labels[i] = getString(THEME_LABELS[i]);
-        }
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.theme)
-                .setSingleChoiceItems(labels, themeIndex(), new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        dialog.dismiss();
-                        SettingsHelper.ThemePrefs.save(requireContext(), THEME_MODES[which]);
-                        SettingsHelper.ThemePrefs.apply(THEME_MODES[which]);
-                    }
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
     }
 
     // --------------------------------------------------------------- text size
