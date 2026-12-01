@@ -25,11 +25,7 @@ import com.attendra.uitm.R;
 import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.databinding.WhereStepPageBinding;
 import com.attendra.uitm.databinding.ViewVenuePinBinding;
-import com.attendra.uitm.map.OsmSetup;
-import com.attendra.uitm.map.PhotonSearch;
-import com.attendra.uitm.map.PlaceResult;
-import com.attendra.uitm.map.PlaceSuggestionAdapter;
-import com.attendra.uitm.map.VenuePinMap;
+import com.attendra.uitm.helpers.MapHelper;
 import com.attendra.uitm.model.Building;
 import com.attendra.uitm.model.Session;
 import com.attendra.uitm.model.Venue;
@@ -48,9 +44,9 @@ public class WhereStepFragment extends BaseStepFragment {
     private WhereStepPageBinding binding;
     /** The included view_venue_pin.xml (search, suggestions, map, buttons). */
     private ViewVenuePinBinding pinViews;
-    private VenuePinMap venueMap;
-    private PhotonSearch photon;
-    private PlaceSuggestionAdapter suggestions;
+    private MapHelper.VenuePinMap venueMap;
+    private MapHelper.PhotonSearch photon;
+    private MapHelper.PlaceSuggestionAdapter suggestions;
     /** True while the app itself writes into the search box, so no search starts. */
     private boolean settingSearchText;
 
@@ -102,13 +98,13 @@ public class WhereStepFragment extends BaseStepFragment {
         if (vm.pinLat != null) {
             startLat = vm.pinLat;
         } else {
-            startLat = OsmSetup.UITM_LAT;
+            startLat = MapHelper.OsmSetup.UITM_LAT;
         }
         double startLng;
         if (vm.pinLng != null) {
             startLng = vm.pinLng;
         } else {
-            startLng = OsmSetup.UITM_LNG;
+            startLng = MapHelper.OsmSetup.UITM_LNG;
         }
         createMap(startLat, startLng, vm);
 
@@ -122,8 +118,8 @@ public class WhereStepFragment extends BaseStepFragment {
 
     /** Map with the venue pin and the check-in circle. */
     private void createMap(double startLat, double startLng, CreateSessionViewModel vm) {
-        venueMap = new VenuePinMap(pinViews.mapVenue, startLat, startLng, vm.radius);
-        venueMap.setListener(new VenuePinMap.Listener() {
+        venueMap = new MapHelper.VenuePinMap(pinViews.mapVenue, startLat, startLng, vm.radius);
+        venueMap.setListener(new MapHelper.VenuePinMap.Listener() {
             @Override
             public void onPinMoved(double lat, double lng) {
                 // Building mode also moves the pin (to the building); only a pin-mode move is the
@@ -305,8 +301,8 @@ public class WhereStepFragment extends BaseStepFragment {
             return;
         }
         if (vm.pinLat == null) {
-            vm.pinLat = OsmSetup.UITM_LAT;
-            vm.pinLng = OsmSetup.UITM_LNG;
+            vm.pinLat = MapHelper.OsmSetup.UITM_LAT;
+            vm.pinLng = MapHelper.OsmSetup.UITM_LNG;
         }
         pinViews.getRoot().setVisibility(View.VISIBLE);
         setPinControlsVisible(true);
@@ -342,10 +338,10 @@ public class WhereStepFragment extends BaseStepFragment {
 
     /** Suggestions appear while typing. */
     private void bindSearch() {
-        photon = new PhotonSearch(BuildConfig.APPLICATION_ID + "/" + BuildConfig.VERSION_NAME);
-        suggestions = new PlaceSuggestionAdapter(new PlaceSuggestionAdapter.OnPick() {
+        photon = new MapHelper.PhotonSearch(BuildConfig.APPLICATION_ID + "/" + BuildConfig.VERSION_NAME);
+        suggestions = new MapHelper.PlaceSuggestionAdapter(new MapHelper.PlaceSuggestionAdapter.OnPick() {
             @Override
-            public void onPick(PlaceResult place) {
+            public void onPick(MapHelper.PlaceResult place) {
                 pickPlace(place);
             }
         });
@@ -390,9 +386,9 @@ public class WhereStepFragment extends BaseStepFragment {
         } else {
             pinViews.tvSearchStatus.setVisibility(View.GONE);
         }
-        photon.searchDebounced(text, new PhotonSearch.Callback() {
+        photon.searchDebounced(text, new MapHelper.PhotonSearch.Callback() {
             @Override
-            public void onResults(List<PlaceResult> results) {
+            public void onResults(List<MapHelper.PlaceResult> results) {
                 if (binding == null || !longEnough) return;
                 if (results.isEmpty()) {
                     showSearchStatus(getString(R.string.place_search_none));
@@ -413,7 +409,7 @@ public class WhereStepFragment extends BaseStepFragment {
     }
 
     /** A suggestion was tapped: fly there, and keep its name for the session. */
-    private void pickPlace(PlaceResult place) {
+    private void pickPlace(MapHelper.PlaceResult place) {
         vm().placeName = place.fullName();
         setSearchText(place.fullName());
         pinViews.cardPlaceSuggestions.setVisibility(View.GONE);

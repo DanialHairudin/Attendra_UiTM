@@ -20,7 +20,7 @@ import com.attendra.uitm.helpers.Callback;
 import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.helpers.SessionHelper;
 import com.attendra.uitm.databinding.LiveMonitorPageBinding;
-import com.attendra.uitm.map.LiveCheckInMap;
+import com.attendra.uitm.helpers.MapHelper;
 import com.attendra.uitm.databinding.SheetManualBinding;
 import com.attendra.uitm.databinding.SheetRadiusBinding;
 import com.attendra.uitm.model.Attendance;
@@ -69,7 +69,7 @@ public class LiveMonitorActivity extends BaseActivity {
     private boolean busy;
     private String filter = FILTER_ALL;
     /** Read-only check-in map under the tiles (step M4). */
-    private LiveCheckInMap liveMap;
+    private MapHelper.LiveCheckInMap liveMap;
     /** What the map last drew, so it is only redrawn when something changed. */
     private String drawnVenue;
     private Object drawnAttendance;
@@ -110,7 +110,7 @@ public class LiveMonitorActivity extends BaseActivity {
 
         setUpButtons();
 
-        liveMap = new LiveCheckInMap(binding.liveMap.mapLive);
+        liveMap = new MapHelper.LiveCheckInMap(binding.liveMap.mapLive);
         binding.liveMap.btnShowAll.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -367,7 +367,7 @@ public class LiveMonitorActivity extends BaseActivity {
         for (Map.Entry<String, SessionHelper.SessionAttendanceWatcher.Person> e : watcher.people.entrySet()) {
             names.put(e.getKey(), e.getValue().name);
         }
-        liveMap.setPoints(LiveCheckInMap.fromSnapshots(attendance, attempts, names));
+        liveMap.setPoints(MapHelper.LiveCheckInMap.fromSnapshots(attendance, attempts, names));
     }
 
     /** A student row was tapped: scroll up to the map and fly to their dot. */
