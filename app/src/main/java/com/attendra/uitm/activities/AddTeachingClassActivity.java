@@ -110,15 +110,8 @@ public class AddTeachingClassActivity extends BaseActivity {
                 oldCreatedAt = getIntent().getLongExtra(EXTRA_CREATED, 0);
             }
         }
-        boolean firstLoad = vm.getLoadState().getValue() != AddTeachingClassViewModel.LoadState.READY
-                && vm.semester == null;
-        if (firstLoad) {
-            String saved = getIntent().getStringExtra(EXTRA_SEMESTER);
-            if (saved != null) {
-                vm.semester = saved;
-            } else {
-                vm.semester = DateHelper.SemesterUtil.currentSemester();
-            }
+        if (vm.semester == null) {
+            vm.semester = getIntent().getStringExtra(EXTRA_SEMESTER); // Null when adding
         }
         vm.load(uid);
         watchLoadState();
@@ -223,11 +216,20 @@ public class AddTeachingClassActivity extends BaseActivity {
         bindCourse();
     }
 
-    /** Fills the Semester dropdown. */
+    /** Fills the Semester dropdown: the current semester (chosen by default) and the next one. */
     private void bindSemester() {
-        List<String> options = new ArrayList<>(DateHelper.SemesterUtil.options());
-        if (!options.contains(vm.semester)) {
-            options.add(0, vm.semester); // Editing an older label
+        String current = ClassHelper.SeedCache.currentCode();
+        String next = DateHelper.SemesterUtil.nextCode(current);
+        List<String> options = new ArrayList<>();
+        options.add(ClassHelper.SeedCache.semesterLabel(current));
+        options.add(ClassHelper.SeedCache.semesterLabel(next));
+        String chosen = ClassHelper.SeedCache.codeOf(vm.semester);
+        if (chosen.equals(current)) {
+            vm.semester = options.get(0);
+        } else if (chosen.equals(next)) {
+            vm.semester = options.get(1);
+        } else {
+            options.add(0, vm.semester); // Editing a class of an older semester
         }
         binding.inputSemester.setAdapter(new ScreenHelper.DropdownAdapter(this, options));
         binding.inputSemester.setText(vm.semester, false);

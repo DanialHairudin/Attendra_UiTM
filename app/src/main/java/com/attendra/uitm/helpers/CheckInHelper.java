@@ -421,11 +421,11 @@ public final class CheckInHelper {
     
         /**
          * Answers uid -> {present, late, absent} for the CLOSED sessions of one course and group that
-         * this lecturer held in this semester. Only saved records are counted (closing a session saves
+         * this lecturer held in this semester ("20264"). Only saved records are counted (closing a session saves
          * Absent), the same as the student's My Attendance page.
          */
         public static void countCourse(String lecturerUid, String courseId, String groupId,
-                                       String semester, Callback<Map<String, int[]>> callback) {
+                                       String semesterCode, Callback<Map<String, int[]>> callback) {
             // SECTION 1: the session IDs of the group
             FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("sessionsByGroup").child(groupId), new Callback<DataSnapshot>() {
                 @Override
@@ -434,7 +434,7 @@ public final class CheckInHelper {
                     for (DataSnapshot id : index.getChildren()) {
                         paths.add("sessions/" + id.getKey());
                     }
-                    countSessions(paths, lecturerUid, courseId, semester, callback);
+                    countSessions(paths, lecturerUid, courseId, semesterCode, callback);
                 }
     
                 @Override
@@ -446,7 +446,7 @@ public final class CheckInHelper {
     
         /** Keeps the closed sessions of the course, then counts their records. */
         private static void countSessions(List<String> sessionPaths, String lecturerUid,
-                                          String courseId, String semester,
+                                          String courseId, String semesterCode,
                                           Callback<Map<String, int[]>> callback) {
             // SECTION 2: read the sessions and keep the right ones
             readAll(sessionPaths, new Callback<Map<String, DataSnapshot>>() {
@@ -457,7 +457,7 @@ public final class CheckInHelper {
                         Session s = snapshot.getValue(Session.class);
                         if (s != null && Session.STATUS_CLOSED.equals(s.status)
                                 && lecturerUid.equals(s.lecturerUid) && courseId.equals(s.courseId)
-                                && semester.equals(DateHelper.SemesterUtil.semesterOf(s.start))) {
+                                && semesterCode.equals(ClassHelper.SeedCache.codeOf(s))) {
                             recordPaths.add("attendance/" + snapshot.getKey());
                         }
                     }
@@ -550,6 +550,21 @@ public final class CheckInHelper {
                 done.run();
                 return;
             }
+            if (i == 0 && !ClassHelper.SeedCache.isLoaded()) {
+                // The semester dates decide which sessions are counted
+                ClassHelper.SeedCache.load(new Callback<Void>() {
+                    @Override
+                    public void onSuccess(Void unused) {
+                        alertGroups(s, groups, 0, done);
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        done.run();
+                    }
+                });
+                return;
+            }
             String groupId = groups.get(i);
             Runnable next = new Runnable() {
                 @Override
@@ -582,7 +597,7 @@ public final class CheckInHelper {
     
         /** Counts the course, then reads the last alert of every student in the group. */
         private void alertCounts(Session s, String groupId, Set<String> students, Runnable next) {
-            countCourse(s.lecturerUid, s.courseId, groupId, DateHelper.SemesterUtil.semesterOf(s.start),
+            countCourse(s.lecturerUid, s.courseId, groupId, ClassHelper.SeedCache.codeOf(s),
                     new Callback<Map<String, int[]>>() {
                         @Override
                         public void onSuccess(Map<String, int[]> counts) {

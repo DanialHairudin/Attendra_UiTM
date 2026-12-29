@@ -82,7 +82,8 @@ public class EmailHelper {
                         }
                     });
                 } catch (Exception e) {
-                    Log.e(TAG, "Could not send the verification email", e);
+                    // Only the error type: the full error can contain the email address
+                    Log.e(TAG, "Could not send the verification email: " + e.getClass().getSimpleName());
                     MAIN.post(new Runnable() {
                         @Override
                         public void run() {

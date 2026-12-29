@@ -548,7 +548,7 @@
 
     <!-- Lecturers add their own teaching classes -->
     <string name="register_lecturer_classes_note">You will add your teaching classes after you verify your email.</string>
-    <string name="teach_semester_line">Semester: %1$s - copied from your faculty timetable</string>
+    <string name="teach_semester_line">Semester: %1$s</string>
     <string name="teach_add_button">Add teaching class</string>
     <string name="teach_show_previous">Show previous semesters</string>
     <string name="teach_hide_previous">Hide previous semesters</string>
@@ -569,9 +569,9 @@
     <string name="teach_skip">Skip for now</string>
     <string name="teach_error_course">Choose a course.</string>
     <string name="teach_error_groups">Tick at least one group.</string>
-    <string name="teach_already_listed">This class is already in your list.</string>
+    <string name="teach_already_listed">This class is already in your list. A course and group can be in one semester at a time.</string>
     <string name="teach_needed">Add your teaching classes first.</string>
-    <string name="teach_needed_body">You have no teaching classes this semester and you advise no club.</string>
+    <string name="teach_needed_body">You have no teaching classes this semester or next semester, and you advise no club.</string>
     <string name="profile_teaching_classes">Teaching classes</string>
     <plurals name="classes_this_semester">
         <item quantity="one">%d class this semester</item>

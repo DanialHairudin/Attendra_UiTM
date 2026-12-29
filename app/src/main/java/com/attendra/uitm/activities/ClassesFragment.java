@@ -70,8 +70,6 @@ public class ClassesFragment extends Fragment {
                 R.string.empty_classes_title, R.string.empty_classes_body);
         ScreenHelper.Ui.setEmpty(binding.emptyClubs, R.drawable.ic_star,
                 R.string.empty_advised_title, R.string.empty_advised_body);
-        binding.txtSemester.setText(getString(R.string.teach_semester_line,
-                DateHelper.SemesterUtil.currentSemester()));
         binding.btnAddClass.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -209,21 +207,40 @@ public class ClassesFragment extends Fragment {
     /** Draws the whole page again. */
     private void render() {
         if (binding == null || !seedReady) return;
+        renderSemester();
         renderClasses();
         renderClubs();
+    }
+
+    /** "Semester: September 2026 – February 2027", from the semesters node and today's date. */
+    private void renderSemester() {
+        String months = DateHelper.SemesterUtil.monthsOf(
+                ClassHelper.SeedCache.runningSemester(System.currentTimeMillis()));
+        if (months == null) {
+            binding.bannerSemester.setVisibility(View.GONE); // No semester dates to show
+            return;
+        }
+        binding.txtSemester.setText(getString(R.string.teach_semester_line, months));
+        binding.bannerSemester.setVisibility(View.VISIBLE);
     }
 
     /** One card per teaching class. */
     private void renderClasses() {
         binding.listClasses.removeAllViews();
         binding.listPrevious.removeAllViews();
-        // Main list: this semester (and the next one, if already added).
+        binding.listNext.removeAllViews();
+        // Main list: this semester. Next semester's classes have their own heading below it.
+        String current = ClassHelper.SeedCache.currentCode();
         List<TeachingAssignment> active = new ArrayList<>();
+        List<TeachingAssignment> next = new ArrayList<>();
         List<TeachingAssignment> previous = new ArrayList<>();
         if (assignments != null) {
             for (TeachingAssignment a : assignments) {
-                if (DateHelper.SemesterUtil.isPast(a.semester)) {
+                int compared = ClassHelper.SeedCache.codeOf(a.semester).compareTo(current);
+                if (compared < 0) {
                     previous.add(a);
+                } else if (compared > 0) {
+                    next.add(a);
                 } else {
                     active.add(a);
                 }
@@ -246,6 +263,17 @@ public class ClassesFragment extends Fragment {
         }
         for (TeachingAssignment a : previous) {
             addClassCard(binding.listPrevious, a, false);
+        }
+        if (next.isEmpty()) {
+            binding.txtNextSemester.setVisibility(View.GONE);
+        } else {
+            binding.txtNextSemester.setVisibility(View.VISIBLE);
+            binding.txtNextSemester.setText(getString(R.string.teach_semester_line,
+                    ClassHelper.SeedCache.semesterLabel(
+                            ClassHelper.SeedCache.codeOf(next.get(0).semester))));
+        }
+        for (TeachingAssignment a : next) {
+            addClassCard(binding.listNext, a, true);
         }
 
         if (active.isEmpty()) {
@@ -281,7 +309,7 @@ public class ClassesFragment extends Fragment {
             card.className.setText(a.courseId);
         }
         card.classGroup.setText(getString(R.string.group_label, a.groupId));
-        if (!DateHelper.SemesterUtil.isCurrent(a.semester)) {
+        if (list == binding.listPrevious) { // The other lists have their semester above them
             card.classSemester.setVisibility(View.VISIBLE);
             card.classSemester.setText(a.semester);
         }

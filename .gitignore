@@ -30,3 +30,10 @@ report_assets.zip
 # Firebase service account keys (never commit)
 *-firebase-adminsdk-*.json
 serviceAccount*.json
+
+# My own code guide (local only)
+MY_CODE_GUIDE.md
+
+# Report pack (local only)
+report_pack/
+report_pack.zip

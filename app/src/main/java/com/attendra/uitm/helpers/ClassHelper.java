@@ -6,6 +6,7 @@ import com.attendra.uitm.model.Course;
 import com.attendra.uitm.model.Group;
 import com.attendra.uitm.model.Programme;
 import com.attendra.uitm.model.Semester;
+import com.attendra.uitm.model.Session;
 import com.attendra.uitm.model.TeachingAssignment;
 import com.attendra.uitm.model.Venue;
 import com.google.firebase.database.DataSnapshot;
@@ -71,7 +72,22 @@ public final class ClassHelper {
         public static List<TeachingAssignment> current(List<TeachingAssignment> all) {
             List<TeachingAssignment> list = new ArrayList<>();
             for (TeachingAssignment a : all) {
-                if (DateHelper.SemesterUtil.isCurrent(a.semester)) {
+                if (SeedCache.isCurrent(a.semester)) {
+                    list.add(a);
+                }
+            }
+            return list;
+        }
+
+        /**
+         * The classes a session can be created for: this semester (until the next Week 1, so exam
+         * weeks and the break count too) and the next one.
+         */
+        public static List<TeachingAssignment> open(List<TeachingAssignment> all) {
+            String now = SeedCache.codeForSession(System.currentTimeMillis());
+            List<TeachingAssignment> list = new ArrayList<>();
+            for (TeachingAssignment a : all) {
+                if (SeedCache.codeOf(a.semester).compareTo(now) >= 0) {
                     list.add(a);
                 }
             }
@@ -122,14 +138,14 @@ public final class ClassHelper {
         }
     
         // ============================================================
-        // [READ] Check if the lecturer has a class this semester
+        // [READ] Check if the lecturer has a class to create sessions for
         // ============================================================
-        /** True if the lecturer has at least one class this semester. */
-        public static void hasCurrent(String uid, Callback<Boolean> callback) {
+        /** True if the lecturer has at least one class this semester or next semester. */
+        public static void hasOpen(String uid, Callback<Boolean> callback) {
             FirebaseHelper.Db.readOnce(ref(uid), new Callback<DataSnapshot>() {
                 @Override
                 public void onSuccess(DataSnapshot snapshot) {
-                    callback.onSuccess(!current(parse(snapshot)).isEmpty());
+                    callback.onSuccess(!open(parse(snapshot)).isEmpty());
                 }
     
                 @Override
@@ -253,6 +269,11 @@ public final class ClassHelper {
         private SeedCache() {
         }
     
+        /** True once the seed data was read. */
+        public static boolean isLoaded() {
+            return loaded;
+        }
+
         /** Reads the three nodes once per app run. */
         public static void load(Callback<Void> callback) {
             if (loaded) {
@@ -419,6 +440,45 @@ public final class ClassHelper {
             Semester sem = SEMESTERS.get(code);
             if (!DateHelper.RecurringWeeks.isUsable(sem)) return null;
             return sem;
+        }
+
+        /** The semester to show at this time: the next one takes over when one ends. Or null. */
+        @Nullable
+        public static Semester runningSemester(long time) {
+            return DateHelper.SemesterUtil.runningOn(SEMESTERS.values(), time);
+        }
+
+        /** The code of the current semester, e.g. "20264" (the same semester as the banner). */
+        public static String currentCode() {
+            return DateHelper.SemesterUtil.currentCode(SEMESTERS.values(), System.currentTimeMillis());
+        }
+
+        /** The code of the semester that a session at this time counts for. */
+        public static String codeForSession(long time) {
+            return DateHelper.SemesterUtil.codeForSession(SEMESTERS.values(), time);
+        }
+
+        /** The semester a session counts for: its saved code (weekly sessions), or its date. */
+        public static String codeOf(Session s) {
+            if (s.semesterId != null) return s.semesterId;
+            return codeForSession(s.start);
+        }
+
+        /** The code of a class's saved semester. No semester (an old class) = the current one. */
+        public static String codeOf(@Nullable String savedSemester) {
+            String code = DateHelper.SemesterUtil.codeOf(savedSemester);
+            if (code == null) return currentCode();
+            return code;
+        }
+
+        /** "September 2026 – February 2027" for "20264". */
+        public static String semesterLabel(String code) {
+            return DateHelper.SemesterUtil.labelOf(SEMESTERS.values(), code);
+        }
+
+        /** True if a class saved with this semester is in the current semester. */
+        public static boolean isCurrent(@Nullable String savedSemester) {
+            return codeOf(savedSemester).equals(currentCode());
         }
 
         /** The semester whose dates contain this time (e.g. today), or null. */

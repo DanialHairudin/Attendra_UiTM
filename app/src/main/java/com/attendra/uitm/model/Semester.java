@@ -34,6 +34,11 @@ public class Semester {
     public String week1Monday;
     /** Number of lecture weeks, e.g. 14 (break weeks not counted). */
     public int lectureWeeks;
+    /**
+     * Last day of the semester, "yyyy-MM-dd". Until the real date is filled in, the seed holds a
+     * "TODO" text here, which counts as "not set" (see DateHelper.SemesterUtil.runningOn).
+     */
+    public String endDate;
     /** Read child by child in ClassHelper.SeedCache. */
     @Exclude
     public List<BreakWeek> breakWeeks = new ArrayList<>();

@@ -177,11 +177,13 @@ public class WhoStepFragment extends BaseStepFragment {
             boolean on = a.courseId.equals(vm.courseId) && vm.groups.contains(a.groupId);
             ItemPickRowBinding row = addPick(binding.listPick, false, on,
                     courseCode(a.courseId) + " - " + a.groupId,
-                    ScreenHelper.SessionText.join(courseName(a.courseId), studentsText(a.groupId)));
+                    ScreenHelper.SessionText.join(courseName(a.courseId), studentsText(a.groupId),
+                            otherSemester(a.semesterCode)));
             row.getRoot().setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     vm().courseId = a.courseId;
+                    vm().semesterCode = a.semesterCode;
                     vm().groups.clear();
                     vm().groups.add(a.groupId);
                     suggestTitle(courseCode(a.courseId));
@@ -204,19 +206,23 @@ public class WhoStepFragment extends BaseStepFragment {
             return;
         }
 
-        // First visit: if all the classes share one course, tick them all.
+        // First visit: if all the classes of the first semester share one course, tick them all.
         if (vm.courseId == null) {
             String only = classes.get(0).courseId;
+            String semester = classes.get(0).semesterCode;
             boolean oneCourse = true;
             for (CreateSessionViewModel.Assignment a : classes) {
-                if (!a.courseId.equals(only)) {
+                if (a.semesterCode.equals(semester) && !a.courseId.equals(only)) {
                     oneCourse = false;
                 }
             }
             if (oneCourse) {
                 vm.courseId = only;
+                vm.semesterCode = semester;
                 for (CreateSessionViewModel.Assignment a : classes) {
-                    vm.groups.add(a.groupId);
+                    if (a.semesterCode.equals(semester)) {
+                        vm.groups.add(a.groupId);
+                    }
                 }
                 suggestTitle(courseCode(only));
             }
@@ -226,13 +232,16 @@ public class WhoStepFragment extends BaseStepFragment {
             boolean on = a.courseId.equals(vm.courseId) && vm.groups.contains(a.groupId);
             ItemPickRowBinding row = addPick(binding.listPick, true, on,
                     courseCode(a.courseId) + " - " + a.groupId,
-                    ScreenHelper.SessionText.join(courseName(a.courseId), studentsText(a.groupId)));
+                    ScreenHelper.SessionText.join(courseName(a.courseId), studentsText(a.groupId),
+                            otherSemester(a.semesterCode)));
             row.getRoot().setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     CreateSessionViewModel m = vm();
-                    if (!a.courseId.equals(m.courseId)) {
+                    if (!a.courseId.equals(m.courseId)
+                            || !a.semesterCode.equals(m.semesterCode)) {
                         m.courseId = a.courseId;
+                        m.semesterCode = a.semesterCode;
                         m.groups.clear();
                         m.groups.add(a.groupId);
                         suggestTitle(courseCode(a.courseId));
@@ -274,25 +283,29 @@ public class WhoStepFragment extends BaseStepFragment {
         CreateSessionViewModel vm = vm();
         binding.txtPickLabel.setText(R.string.who_course_label);
         binding.txtGroupsLabel.setText(R.string.who_groups_label);
-        List<String> courses = vm.courses();
+        List<CreateSessionViewModel.Assignment> courses = vm.courses();
         if (showEmptyIf(courses.isEmpty(), R.drawable.ic_book,
                 R.string.empty_classes_title, R.string.empty_classes_body)) {
             return;
         }
-        for (String c : courses) {
-            int n = vm.groupsFor(c).size();
-            ItemPickRowBinding row = addPick(binding.listPick, false, c.equals(vm.courseId),
+        for (CreateSessionViewModel.Assignment a : courses) {
+            String c = a.courseId;
+            int n = vm.groupsFor(c, a.semesterCode).size();
+            boolean on = c.equals(vm.courseId) && a.semesterCode.equals(vm.semesterCode);
+            ItemPickRowBinding row = addPick(binding.listPick, false, on,
                     courseCode(c), ScreenHelper.SessionText.join(courseName(c),
-                            getResources().getQuantityString(R.plurals.groups_count, n, n)));
+                            getResources().getQuantityString(R.plurals.groups_count, n, n),
+                            otherSemester(a.semesterCode)));
             row.getRoot().setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    if (!c.equals(vm().courseId)) {
+                    if (!c.equals(vm().courseId) || !a.semesterCode.equals(vm().semesterCode)) {
                         vm().courseId = c;
+                        vm().semesterCode = a.semesterCode;
                         vm().groups.clear();
                         // Start with every group ticked: a combined test or a combined SULAM activity
                         // (CDCS2406A, B and C together) is the common case.
-                        vm().groups.addAll(vm().groupsFor(c));
+                        vm().groups.addAll(vm().groupsFor(c, a.semesterCode));
                     }
                     suggestTitle(courseCode(c));
                     render();
@@ -302,7 +315,7 @@ public class WhoStepFragment extends BaseStepFragment {
         if (vm.courseId == null) return;
 
         binding.groupGroups.setVisibility(View.VISIBLE);
-        for (String g : vm.groupsFor(vm.courseId)) {
+        for (String g : vm.groupsFor(vm.courseId, vm.semesterCode)) {
             ItemPickRowBinding row = addPick(binding.listGroups, true, vm.groups.contains(g),
                     g, studentsText(g));
             row.getRoot().setOnClickListener(new View.OnClickListener() {
@@ -463,6 +476,12 @@ public class WhoStepFragment extends BaseStepFragment {
         vm().title = suggestion;
         binding.inputTitle.setText(suggestion);
         vm().titleEdited = false; // Still a suggestion, not the lecturer's own text
+    }
+
+    /** "March – July 2027" for a class that is not in the current semester, or null. */
+    private static String otherSemester(String code) {
+        if (code.equals(ClassHelper.SeedCache.currentCode())) return null;
+        return ClassHelper.SeedCache.semesterLabel(code);
     }
 
     /** "32 students", or a dash while loading. */

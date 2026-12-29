@@ -25,7 +25,6 @@ import com.attendra.uitm.model.Attendance;
 import com.attendra.uitm.model.Course;
 import com.attendra.uitm.helpers.TextHelper;
 import com.attendra.uitm.helpers.ScreenHelper;
-import com.attendra.uitm.helpers.DateHelper;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
@@ -109,12 +108,9 @@ public class SemesterSummaryActivity extends BaseActivity {
         courseId = getIntent().getStringExtra(EXTRA_COURSE);
         groupId = getIntent().getStringExtra(EXTRA_GROUP);
         semester = getIntent().getStringExtra(EXTRA_SEMESTER);
-        if (semester == null) {
-            semester = DateHelper.SemesterUtil.currentSemester();
-        }
         binding.appbar.txtAppbarTitle.setText(R.string.semester_summary);
         binding.chipBelow.setText(getString(R.string.below_limit, Attendance.ATTENDANCE_LIMIT));
-        binding.txtSummaryGroup.setText(ScreenHelper.SessionText.join(groupId, semester));
+        binding.txtSummaryGroup.setText(groupId);
         setUpButtons();
         loadSeed();
     }
@@ -150,6 +146,8 @@ public class SemesterSummaryActivity extends BaseActivity {
             @Override
             public void onSuccess(Void unused) {
                 binding.txtSummaryCourse.setText(courseName());
+                binding.txtSummaryGroup.setText(ScreenHelper.SessionText.join(groupId,
+                        ClassHelper.SeedCache.semesterLabel(ClassHelper.SeedCache.codeOf(semester))));
                 readStudents();
             }
 
@@ -210,7 +208,7 @@ public class SemesterSummaryActivity extends BaseActivity {
     /** SECTION 2: read the closed sessions and count present, late and absent. */
     private void readCounts(List<String> uids, Map<String, DataSnapshot> profiles) {
         CheckInHelper.AttendanceData.countCourse(FirebaseAuth.getInstance().getUid(), courseId, groupId,
-                semester, new Callback<Map<String, int[]>>() {
+                ClassHelper.SeedCache.codeOf(semester), new Callback<Map<String, int[]>>() {
                     @Override
                     public void onSuccess(Map<String, int[]> counts) {
                         buildRows(uids, profiles, counts);

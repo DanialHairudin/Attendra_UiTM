@@ -5,6 +5,9 @@ import com.attendra.uitm.model.Semester;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -143,36 +146,11 @@ public final class DateHelper {
         private SemesterUtil() {
         }
 
-        /** The session running today. */
-        public static String currentSemester() {
-            return label(indexOf(Calendar.getInstance()));
-        }
-
-        /** The semester this time is in (sessions do not save a semester). */
+        /** The semester this time is in, by month only (used when the semesters node has no dates). */
         public static String semesterOf(long time) {
             Calendar day = Calendar.getInstance();
             day.setTimeInMillis(time);
             return label(indexOf(day));
-        }
-
-        /** For the Semester dropdown: the current session and the next one. */
-        public static List<String> options() {
-            int now = indexOf(Calendar.getInstance());
-            List<String> list = new ArrayList<>();
-            list.add(label(now));
-            list.add(label(now + 1));
-            return list;
-        }
-
-        /** True if this assignment counts as the current semester. */
-        public static boolean isCurrent(@Nullable String semester) {
-            return semester == null || semester.equals(currentSemester());
-        }
-
-        /** True for a session that ended before the current one (read-only in the list). */
-        public static boolean isPast(@Nullable String semester) {
-            int index = parse(semester);
-            return index >= 0 && index < indexOf(Calendar.getInstance());
         }
 
         /**
@@ -192,6 +170,129 @@ public final class DateHelper {
                 return m.group(1) + "4";
             }
             return m.group(1) + "2";
+        }
+
+        /**
+         * The semester running at this time, from the dates in the semesters node. The next
+         * semester takes over on the day after endDate. If endDate is not filled in yet, it takes
+         * over on its own Week 1 Monday. After the last semester, the last one stays.
+         * Null if no semester has usable dates.
+         */
+        @Nullable
+        public static Semester runningOn(Collection<Semester> semesters, long time) {
+            // STEP 1: usable semesters only, earliest first
+            List<Semester> list = new ArrayList<>();
+            for (Semester sem : semesters) {
+                if (RecurringWeeks.isUsable(sem)) {
+                    list.add(sem);
+                }
+            }
+            if (list.isEmpty()) return null;
+            Collections.sort(list, new Comparator<Semester>() {
+                @Override
+                public int compare(Semester a, Semester b) {
+                    return Long.compare(RecurringWeeks.parseDay(a.week1Monday),
+                            RecurringWeeks.parseDay(b.week1Monday));
+                }
+            });
+            // STEP 2: the first one that has not ended
+            long today = Formats.startOfDay(time);
+            for (int i = 0; i < list.size() - 1; i++) {
+                long lastDay = RecurringWeeks.parseDay(list.get(i).endDate);
+                boolean ended;
+                if (lastDay > 0) {
+                    ended = today > lastDay;
+                } else {
+                    ended = today >= RecurringWeeks.parseDay(list.get(i + 1).week1Monday);
+                }
+                if (!ended) return list.get(i);
+            }
+            return list.get(list.size() - 1);
+        }
+
+        /**
+         * "September 2026 – February 2027", or "March – July 2027" within one year: the months of
+         * Week 1 and of endDate. If endDate is not filled in yet, the semester's own label.
+         */
+        @Nullable
+        public static String monthsOf(@Nullable Semester sem) {
+            if (sem == null) return null;
+            long first = RecurringWeeks.parseDay(sem.week1Monday);
+            long last = RecurringWeeks.parseDay(sem.endDate);
+            if (first <= 0 || last < first) {
+                if (sem.label == null) return null;
+                return sem.label.replace(" - ", " – ");
+            }
+            SimpleDateFormat year = new SimpleDateFormat("yyyy", Locale.ENGLISH);
+            SimpleDateFormat monthYear = new SimpleDateFormat("MMMM yyyy", Locale.ENGLISH);
+            String from = monthYear.format(new Date(first));
+            if (year.format(new Date(first)).equals(year.format(new Date(last)))) {
+                from = new SimpleDateFormat("MMMM", Locale.ENGLISH).format(new Date(first));
+            }
+            return from + " – " + monthYear.format(new Date(last));
+        }
+
+        /**
+         * The code of the semester a session at this time counts for: a semester lasts until the
+         * next one's Week 1, so exam weeks and the semester break still belong to it. Outside the
+         * dates in the semesters node, the month decides.
+         */
+        public static String codeForSession(Collection<Semester> semesters, long time) {
+            return orByMonth(startedBy(semesters, time), semesters, time);
+        }
+
+        /**
+         * The code of the current semester, the same one as the banner (see runningOn). Outside the
+         * dates in the semesters node, the month decides.
+         */
+        public static String currentCode(Collection<Semester> semesters, long time) {
+            if (startedBy(semesters, time) == null) return codeOf(semesterOf(time));
+            return orByMonth(runningOn(semesters, time), semesters, time);
+        }
+
+        /** The latest semester whose Week 1 has started at this time, or null. */
+        @Nullable
+        private static Semester startedBy(Collection<Semester> semesters, long time) {
+            Semester found = null;
+            for (Semester sem : semesters) {
+                if (!RecurringWeeks.isUsable(sem)) continue;
+                long week1 = RecurringWeeks.parseDay(sem.week1Monday);
+                if (week1 > time) continue;
+                if (found == null || week1 > RecurringWeeks.parseDay(found.week1Monday)) {
+                    found = sem;
+                }
+            }
+            return found;
+        }
+
+        /** The code of the semester after this one: "20264" → "20272" → "20274". */
+        public static String nextCode(String code) {
+            int year = Integer.parseInt(code.substring(0, 4));
+            if (code.endsWith("4")) return (year + 1) + "2";
+            return year + "4";
+        }
+
+        /** The label of a code, from the semesters node, or from the code if it is not there. */
+        public static String labelOf(Collection<Semester> semesters, String code) {
+            for (Semester sem : semesters) {
+                if (code.equals(sem.code)) {
+                    String months = monthsOf(sem);
+                    if (months != null) return months;
+                }
+            }
+            int year = Integer.parseInt(code.substring(0, 4));
+            if (code.endsWith("4")) return label(year * 2 + 1);
+            return label(year * 2);
+        }
+
+        /** The semester's code, or the month's code if there is none or the calendar has run out. */
+        private static String orByMonth(@Nullable Semester sem, Collection<Semester> semesters,
+                                        long time) {
+            String byMonth = codeOf(semesterOf(time));
+            if (sem == null || sem.code == null) return byMonth;
+            boolean last = startedBy(semesters, Long.MAX_VALUE) == sem;
+            if (last && byMonth.compareTo(sem.code) > 0) return byMonth;
+            return sem.code;
         }
 
         // Each session gets a number, so sessions can be compared and counted: year * 2 for
@@ -215,17 +316,6 @@ public final class DateHelper {
             return "September " + year + " – February " + (year + 1);
         }
 
-        /** The number of a saved label, or -1 if it can't be read. */
-        private static int parse(@Nullable String semester) {
-            if (semester == null) return -1;
-            Matcher m = YEAR.matcher(semester);
-            if (!m.find()) return -1;
-            int year = Integer.parseInt(m.group(1));
-            if (semester.startsWith("September")) {
-                return year * 2 + 1;
-            }
-            return year * 2;
-        }
     }
 
     // ============================================================

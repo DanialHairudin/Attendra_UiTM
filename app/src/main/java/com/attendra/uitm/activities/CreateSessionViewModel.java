@@ -37,13 +37,13 @@ public class CreateSessionViewModel extends ViewModel {
     public static final class Assignment {
         public final String courseId;
         public final String groupId;
-        /** The saved semester label, e.g. "September 2026 – February 2027" (may be null). */
-        public final String semester;
+        /** The code of the class's semester, e.g. "20264". */
+        public final String semesterCode;
 
-        Assignment(String courseId, String groupId, String semester) {
+        Assignment(String courseId, String groupId, String semesterCode) {
             this.courseId = courseId;
             this.groupId = groupId;
-            this.semester = semester;
+            this.semesterCode = semesterCode;
         }
     }
 
@@ -73,6 +73,8 @@ public class CreateSessionViewModel extends ViewModel {
     public boolean titleEdited;
     public String courseId;
     public final TreeSet<String> groups = new TreeSet<>();
+    /** The semester of the chosen class(es): one session never mixes two semesters. */
+    public String semesterCode;
     public String clubId;
     /** Club only: true = inside the faculty (room), false = outside (map pin). */
     public boolean clubInside = true;
@@ -85,6 +87,8 @@ public class CreateSessionViewModel extends ViewModel {
     public int radius = RADIUS_DEFAULT;
     /** Midnight of the chosen day. */
     public long day;
+    /** True once the lecturer picked a date, so we stop suggesting one. */
+    public boolean dayPicked;
     /** Minutes after midnight. */
     public int startMinute;
     public int endMinute;
@@ -146,10 +150,17 @@ public class CreateSessionViewModel extends ViewModel {
         FirebaseHelper.Db.readOnce(ClassHelper.Teaching.ref(uid), new Callback<DataSnapshot>() {
             @Override
             public void onSuccess(DataSnapshot snapshot) {
-                // Only this semester's classes can have sessions.
-                for (TeachingAssignment a : ClassHelper.Teaching.current(ClassHelper.Teaching.parse(snapshot))) {
-                    assignments.add(new Assignment(a.courseId, a.groupId, a.semester));
+                // This semester's classes and next semester's can have sessions.
+                for (TeachingAssignment a : ClassHelper.Teaching.open(ClassHelper.Teaching.parse(snapshot))) {
+                    assignments.add(new Assignment(a.courseId, a.groupId,
+                            ClassHelper.SeedCache.codeOf(a.semester)));
                 }
+                Collections.sort(assignments, new Comparator<Assignment>() {
+                    @Override
+                    public int compare(Assignment a, Assignment b) {
+                        return a.semesterCode.compareTo(b.semesterCode); // This semester first
+                    }
+                });
                 loadClubs();
             }
 
@@ -219,6 +230,7 @@ public class CreateSessionViewModel extends ViewModel {
         type = newType;
         courseId = null;
         groups.clear();
+        semesterCode = null;
         clubId = null;
         if (!titleEdited) {
             title = "";
@@ -238,12 +250,18 @@ public class CreateSessionViewModel extends ViewModel {
         return isType(Session.TYPE_SULAM) || (isType(Session.TYPE_CLUB) && !clubInside);
     }
 
-    /** The distinct courses the lecturer teaches, in order (Test step). */
-    public List<String> courses() {
-        List<String> list = new ArrayList<>();
+    /** The courses the lecturer teaches, one row per course and semester, in order (Test step). */
+    public List<Assignment> courses() {
+        List<Assignment> list = new ArrayList<>();
         for (Assignment a : assignments) {
-            if (!list.contains(a.courseId)) {
-                list.add(a.courseId);
+            boolean listed = false;
+            for (Assignment b : list) {
+                if (b.courseId.equals(a.courseId) && b.semesterCode.equals(a.semesterCode)) {
+                    listed = true;
+                }
+            }
+            if (!listed) {
+                list.add(a);
             }
         }
         return list;
@@ -265,7 +283,12 @@ public class CreateSessionViewModel extends ViewModel {
         Course course = ClassHelper.SeedCache.course(courseId);
         List<String> missing = new ArrayList<>();
         if (course == null) return missing;
-        List<String> mine = groupsFor(courseId);
+        List<String> mine = new ArrayList<>();
+        for (Assignment a : assignments) {
+            if (a.courseId.equals(courseId)) {
+                mine.add(a.groupId);
+            }
+        }
         for (String g : ClassHelper.SeedCache.groupIdsFor(course.programme, course.part)) {
             if (!mine.contains(g)) {
                 missing.add(g);
@@ -285,11 +308,11 @@ public class CreateSessionViewModel extends ViewModel {
         return list;
     }
 
-    /** The lecturer's groups for one course. */
-    public List<String> groupsFor(String course) {
+    /** The lecturer's groups for one course in one semester. */
+    public List<String> groupsFor(String course, String semester) {
         List<String> list = new ArrayList<>();
         for (Assignment a : assignments) {
-            if (a.courseId.equals(course)) {
+            if (a.courseId.equals(course) && a.semesterCode.equals(semester)) {
                 list.add(a.groupId);
             }
         }
@@ -347,26 +370,31 @@ public class CreateSessionViewModel extends ViewModel {
     /**
      * The UiTM semester of this session, or null if its dates are not set:
      * a class, test or SULAM uses the semester of the chosen teaching class;
-     * a club session uses the semester whose dates contain today.
+     * a club session uses the semester running on the chosen date.
      */
     @Nullable
     public Semester semester() {
-        // SECTION 1: club session (no class): the semester running today
+        // SECTION 1: club session (no class): the semester of the chosen date. After Week 14 it is
+        // still that semester, with no lecture weeks left.
         if (isType(Session.TYPE_CLUB)) {
-            return ClassHelper.SeedCache.semesterOn(System.currentTimeMillis());
+            return ClassHelper.SeedCache.runningSemester(startTime());
         }
-        // SECTION 2: the semester saved on the chosen class (label → code, e.g. "20264")
-        for (Assignment a : assignments) {
-            if (a.courseId.equals(courseId) && groups.contains(a.groupId)) {
-                String code = DateHelper.SemesterUtil.codeOf(a.semester);
-                if (code == null) {
-                    // An old class without a semester counts as the current one
-                    code = DateHelper.SemesterUtil.codeOf(DateHelper.SemesterUtil.currentSemester());
-                }
-                return ClassHelper.SeedCache.semester(code);
-            }
+        // SECTION 2: the semester of the chosen class, e.g. "20264"
+        return ClassHelper.SeedCache.semester(semesterCode);
+    }
+
+    /**
+     * Until the lecturer picks a date: today, or the Monday of Week 1 for a class of next semester.
+     */
+    public void suggestDay() {
+        if (dayPicked) return;
+        long now = System.currentTimeMillis();
+        day = DateHelper.Formats.startOfDay(now);
+        Semester sem = semester();
+        if (!isType(Session.TYPE_CLUB) && sem != null
+                && sem.code.compareTo(ClassHelper.SeedCache.codeForSession(now)) > 0) {
+            day = DateHelper.RecurringWeeks.parseDay(sem.week1Monday);
         }
-        return null;
     }
 
     /**

@@ -139,7 +139,7 @@ public class SessionReportActivity extends BaseActivity {
     private void openSummary() {
         Session s = watcher.session;
         if (s == null || s.isClub()) return;
-        String semester = DateHelper.SemesterUtil.semesterOf(s.start);
+        String semester = ClassHelper.SeedCache.semesterLabel(ClassHelper.SeedCache.codeOf(s));
         List<String> groups = s.groupIds();
         if (groups.size() == 1) {
             SemesterSummaryActivity.open(this, s.courseId, groups.get(0), semester);

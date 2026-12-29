@@ -525,6 +525,10 @@ public final class SessionHelper {
                     // can delete it without searching.
                     n.put("showAt", s.start);
                     key = id;
+                } else if (ClassHelper.SeedCache.codeForSession(s.start).compareTo(
+                        ClassHelper.SeedCache.codeForSession(System.currentTimeMillis())) > 0) {
+                    // A single session prepared for next semester: shown when it starts, not now
+                    n.put("showAt", s.start);
                 }
                 updates.put("notifications/" + studentUid + "/" + key, n);
             }

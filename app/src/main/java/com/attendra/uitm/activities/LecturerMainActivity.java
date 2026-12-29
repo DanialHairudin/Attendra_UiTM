@@ -76,7 +76,7 @@ public class LecturerMainActivity extends MainTabsActivity {
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null || checkingCreate) return;
         checkingCreate = true;
-        ClassHelper.Teaching.hasCurrent(uid, new Callback<Boolean>() {
+        ClassHelper.Teaching.hasOpen(uid, new Callback<Boolean>() {
             @Override
             public void onSuccess(Boolean hasClasses) {
                 if (hasClasses) {

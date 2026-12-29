@@ -391,11 +391,11 @@ public class PreferredNameActivity extends BaseActivity {
     }
 
     /**
-     * A new lecturer with no class this semester sets up their teaching classes next (with "Skip
+     * A new lecturer with no class yet sets up their teaching classes next (with "Skip
      * for now"); otherwise the dashboard opens.
      */
     private void openLecturerNext() {
-        ClassHelper.Teaching.hasCurrent(uid, new Callback<Boolean>() {
+        ClassHelper.Teaching.hasOpen(uid, new Callback<Boolean>() {
             @Override
             public void onSuccess(Boolean hasClasses) {
                 if (hasClasses) {

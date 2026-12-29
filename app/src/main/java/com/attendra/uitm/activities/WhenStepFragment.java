@@ -89,6 +89,7 @@ public class WhenStepFragment extends BaseStepFragment {
             binding.chipsLate.addView(chip);
         }
         setUpRepeat();
+        vm().suggestDay();
         render();
     }
 
@@ -125,7 +126,8 @@ public class WhenStepFragment extends BaseStepFragment {
         Semester sem = vm.semester();
         if (sem != null) {
             binding.layoutDate.setHint(R.string.repeat_first_date);
-            binding.txtRepeatSemester.setText(getString(R.string.repeat_semester, sem.label));
+            binding.txtRepeatSemester.setText(getString(R.string.repeat_semester,
+                    DateHelper.SemesterUtil.monthsOf(sem)));
         } else {
             // No semester dates: the old list (Week 1 = the chosen date, 14 weeks)
             binding.layoutDate.setHint(R.string.repeat_week1_date);
@@ -269,6 +271,7 @@ public class WhenStepFragment extends BaseStepFragment {
                 day.set(picked.get(Calendar.YEAR), picked.get(Calendar.MONTH),
                         picked.get(Calendar.DAY_OF_MONTH));
                 vm().day = day.getTimeInMillis();
+                vm().dayPicked = true;
                 render();
             }
         });
