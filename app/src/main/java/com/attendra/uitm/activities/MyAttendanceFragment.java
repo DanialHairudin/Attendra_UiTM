@@ -77,6 +77,13 @@ public class MyAttendanceFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = MyAttendancePageBinding.inflate(inflater, container, false);
+        // Swipe down to load the latest data again
+        ScreenHelper.Refresh.setUp(binding.swipeRefresh, new Runnable() {
+            @Override
+            public void run() {
+                reload();
+            }
+        });
         return binding.getRoot();
     }
 
@@ -104,6 +111,11 @@ public class MyAttendanceFragment extends Fragment {
     @Override
     public void onStart() {
         super.onStart();
+        startLoading();
+    }
+
+    /** Starts the listeners that load this page's data. Also used by swipe down to refresh. */
+    private void startLoading() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) return;
 
@@ -150,6 +162,9 @@ public class MyAttendanceFragment extends Fragment {
                         }
                         marks = map;
                         render();
+                        if (binding != null) {
+                            ScreenHelper.Refresh.done(binding.swipeRefresh);
+                        }
                     }
 
                     @Override
@@ -180,7 +195,18 @@ public class MyAttendanceFragment extends Fragment {
     @Override
     public void onStop() {
         super.onStop();
+        stopLoading();
+    }
+
+    /** Stops the listeners started by startLoading(). */
+    private void stopLoading() {
         subs.clear();
+    }
+
+    /** Loads the page again: stops the listeners and starts them again (no second listener). */
+    private void reload() {
+        stopLoading();
+        startLoading();
     }
 
     /** Reads sessions/{sid} once for a session we have not seen yet. */
@@ -470,6 +496,7 @@ public class MyAttendanceFragment extends Fragment {
     /** Shows an error message. */
     private void showError(String message) {
         if (binding != null) {
+            ScreenHelper.Refresh.done(binding.swipeRefresh);
             Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
         }
     }

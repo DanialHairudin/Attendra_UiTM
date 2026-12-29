@@ -47,6 +47,8 @@ public class Session {
     /** Weekly sessions only: "Week 3 of 14". */
     public long weekNo;
     public long weekTotal;
+    /** Weekly sessions only: the UiTM semester code (semesters/{code}, e.g. "20264"), or null. */
+    public String semesterId;
 
     public Session() {
     }

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Recurring weekly sessions: database rules checks B7 and B9, run ONLY against the Firebase Local
+# Recurring weekly sessions: database rules checks, run ONLY against the Firebase Local
 # Emulator Suite (Realtime Database emulator on port 9000). Run from the project folder:
 #   firebase emulators:exec --only database "bash tools/rules_test_recurring.sh ."
-# B7: an open or closed week can't be moved or cancelled. B9: a student can't create, edit or
+# An open or closed week can't be moved or cancelled. A student can't create, edit or
 # cancel a session; another lecturer can't edit my series.
 
 # ---------------------------------------------------------------- safety guard
@@ -97,25 +97,39 @@ newweek() { # a week added to MY series, written by <lecturer field> with <token
   "status":"open","createdAt":'$TS',"seriesId":"zzRec_ser","weekNo":5,"weekTotal":15},"sessionsByLecturer/'$1'/zzRec_new":true,"sessionsByGroup/CDCS2405A/zzRec_new":true}'
 }
 
-echo "B9: students"
-check "B9 student creates a week in my series"     deny PATCH "" "$ST" "$(newweek $SU)"
-check "B9 student edits a future week's title"     deny PATCH "sessions/zzRec_fut" "$ST" '{"title":"zzRec hijack"}'
-check "B9 student moves a future week"             deny PATCH "" "$ST" "$(move zzRec_fut $NEW_S $NEW_E)"
-check "B9 student cancels a future week"           deny PATCH "" "$ST" "$(cancel zzRec_fut $LU)"
-check "B9 student edits the series"                deny PATCH "sessionSeries/zzRec_ser" "$ST" '{"title":"zzRec hijack"}'
-echo "B9: another lecturer"
-check "B9 other lecturer edits my series"          deny PATCH "sessionSeries/zzRec_ser" "$LT2" '{"title":"zzRec hijack"}'
-check "B9 other lecturer adds a week to my series" deny PATCH "" "$LT2" "$(newweek $LU2)"
-check "B9 other lecturer moves my future week"     deny PATCH "" "$LT2" "$(move zzRec_fut $NEW_S $NEW_E)"
-check "B9 other lecturer cancels my future week"   deny PATCH "" "$LT2" "$(cancel zzRec_fut $LU)"
-echo "B7: open and closed weeks"
-check "B7 lecturer moves the OPEN week"            deny PATCH "" "$LT" "$(move zzRec_opn $NEW_S $NEW_E)"
-check "B7 lecturer cancels the OPEN week"          deny PATCH "" "$LT" "$(cancel zzRec_opn $LU)"
-check "B7 lecturer moves the CLOSED week"          deny PATCH "" "$LT" "$(move zzRec_clo $NEW_S $NEW_E)"
-check "B7 lecturer cancels the CLOSED week (with cancelled notice)" deny PATCH "" "$LT" "$(cancel zzRec_clo $LU)"
+echo "Students"
+check "student creates a week in my series"     deny PATCH "" "$ST" "$(newweek $SU)"
+check "student edits a future week's title"     deny PATCH "sessions/zzRec_fut" "$ST" '{"title":"zzRec hijack"}'
+check "student moves a future week"             deny PATCH "" "$ST" "$(move zzRec_fut $NEW_S $NEW_E)"
+check "student cancels a future week"           deny PATCH "" "$ST" "$(cancel zzRec_fut $LU)"
+check "student edits the series"                deny PATCH "sessionSeries/zzRec_ser" "$ST" '{"title":"zzRec hijack"}'
+echo "Another lecturer"
+check "other lecturer edits my series"          deny PATCH "sessionSeries/zzRec_ser" "$LT2" '{"title":"zzRec hijack"}'
+check "other lecturer adds a week to my series" deny PATCH "" "$LT2" "$(newweek $LU2)"
+check "other lecturer moves my future week"     deny PATCH "" "$LT2" "$(move zzRec_fut $NEW_S $NEW_E)"
+check "other lecturer cancels my future week"   deny PATCH "" "$LT2" "$(cancel zzRec_fut $LU)"
+echo "Open and closed weeks"
+check "lecturer moves the OPEN week"            deny PATCH "" "$LT" "$(move zzRec_opn $NEW_S $NEW_E)"
+check "lecturer cancels the OPEN week"          deny PATCH "" "$LT" "$(cancel zzRec_opn $LU)"
+check "lecturer moves the CLOSED week"          deny PATCH "" "$LT" "$(move zzRec_clo $NEW_S $NEW_E)"
+check "lecturer cancels the CLOSED week (with cancelled notice)" deny PATCH "" "$LT" "$(cancel zzRec_clo $LU)"
 echo "Controls: what the lecturer IS allowed to do"
 check "lecturer moves ONE future week"             allow PATCH "" "$LT" "$(move zzRec_fut $NEW_S $NEW_E)"
 check "lecturer cancels ONE future week"           allow PATCH "" "$LT" "$(cancel zzRec_fut2 $LU)"
+
+echo "Semester calendar (seed node semesters) and semesterId"
+check "signed-in student reads semesters"          allow GET "semesters/20264" "$ST"
+check "signed-out user reads semesters"            deny GET "semesters/20264" ""
+check "lecturer writes semesters"                  deny PATCH "semesters/20264" "$LT" '{"lectureWeeks":20}'
+check "lecturer adds a semester"                   deny PUT "semesters/29999" "$LT" '{"label":"zzRec","week1Monday":"2029-01-01","lectureWeeks":14}'
+semweek() { # semweek <semesterId>: a new week of MY series that saves its semester code
+  newweek $LU | sed 's/"weekTotal":15}/"weekTotal":14,"semesterId":"'$1'"}/'
+}
+check "week with an unknown semesterId"            deny PATCH "" "$LT" "$(semweek 29999)"
+check "week with semesterId 20272"                 allow PATCH "" "$LT" "$(semweek 20272)"
+check "change a week's semesterId"                 deny PATCH "sessions/zzRec_new" "$LT" '{"semesterId":"20264"}'
+check "series gets semesterId 20272"               allow PATCH "sessionSeries/zzRec_ser" "$LT" '{"semesterId":"20272"}'
+check "series semesterId changed"                  deny PATCH "sessionSeries/zzRec_ser" "$LT" '{"semesterId":"20264"}'
 
 echo "----"; echo "$pass passed, $fail failed"
 [ "$fail" = 0 ]

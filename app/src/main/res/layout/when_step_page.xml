@@ -114,7 +114,7 @@
                 app:singleSelection="true" />
         </HorizontalScrollView>
 
-        <!-- Repeat weekly: the lecturer picks the weeks (no university calendar) -->
+        <!-- Repeat weekly: the weeks follow the UiTM semester calendar (seed node semesters) -->
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/switch_repeat"
             android:layout_width="match_parent"
@@ -131,26 +131,21 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <LinearLayout
+            <!-- "Semester: September 2026 - February 2027", or "Semester dates not set" -->
+            <TextView
+                android:id="@+id/txt_repeat_semester"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:textAppearance="@style/TextAppearance.Attendra.Body.Muted" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/repeat_week_count"
-                    android:textAppearance="@style/TextAppearance.Attendra.Body.Muted" />
-
-                <Spinner
-                    android:id="@+id/spinner_weeks"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:contentDescription="@string/repeat_week_count" />
-            </LinearLayout>
+            <!-- "Weeks 1-10 have passed" (past weeks are not shown as rows) -->
+            <TextView
+                android:id="@+id/txt_weeks_passed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textAppearance="@style/TextAppearance.Attendra.Body.Muted"
+                android:visibility="gone" />
 
             <TextView
                 android:layout_width="match_parent"

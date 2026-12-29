@@ -81,6 +81,13 @@ public class StudentHomeFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = StudentHomePageBinding.inflate(inflater, container, false);
+        // Swipe down to load the latest data again
+        ScreenHelper.Refresh.setUp(binding.swipeRefresh, new Runnable() {
+            @Override
+            public void run() {
+                reload();
+            }
+        });
         return binding.getRoot();
     }
 
@@ -120,6 +127,11 @@ public class StudentHomeFragment extends Fragment {
     @Override
     public void onStart() {
         super.onStart();
+        startLoading();
+    }
+
+    /** Starts the listeners that load this page's data. Also used by swipe down to refresh. */
+    private void startLoading() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) return;
         String uid = user.getUid();
@@ -161,6 +173,9 @@ public class StudentHomeFragment extends Fragment {
             public void onSessions(Map<String, Session> all, boolean ready) {
                 mySessions = all;
                 render();
+                if (ready && binding != null) {
+                    ScreenHelper.Refresh.done(binding.swipeRefresh);
+                }
             }
 
             @Override
@@ -248,6 +263,9 @@ public class StudentHomeFragment extends Fragment {
                 myAttendance = map;
                 lookUpCourses(map.keySet());
                 render();
+                if (watchedGroup == null && binding != null) {
+                    ScreenHelper.Refresh.done(binding.swipeRefresh); // No group: no sessions to wait for
+                }
             }
 
             @Override
@@ -262,6 +280,11 @@ public class StudentHomeFragment extends Fragment {
     @Override
     public void onStop() {
         super.onStop();
+        stopLoading();
+    }
+
+    /** Stops the listeners started by startLoading(). */
+    private void stopLoading() {
         subs.clear();
         if (watcher != null) {
             watcher.stop();
@@ -269,6 +292,12 @@ public class StudentHomeFragment extends Fragment {
         handler.removeCallbacks(tick);
         myAttendance = null;
         watchedGroup = null;
+    }
+
+    /** Loads the page again: stops the listeners and starts them again (no second listener). */
+    private void reload() {
+        stopLoading();
+        startLoading();
     }
 
     /** Reads sessions/{sid}/courseId once for each attended session we don't know yet. */
@@ -486,6 +515,7 @@ public class StudentHomeFragment extends Fragment {
     /** Shows an error message. */
     private void showError(String message) {
         if (binding != null) {
+            ScreenHelper.Refresh.done(binding.swipeRefresh);
             Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
         }
     }

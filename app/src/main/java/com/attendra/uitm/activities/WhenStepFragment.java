@@ -7,8 +7,6 @@ import android.text.format.DateFormat;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.CompoundButton;
 
 import androidx.annotation.NonNull;
@@ -18,6 +16,7 @@ import com.attendra.uitm.R;
 import com.attendra.uitm.databinding.ItemWeekRowBinding;
 import com.attendra.uitm.databinding.WhenStepPageBinding;
 import com.attendra.uitm.helpers.DateHelper;
+import com.attendra.uitm.model.Semester;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.datepicker.CalendarConstraints;
@@ -28,10 +27,8 @@ import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
 
@@ -97,7 +94,7 @@ public class WhenStepFragment extends BaseStepFragment {
 
     // ---------------------------------------------------------------- repeat weekly
 
-    /** The "Repeat weekly" switch and the "Number of weeks" spinner. */
+    /** The "Repeat weekly" switch. The number of weeks comes from the semester calendar. */
     private void setUpRepeat() {
         // SECTION 1: the switch
         binding.switchRepeat.setSaveEnabled(false); // The ViewModel keeps the choice
@@ -109,34 +106,12 @@ public class WhenStepFragment extends BaseStepFragment {
                 render();
             }
         });
-
-        // SECTION 2: the spinner, 1 ... 20 weeks (default 14)
-        List<String> labels = new ArrayList<>();
-        for (int n = DateHelper.RecurringWeeks.MIN_WEEKS; n <= DateHelper.RecurringWeeks.MAX_WEEKS; n++) {
-            labels.add(String.valueOf(n));
-        }
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(),
-                android.R.layout.simple_spinner_item, labels);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        binding.spinnerWeeks.setSaveEnabled(false);
-        binding.spinnerWeeks.setAdapter(adapter);
-        binding.spinnerWeeks.setSelection(vm().weekCount - DateHelper.RecurringWeeks.MIN_WEEKS);
-        binding.spinnerWeeks.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View v, int position, long id) {
-                int count = position + DateHelper.RecurringWeeks.MIN_WEEKS;
-                if (count == vm().weekCount) return; // Called once when the page opens
-                vm().weekCount = count;
-                render();
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-            }
-        });
     }
 
-    /** One row per week: [x] Week 1   Mon 12 Oct 2026   10:00 AM - 12:00 PM   [Edit]. */
+    /**
+     * The semester line, "Weeks 1-10 have passed", then one row per future week:
+     * [x] Week 12   Mon 14 Dec 2026   10:00 PM - 11:00 PM   [Edit], or a grey break row.
+     */
     private void renderRepeat() {
         CreateSessionViewModel vm = vm();
         if (!vm.repeatWeekly) {
@@ -144,14 +119,53 @@ public class WhenStepFragment extends BaseStepFragment {
             binding.groupRepeat.setVisibility(View.GONE);
             return;
         }
-        binding.layoutDate.setHint(R.string.repeat_week1_date);
         binding.groupRepeat.setVisibility(View.VISIBLE);
 
-        // SECTION 1: draw the rows (render() rebuilt them; ticks and edits are kept)
+        // SECTION 1: which semester, and how many weeks have passed
+        Semester sem = vm.semester();
+        if (sem != null) {
+            binding.layoutDate.setHint(R.string.repeat_first_date);
+            binding.txtRepeatSemester.setText(getString(R.string.repeat_semester, sem.label));
+        } else {
+            // No semester dates: the old list (Week 1 = the chosen date, 14 weeks)
+            binding.layoutDate.setHint(R.string.repeat_week1_date);
+            binding.txtRepeatSemester.setText(R.string.repeat_semester_not_set);
+        }
+        if (vm.lastPassedWeek == 1) {
+            binding.txtWeeksPassed.setVisibility(View.VISIBLE);
+            binding.txtWeeksPassed.setText(R.string.repeat_passed_one);
+        } else if (vm.lastPassedWeek > 1) {
+            binding.txtWeeksPassed.setVisibility(View.VISIBLE);
+            binding.txtWeeksPassed.setText(getString(R.string.repeat_passed_many, vm.lastPassedWeek));
+        } else {
+            binding.txtWeeksPassed.setVisibility(View.GONE);
+        }
+
+        // SECTION 2: draw the rows (render() rebuilt them; ticks and edits are kept)
         binding.listWeeks.removeAllViews();
         for (DateHelper.RecurringWeeks.Week week : vm.weeks) {
             ItemWeekRowBinding row = ItemWeekRowBinding.inflate(getLayoutInflater(),
                     binding.listWeeks, false);
+
+            if (week.isBreak) {
+                // STEP 0: a break week: grey, no number, can't be ticked or edited
+                String label = week.breakLabel;
+                if (label == null || label.isEmpty()) {
+                    label = getString(R.string.repeat_break_default);
+                }
+                // "Mid-semester break - no class" with the date on the line below
+                String day = new SimpleDateFormat("EEE d MMM yyyy", Locale.ENGLISH)
+                        .format(new Date(week.start));
+                row.weekCheck.setText(getString(R.string.repeat_break_row, label) + "\n" + day);
+                row.weekCheck.setSaveEnabled(false);
+                row.weekCheck.setChecked(false);
+                row.weekCheck.setEnabled(false);
+                row.weekWhen.setVisibility(View.GONE);
+                row.weekEdit.setVisibility(View.GONE);
+                row.getRoot().setAlpha(0.5f);
+                binding.listWeeks.addView(row.getRoot());
+                continue;
+            }
 
             // STEP 1: the tick. Untick = no class that week, but the number stays.
             row.weekCheck.setText(getString(R.string.repeat_week, week.weekNo));
@@ -211,7 +225,9 @@ public class WhenStepFragment extends BaseStepFragment {
     /** "13 sessions will be created: Week 1, 2, ... (Week 8 skipped)". */
     private void renderSummary() {
         CreateSessionViewModel vm = vm();
-        if (vm.tickedWeeks().isEmpty()) {
+        if (vm.weeks.isEmpty()) {
+            binding.txtRepeatSummary.setText(R.string.repeat_no_weeks_left);
+        } else if (vm.tickedWeeks().isEmpty()) {
             binding.txtRepeatSummary.setText(R.string.repeat_too_few);
         } else {
             binding.txtRepeatSummary.setText(ReviewStepFragment.repeatText(requireContext(),
@@ -304,7 +320,7 @@ public class WhenStepFragment extends BaseStepFragment {
     private void render() {
         if (binding == null) return;
         CreateSessionViewModel vm = vm();
-        vm.refreshWeeks(); // Week 1 date, times or number of weeks may have changed
+        vm.refreshWeeks(); // The date, the times or the time now may have changed
         binding.inputDate.setText(new SimpleDateFormat("EEE, d MMM yyyy", Locale.ENGLISH)
                 .format(new Date(vm.day)));
         binding.inputStart.setText(DateHelper.Formats.time(vm.startTime()));

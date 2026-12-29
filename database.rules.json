@@ -7,6 +7,7 @@
     "courses": { ".read": "auth != null", ".write": false },
     "buildings": { ".read": "auth != null", ".write": false },
     "venues": { ".read": "auth != null", ".write": false },
+    "semesters": { ".read": "auth != null", ".write": false },
 
     "roles": {
       "$uid": {
@@ -217,6 +218,7 @@
         "seriesId": { ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val()) && newData.parent().parent().parent().child('sessionSeries/' + newData.val() + '/lecturerUid').val() === newData.parent().child('lecturerUid').val()" },
         "weekNo": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20 && newData.parent().child('seriesId').exists()" },
         "weekTotal": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20 && newData.parent().child('seriesId').exists()" },
+        "semesterId": { ".validate": "newData.isString() && root.child('semesters/' + newData.val()).exists() && newData.parent().child('seriesId').exists() && (!data.exists() || newData.val() === data.val())" },
         "isTest": { ".validate": "newData.val() === true && root.child('lecturers/' + auth.uid + '/isTest').val() === true && (!data.exists() || newData.val() === data.val())" },
         "$other": { ".validate": false }
       }
@@ -238,6 +240,7 @@
         "lateAfter": { ".validate": "newData.isNumber()" },
         "weeks": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20" },
         "skippedWeeks": { "$week": { ".validate": "newData.val() === true" } },
+        "semesterId": { ".validate": "newData.isString() && root.child('semesters/' + newData.val()).exists() && (!data.exists() || newData.val() === data.val())" },
         "createdAt": { ".validate": "newData.val() === data.val() || newData.val() === now" },
         "$other": { ".validate": false }
       }

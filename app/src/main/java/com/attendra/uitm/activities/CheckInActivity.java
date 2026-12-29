@@ -655,6 +655,7 @@ public class CheckInActivity extends BaseActivity {
         }
 
         // 8. Our own point-in-circle check (no GeofencingClient).
+        // Idea: GeoFenceAttendance, check-in only inside a radius using Location.distanceBetween (idea only, no code copied) - https://github.com/mhasancse15/GeoFenceAttendance
         float[] result = new float[1];
         // Based on: Android API reference Location.distanceBetween - https://developer.android.com/reference/android/location/Location
         Location.distanceBetween(lat, lng, s.lat, s.lng, result);

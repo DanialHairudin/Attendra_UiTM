@@ -11,6 +11,7 @@ javamail = "1.6.7"
 firebaseBom = "34.19.0"
 osmdroid = "6.1.20"
 playServicesLocation = "21.4.0"
+swiperefreshlayout = "1.1.0"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -27,6 +28,7 @@ android-mail = { group = "com.sun.mail", name = "android-mail", version.ref = "j
 android-activation = { group = "com.sun.mail", name = "android-activation", version.ref = "javamail" }
 osmdroid-android = { group = "org.osmdroid", name = "osmdroid-android", version.ref = "osmdroid" }
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
+swiperefreshlayout = { group = "androidx.swiperefreshlayout", name = "swiperefreshlayout", version.ref = "swiperefreshlayout" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

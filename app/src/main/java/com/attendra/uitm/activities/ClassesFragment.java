@@ -59,6 +59,13 @@ public class ClassesFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = ClassesPageBinding.inflate(inflater, container, false);
+        // Swipe down to load the latest data again
+        ScreenHelper.Refresh.setUp(binding.swipeRefresh, new Runnable() {
+            @Override
+            public void run() {
+                reload();
+            }
+        });
         ScreenHelper.Ui.setEmpty(binding.emptyClasses, R.drawable.ic_book,
                 R.string.empty_classes_title, R.string.empty_classes_body);
         ScreenHelper.Ui.setEmpty(binding.emptyClubs, R.drawable.ic_star,
@@ -84,6 +91,11 @@ public class ClassesFragment extends Fragment {
     @Override
     public void onStart() {
         super.onStart();
+        startLoading();
+    }
+
+    /** Starts the listeners that load this page's data. Also used by swipe down to refresh. */
+    private void startLoading() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) return;
         String uid = user.getUid();
@@ -109,6 +121,9 @@ public class ClassesFragment extends Fragment {
                     watchCount("studentsByGroup/", a.groupId, groupCounts);
                 }
                 render();
+                if (binding != null) {
+                    ScreenHelper.Refresh.done(binding.swipeRefresh);
+                }
             }
 
             @Override
@@ -142,12 +157,23 @@ public class ClassesFragment extends Fragment {
     @Override
     public void onStop() {
         super.onStop();
+        stopLoading();
+    }
+
+    /** Stops the listeners started by startLoading(). */
+    private void stopLoading() {
         subs.clear();
         countHandles.clear();
         groupCounts.clear();
         clubCounts.clear();
         assignments = null;
         clubIds = null;
+    }
+
+    /** Loads the page again: stops the listeners and starts them again (no second listener). */
+    private void reload() {
+        stopLoading();
+        startLoading();
     }
 
     /** Live count of the children of {prefix}{id}, e.g. studentsByGroup/CDCS2405A. */
@@ -377,6 +403,7 @@ public class ClassesFragment extends Fragment {
     /** Shows an error message. */
     private void showError(String message) {
         if (binding != null) {
+            ScreenHelper.Refresh.done(binding.swipeRefresh);
             Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
         }
     }

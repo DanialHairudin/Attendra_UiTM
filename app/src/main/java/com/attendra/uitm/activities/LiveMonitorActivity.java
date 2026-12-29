@@ -70,7 +70,7 @@ public class LiveMonitorActivity extends BaseActivity {
     private boolean seedReady;
     private boolean busy;
     private String filter = FILTER_ALL;
-    /** Read-only check-in map under the tiles (step M4). */
+    /** Read-only check-in map under the tiles. */
     private MapHelper.LiveCheckInMap liveMap;
     /** What the map last drew, so it is only redrawn when something changed. */
     private String drawnVenue;
@@ -92,6 +92,13 @@ public class LiveMonitorActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         binding = LiveMonitorPageBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        // Swipe down to load the latest data again
+        ScreenHelper.Refresh.setUp(binding.swipeRefresh, new Runnable() {
+            @Override
+            public void run() {
+                reload();
+            }
+        });
         padForSystemBars(binding.liveRoot);
 
         sessionId = getIntent().getStringExtra(EXTRA_SESSION);
@@ -163,10 +170,14 @@ public class LiveMonitorActivity extends BaseActivity {
             @Override
             public void onChanged() {
                 render();
+                if (watcher.ready()) {
+                    ScreenHelper.Refresh.done(binding.swipeRefresh);
+                }
             }
 
             @Override
             public void onError(String message) {
+                ScreenHelper.Refresh.done(binding.swipeRefresh);
                 showMessage(message);
             }
         });
@@ -175,6 +186,11 @@ public class LiveMonitorActivity extends BaseActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        startLoading();
+    }
+
+    /** Starts the listeners that load this page's data. Also used by swipe down to refresh. */
+    private void startLoading() {
         ClassHelper.SeedCache.load(new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
@@ -194,8 +210,19 @@ public class LiveMonitorActivity extends BaseActivity {
     @Override
     protected void onStop() {
         super.onStop();
+        stopLoading();
+    }
+
+    /** Stops the listeners started by startLoading(). */
+    private void stopLoading() {
         watcher.stop();
         handler.removeCallbacks(tick);
+    }
+
+    /** Loads the page again: stops the listeners and starts them again (no second listener). */
+    private void reload() {
+        stopLoading();
+        startLoading();
     }
 
     @Override
@@ -345,7 +372,7 @@ public class LiveMonitorActivity extends BaseActivity {
     }
 
     /**
-     * Check-in map (step M4): the venue circle, and one dot per student where they checked in
+     * Check-in map: the venue circle, and one dot per student where they checked in
      * (green present, orange late, red rejected).
      */
     private void renderMap(Session s) {

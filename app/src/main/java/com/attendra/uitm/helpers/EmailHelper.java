@@ -58,7 +58,7 @@ public class EmailHelper {
                                      Callback<Void> callback) {
         if (BuildConfig.USE_EMULATORS) {
             // Debug emulator mode: demo addresses must never get real mail; read the code from logcat.
-            Log.i(TAG, "Emulator mode, email not sent. Code for " + toEmail + ": " + code);
+            Log.i(TAG, "Emulator mode, email not sent. Code: " + code);
             MAIN.post(new Runnable() {
                 @Override
                 public void run() {
@@ -96,6 +96,7 @@ public class EmailHelper {
 
     /** The connection settings for the Gmail server. */
     // Based on: JavaMail FAQ (Session.getInstance + SMTP with STARTTLS) - https://javaee.github.io/javamail/FAQ
+    // Idea: JavaMail-API-Android, sending email with a Gmail account from an Android app (idea only, no code copied) - https://github.com/brandonjenniges/JavaMail-API-Android
     private Session session() {
         Properties props = new Properties();
         props.put("mail.smtp.host", HOST);

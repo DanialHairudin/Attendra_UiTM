@@ -97,6 +97,13 @@ public class SemesterSummaryActivity extends BaseActivity {
         }
         binding = SemesterSummaryPageBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        // Swipe down to load the latest data again
+        ScreenHelper.Refresh.setUp(binding.swipeRefresh, new Runnable() {
+            @Override
+            public void run() {
+                loadSeed();
+            }
+        });
         padForSystemBars(binding.summaryRoot);
 
         courseId = getIntent().getStringExtra(EXTRA_COURSE);
@@ -243,6 +250,7 @@ public class SemesterSummaryActivity extends BaseActivity {
         });
         loaded = true;
         render();
+        ScreenHelper.Refresh.done(binding.swipeRefresh);
     }
 
     // ------------------------------------------------------------- list
@@ -361,6 +369,7 @@ public class SemesterSummaryActivity extends BaseActivity {
     /** Shows an error message. */
     private void showError(String message) {
         if (isFinishing()) return;
+        ScreenHelper.Refresh.done(binding.swipeRefresh);
         Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
     }
 }

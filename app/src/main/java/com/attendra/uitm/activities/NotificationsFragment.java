@@ -65,6 +65,13 @@ public class NotificationsFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = NotificationsPageBinding.inflate(inflater, container, false);
+        // Swipe down to load the latest data again
+        ScreenHelper.Refresh.setUp(binding.swipeRefresh, new Runnable() {
+            @Override
+            public void run() {
+                reload();
+            }
+        });
         ScreenHelper.Ui.setEmpty(binding.emptyNotifications, R.drawable.ic_bell,
                 R.string.empty_notifications_title, R.string.empty_notifications_body);
         binding.btnMarkAll.setOnClickListener(new View.OnClickListener() {
@@ -79,6 +86,11 @@ public class NotificationsFragment extends Fragment {
     @Override
     public void onStart() {
         super.onStart();
+        startLoading();
+    }
+
+    /** Starts the listeners that load this page's data. Also used by swipe down to refresh. */
+    private void startLoading() {
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null) return;
         watchNotifications(uid);
@@ -126,6 +138,9 @@ public class NotificationsFragment extends Fragment {
                     items = list;
                 }
                 render();
+                if (binding != null) {
+                    ScreenHelper.Refresh.done(binding.swipeRefresh);
+                }
             }
 
             @Override
@@ -169,8 +184,19 @@ public class NotificationsFragment extends Fragment {
     @Override
     public void onStop() {
         super.onStop();
+        stopLoading();
+    }
+
+    /** Stops the listeners started by startLoading(). */
+    private void stopLoading() {
         subs.clear();
         items = null;
+    }
+
+    /** Loads the page again: stops the listeners and starts them again (no second listener). */
+    private void reload() {
+        stopLoading();
+        startLoading();
     }
 
     /** Draws the list again. */
@@ -429,6 +455,7 @@ public class NotificationsFragment extends Fragment {
     /** Shows an error message. */
     private void showError(String message) {
         if (binding != null) {
+            ScreenHelper.Refresh.done(binding.swipeRefresh);
             Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
         }
     }

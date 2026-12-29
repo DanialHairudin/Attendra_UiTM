@@ -24,6 +24,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentManager;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.attendra.uitm.R;
 import com.attendra.uitm.activities.LecturerMainActivity;
 import com.attendra.uitm.activities.PhoneCheckActivity;
@@ -45,6 +46,7 @@ import com.google.android.material.datepicker.DateValidatorPointForward;
 import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.datepicker.MaterialPickerOnPositiveButtonClickListener;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
 import java.util.Calendar;
@@ -52,7 +54,7 @@ import java.util.List;
 import java.util.TimeZone;
 
 /**
- * Small pieces shared by the screens: list cards and dialogs (Ui), student rows and chips (AttendeeText), session texts (SessionText), swipe to dismiss (SwipeToDismiss), the location permission (LocationPermission), dropdown menus (DropdownAdapter), going to the right home screen (HomeRouter), session type names (SessionTypes), editing one week's time (WeekTimePicker) and the delete-session dialog (DeleteSessionDialog).
+ * Small pieces shared by the screens: list cards and dialogs (Ui), student rows and chips (AttendeeText), session texts (SessionText), swipe to dismiss (SwipeToDismiss), the location permission (LocationPermission), dropdown menus (DropdownAdapter), going to the right home screen (HomeRouter), session type names (SessionTypes), editing one week's time (WeekTimePicker), the delete-session dialog (DeleteSessionDialog) and swipe down to refresh (Refresh).
  */
 public final class ScreenHelper {
 
@@ -757,6 +759,63 @@ public final class ScreenHelper {
                     })
                     .setNegativeButton(R.string.cancel, null)
                     .show();
+        }
+    }
+
+    // ============================================================
+    // SECTION: Refresh (swipe down to refresh)
+    // ============================================================
+
+    /**
+     * Swipe down to refresh: the normal Android refresh circle at the top of a page. The page gives
+     * its own load method; this class only shows and hides the circle.
+     */
+    // Based on: Android docs "Add the swipe-to-refresh interface" (SwipeRefreshLayout + OnRefreshListener + setRefreshing(false)) - https://developer.android.com/develop/ui/views/touch-and-input/swipe/add-swipe-interface
+    // Idea: Android sample SwipeRefreshLayoutBasic (idea only, no code copied) - https://github.com/android/views-widgets-samples/tree/main/SwipeRefreshLayoutBasic
+    public static final class Refresh {
+
+        /** Stop the circle after 10 seconds if Firebase does not answer. */
+        public static final long TIMEOUT_MS = 10_000;
+
+        private Refresh() {
+        }
+
+        /**
+         * Sets up one page: the circle uses the app's main colour, and swiping down calls
+         * {@code reload} (the page's normal load method).
+         */
+        public static void setUp(SwipeRefreshLayout swipe, Runnable reload) {
+            swipe.setColorSchemeColors(ContextCompat.getColor(swipe.getContext(), R.color.gold));
+            // STEP 1: if Firebase does not answer in 10 s, stop the circle and show a message
+            Runnable timeout = new Runnable() {
+                @Override
+                public void run() {
+                    if (swipe.isRefreshing()) {
+                        swipe.setRefreshing(false);
+                        Snackbar.make(swipe, R.string.error_network, Snackbar.LENGTH_LONG).show();
+                    }
+                }
+            };
+            swipe.setTag(R.id.refresh_timeout, timeout);
+            // STEP 2: the user let go: load the page again
+            swipe.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
+                @Override
+                public void onRefresh() {
+                    swipe.removeCallbacks(timeout);
+                    swipe.postDelayed(timeout, TIMEOUT_MS);
+                    reload.run();
+                }
+            });
+        }
+
+        /** Hides the circle. Call it when the data has loaded or failed. */
+        public static void done(@Nullable SwipeRefreshLayout swipe) {
+            if (swipe == null || !swipe.isRefreshing()) return;
+            Object timeout = swipe.getTag(R.id.refresh_timeout);
+            if (timeout instanceof Runnable) {
+                swipe.removeCallbacks((Runnable) timeout);
+            }
+            swipe.setRefreshing(false);
         }
     }
 }

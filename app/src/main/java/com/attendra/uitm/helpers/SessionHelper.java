@@ -117,7 +117,11 @@ public final class SessionHelper {
             // SECTION 1: build the series
             Map<String, Object> updates = new HashMap<>();
             s.seriesId = FirebaseHelper.Db.root().child("sessionSeries").push().getKey();
-            s.weekTotal = weeks.size(); // "Week 9 of 14": unticked weeks keep their number
+            if (s.weekTotal <= 0) {
+                // No semester dates: "Week 9 of 14" counts the rows (unticked weeks keep their number).
+                // With semester dates the caller already set it (the semester's lecture weeks).
+                s.weekTotal = weeks.size();
+            }
             updates.put("sessionSeries/" + s.seriesId, seriesValues(s, weeks));
     
             // SECTION 2: one normal session per ticked week, with that week's own date and time.
@@ -172,7 +176,10 @@ public final class SessionHelper {
             series.put("startTime", s.start);
             series.put("endTime", s.end);
             series.put("lateAfter", s.lateAfter);
-            series.put("weeks", weeks.size());
+            series.put("weeks", s.weekTotal);
+            if (s.semesterId != null) {
+                series.put("semesterId", s.semesterId);
+            }
             series.put("skippedWeeks", skipped);
             series.put("createdAt", ServerValue.TIMESTAMP);
             return series;
@@ -558,6 +565,9 @@ public final class SessionHelper {
                 session.put("seriesId", s.seriesId);
                 session.put("weekNo", s.weekNo);
                 session.put("weekTotal", s.weekTotal);
+                if (s.semesterId != null) {
+                    session.put("semesterId", s.semesterId);
+                }
             }
             return session;
         }

@@ -86,6 +86,13 @@ public class HistoryFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = HistoryPageBinding.inflate(inflater, container, false);
+        // Swipe down to load the latest data again
+        ScreenHelper.Refresh.setUp(binding.swipeRefresh, new Runnable() {
+            @Override
+            public void run() {
+                reload();
+            }
+        });
         return binding.getRoot();
     }
 
@@ -121,6 +128,11 @@ public class HistoryFragment extends Fragment {
     @Override
     public void onStart() {
         super.onStart();
+        startLoading();
+    }
+
+    /** Starts the listeners that load this page's data. Also used by swipe down to refresh. */
+    private void startLoading() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) return;
         ClassHelper.SeedCache.load(new Callback<Void>() {
@@ -144,6 +156,9 @@ public class HistoryFragment extends Fragment {
                 sessionsReady = ready;
                 render();
                 closeOverdue();
+                if (ready && binding != null) {
+                    ScreenHelper.Refresh.done(binding.swipeRefresh);
+                }
             }
 
             @Override
@@ -158,9 +173,20 @@ public class HistoryFragment extends Fragment {
     @Override
     public void onStop() {
         super.onStop();
+        stopLoading();
+    }
+
+    /** Stops the listeners started by startLoading(). */
+    private void stopLoading() {
         if (watcher != null) {
             watcher.stop();
         }
+    }
+
+    /** Loads the page again: stops the listeners and starts them again (no second listener). */
+    private void reload() {
+        stopLoading();
+        startLoading();
     }
 
     /** Closes sessions that are past their end time, the same way as Home does. */
@@ -466,6 +492,7 @@ public class HistoryFragment extends Fragment {
     /** Shows an error message. */
     private void showError(String message) {
         if (binding != null) {
+            ScreenHelper.Refresh.done(binding.swipeRefresh);
             Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
         }
     }

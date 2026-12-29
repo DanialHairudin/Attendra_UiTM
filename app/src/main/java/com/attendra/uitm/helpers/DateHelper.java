@@ -1,6 +1,7 @@
 package com.attendra.uitm.helpers;
 
 import androidx.annotation.Nullable;
+import com.attendra.uitm.model.Semester;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -174,6 +175,25 @@ public final class DateHelper {
             return index >= 0 && index < indexOf(Calendar.getInstance());
         }
 
+        /**
+         * The seed code (semesters/{code}) of a saved label:
+         * "September 2026 – February 2027" → "20264", "March–August 2027" → "20272".
+         * A code is returned as it is. Null if the label can't be read.
+         */
+        @Nullable
+        public static String codeOf(@Nullable String semester) {
+            if (semester == null) return null;
+            // STEP 1: already a code, e.g. "20264"
+            if (semester.matches("\\d{5}")) return semester;
+            // STEP 2: the first year in the label, plus 4 (September) or 2 (March)
+            Matcher m = YEAR.matcher(semester);
+            if (!m.find()) return null;
+            if (semester.startsWith("September")) {
+                return m.group(1) + "4";
+            }
+            return m.group(1) + "2";
+        }
+
         // Each session gets a number, so sessions can be compared and counted: year * 2 for
         // March–August, year * 2 + 1 for September–February.
 
@@ -213,35 +233,208 @@ public final class DateHelper {
     // ============================================================
 
     /**
-     * The week list of a "Repeat weekly" session. The LECTURER picks the date of Week 1 and the number
-     * of weeks, unticks weeks with no class and can move one week. There is no university calendar.
+     * The week list of a "Repeat weekly" session. Normally the weeks follow the UiTM semester
+     * calendar (seed node semesters/{code}): Week 1 is the semester's Week 1, a break week has no
+     * number, the list ends at the last lecture week and weeks whose class has ended are hidden.
+     * If the semester dates are not set, the old list is used: Week 1 is the chosen date, 14 weeks.
+     * The lecturer can untick weeks with no class and move one week (Edit).
      * Plain Java (no Android), so the maths can be unit tested.
      */
     // Idea: Google Calendar "Repeat weekly", Moodle Attendance "Repeat the session above as follows" (idea only) - https://github.com/danmarsden/moodle-mod_attendance
+    // Idea: NUSMods academicCalendar.ts, a recess week gets no week number and the numbering carries on after it (idea only, no code copied, MIT) - https://github.com/nusmodifications/nusmods/blob/master/packages/nusmoderator/src/academicCalendar.ts
     public static final class RecurringWeeks {
 
         /** A semester has 14 teaching weeks. */
         public static final int DEFAULT_WEEKS = 14;
         public static final int MIN_WEEKS = 1;
         public static final int MAX_WEEKS = 20;
+        /** Safety stop: no semester is longer than this many calendar weeks. */
+        private static final int MAX_CALENDAR_WEEKS = 30;
 
         /** One row of the list: "[x] Week 3  Mon 26 Oct 2026  10:00 AM - 12:00 PM  [Edit]". */
         public static final class Week {
-            /** 1, 2, 3 ... An unticked week keeps its number (Week 8 unticked, the next is Week 9). */
+            /** UiTM week number 1, 2, 3 ... An unticked week keeps its number. 0 for a break row. */
             public int weekNo;
-            /** False = no class this week (mid-semester break, public holiday ...). */
+            /** False = no class this week (public holiday ...). */
             public boolean ticked = true;
             /** True after [Edit]: this week has its own date and time. */
             public boolean changed;
+            /** True for a break week (grey row, no number, can't be ticked). */
+            public boolean isBreak;
+            /** Break rows only: "Mid-semester break". */
+            public String breakLabel;
             public long start;
             public long end;
+        }
+
+        /** The week list of one semester, and the last week whose class has ended. */
+        public static final class SemesterWeeks {
+            /** The rows to show: future weeks only, break rows included. */
+            public final List<Week> weeks = new ArrayList<>();
+            /** For "Weeks 1-10 have passed": 10. 0 = no week has passed yet. */
+            public int lastPassedWeek;
         }
 
         private RecurringWeeks() {
         }
 
+        // ------------------------------------------------------------ semester calendar
+
         /**
-         * Builds one row per week. Week n starts (n - 1) weeks after Week 1, at the same clock time.
+         * Builds the rows of one semester. The chosen date gives the day of the week (Monday,
+         * Tuesday ...) and the list starts at that date's week. The times give the clock times.
+         * Rows from {@code old} keep their tick, and an edited row keeps its own date and time.
+         */
+        public static SemesterWeeks build(Semester sem, long chosenStart, long chosenEnd, long now,
+                                          List<Week> old) {
+            SemesterWeeks result = new SemesterWeeks();
+            long monday1 = parseDay(sem.week1Monday);
+
+            // STEP 1: the chosen day of the week (Mon = 0 ... Sun = 6) and the clock times
+            long chosenMonday = Formats.startOfWeek(chosenStart);
+            int dayOffset = daysSinceMonday(chosenStart);
+            int startMinute = minuteOfDay(chosenStart);
+            int endMinute = minuteOfDay(chosenEnd);
+            int lectureWeeks = Math.max(MIN_WEEKS, Math.min(MAX_WEEKS, sem.lectureWeeks));
+
+            // STEP 2: walk the calendar weeks until the last lecture week
+            int lectureNo = 0;
+            for (int k = 0; lectureNo < lectureWeeks && k < MAX_CALENDAR_WEEKS; k++) {
+                long monday = addWeeks(monday1, k);
+                long day = addDays(monday, dayOffset);
+                Week w = new Week();
+                w.start = atMinute(day, startMinute);
+                w.end = atMinute(day, endMinute);
+
+                Semester.BreakWeek br = breakOn(sem, monday);
+                if (br != null) {
+                    // STEP 3: a break week has no number and can't be ticked (UiTM numbering)
+                    w.isBreak = true;
+                    w.ticked = false;
+                    w.breakLabel = br.label;
+                } else {
+                    // STEP 4: a lecture week gets the next number
+                    lectureNo++;
+                    w.weekNo = lectureNo;
+                    if (breakOn(sem, day) != null) {
+                        w.ticked = false; // e.g. a Sunday class on the first day of the break
+                    }
+                    // Keep what the lecturer already did to this week
+                    Week before = find(old, lectureNo);
+                    if (before != null) {
+                        w.ticked = before.ticked;
+                        if (before.changed) {
+                            w.changed = true;
+                            w.start = before.start;
+                            w.end = before.end;
+                        }
+                    }
+                }
+
+                // STEP 5: a week whose class has already ended is not shown, only counted as
+                // "passed". A class that is running now is still shown (same as a single session).
+                if (w.end <= now) {
+                    if (!w.isBreak) {
+                        result.lastPassedWeek = w.weekNo;
+                    }
+                    continue;
+                }
+                // STEP 6: weeks before the chosen date's week are not shown either
+                if (monday < chosenMonday) continue;
+                result.weeks.add(w);
+            }
+            return result;
+        }
+
+        /** True if this semester's dates can be used (Week 1 Monday is a date, weeks >= 1). */
+        public static boolean isUsable(@Nullable Semester sem) {
+            return sem != null && parseDay(sem.week1Monday) > 0 && sem.lectureWeeks >= MIN_WEEKS;
+        }
+
+        /** True if {@code time} is between Week 1 Monday and the end of the last lecture week. */
+        public static boolean contains(Semester sem, long time) {
+            if (!isUsable(sem)) return false;
+            long first = parseDay(sem.week1Monday);
+            // STEP 1: count calendar weeks (breaks included) until the last lecture week
+            int lectureNo = 0;
+            int k = 0;
+            while (lectureNo < sem.lectureWeeks && k < MAX_CALENDAR_WEEKS) {
+                if (breakOn(sem, addWeeks(first, k)) == null) {
+                    lectureNo++;
+                }
+                k++;
+            }
+            // STEP 2: the semester ends on the Monday after that week
+            return time >= first && time < addWeeks(first, k);
+        }
+
+        /** The break that contains this day, or null. */
+        @Nullable
+        private static Semester.BreakWeek breakOn(Semester sem, long day) {
+            if (sem.breakWeeks == null) return null;
+            long midnight = Formats.startOfDay(day);
+            for (Semester.BreakWeek br : sem.breakWeeks) {
+                long from = parseDay(br.start);
+                long to = parseDay(br.end);
+                if (from > 0 && to > 0 && midnight >= from && midnight <= to) {
+                    return br;
+                }
+            }
+            return null;
+        }
+
+        /** "2026-09-28" to midnight of that day (phone time), or -1 if it can't be read. */
+        public static long parseDay(@Nullable String text) {
+            if (text == null) return -1;
+            String[] parts = text.trim().split("-");
+            if (parts.length != 3) return -1;
+            try {
+                Calendar c = Calendar.getInstance();
+                c.clear();
+                c.set(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]) - 1,
+                        Integer.parseInt(parts[2]));
+                return c.getTimeInMillis();
+            } catch (NumberFormatException e) {
+                return -1;
+            }
+        }
+
+        /** Mon = 0, Tue = 1 ... Sun = 6. */
+        private static int daysSinceMonday(long time) {
+            Calendar c = Calendar.getInstance();
+            c.setTimeInMillis(time);
+            return (c.get(Calendar.DAY_OF_WEEK) + 5) % 7;
+        }
+
+        /** Minutes after midnight, e.g. 10:30 AM = 630. */
+        private static int minuteOfDay(long time) {
+            Calendar c = Calendar.getInstance();
+            c.setTimeInMillis(time);
+            return c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE);
+        }
+
+        /** The same day at this clock time. */
+        private static long atMinute(long day, int minute) {
+            Calendar c = Calendar.getInstance();
+            c.setTimeInMillis(Formats.startOfDay(day));
+            c.set(Calendar.HOUR_OF_DAY, minute / 60);
+            c.set(Calendar.MINUTE, minute % 60);
+            return c.getTimeInMillis();
+        }
+
+        /** {@code days} days later, same clock time. */
+        private static long addDays(long time, int days) {
+            Calendar c = Calendar.getInstance();
+            c.setTimeInMillis(time);
+            c.add(Calendar.DAY_OF_YEAR, days);
+            return c.getTimeInMillis();
+        }
+
+        // ------------------------------------------------------------ no semester dates
+
+        /**
+         * Used only when the semester dates are not set. Builds one row per week. Week n starts
+         * (n - 1) weeks after Week 1, at the same clock time.
          * Rows from {@code old} keep their tick, and an edited row keeps its own date and time.
          */
         public static List<Week> build(long firstStart, long firstEnd, int count, List<Week> old) {
@@ -290,22 +483,22 @@ public final class DateHelper {
             w.changed = true;
         }
 
-        /** The ticked weeks only (one session each). */
+        /** The ticked weeks only (one session each). Break rows are never ticked. */
         public static List<Week> ticked(List<Week> weeks) {
             List<Week> list = new ArrayList<>();
             for (Week w : weeks) {
-                if (w.ticked) {
+                if (w.ticked && !w.isBreak) {
                     list.add(w);
                 }
             }
             return list;
         }
 
-        /** The numbers of the unticked weeks, e.g. [8]. */
+        /** The numbers of the unticked weeks, e.g. [8]. Break rows have no number, so not here. */
         public static List<Integer> skipped(List<Week> weeks) {
             List<Integer> list = new ArrayList<>();
             for (Week w : weeks) {
-                if (!w.ticked) {
+                if (!w.ticked && !w.isBreak) {
                     list.add(w.weekNo);
                 }
             }

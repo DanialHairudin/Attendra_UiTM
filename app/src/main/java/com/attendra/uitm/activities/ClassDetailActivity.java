@@ -76,6 +76,13 @@ public class ClassDetailActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         binding = ClassDetailPageBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        // Swipe down to load the latest data again
+        ScreenHelper.Refresh.setUp(binding.swipeRefresh, new Runnable() {
+            @Override
+            public void run() {
+                reload();
+            }
+        });
         padForSystemBars(binding.detailRoot);
 
         courseId = getIntent().getStringExtra(EXTRA_COURSE);
@@ -96,6 +103,11 @@ public class ClassDetailActivity extends BaseActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        startLoading();
+    }
+
+    /** Starts the listeners that load this page's data. Also used by swipe down to refresh. */
+    private void startLoading() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
             ScreenHelper.HomeRouter.openSplash(this);
@@ -133,6 +145,9 @@ public class ClassDetailActivity extends BaseActivity {
                 sessions = all;
                 sessionsReady = ready;
                 render();
+                if (ready) {
+                    ScreenHelper.Refresh.done(binding.swipeRefresh);
+                }
             }
 
             @Override
@@ -179,6 +194,11 @@ public class ClassDetailActivity extends BaseActivity {
     @Override
     protected void onStop() {
         super.onStop();
+        stopLoading();
+    }
+
+    /** Stops the listeners started by startLoading(). */
+    private void stopLoading() {
         subs.clear();
         studentHandles.clear();
         roster.clear();
@@ -186,6 +206,12 @@ public class ClassDetailActivity extends BaseActivity {
         if (watcher != null) {
             watcher.stop();
         }
+    }
+
+    /** Loads the page again: stops the listeners and starts them again (no second listener). */
+    private void reload() {
+        stopLoading();
+        startLoading();
     }
 
     /** Listens to students/{uid} for each student in the group. */
@@ -355,6 +381,7 @@ public class ClassDetailActivity extends BaseActivity {
     /** Shows an error message. */
     private void showError(String message) {
         if (binding != null) {
+            ScreenHelper.Refresh.done(binding.swipeRefresh);
             Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
         }
     }

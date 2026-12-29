@@ -10,7 +10,10 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.List;
 
-/** The week list maths of "Repeat weekly": Week 1 date + N weeks, skipped weeks, one edited week. */
+/**
+ * The fallback week list of "Repeat weekly", used only when the semester dates are not set:
+ * Week 1 date + N weeks, skipped weeks, one edited week. (Semester weeks: RecurringWeeksUiTMTest.)
+ */
 public class RecurringWeeksTest {
 
     /** Mon 12 Oct 2026 at hour:minute (local time). */

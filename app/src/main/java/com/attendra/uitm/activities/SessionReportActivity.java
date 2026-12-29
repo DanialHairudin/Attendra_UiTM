@@ -77,6 +77,13 @@ public class SessionReportActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         binding = SessionReportPageBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        // Swipe down to load the latest data again
+        ScreenHelper.Refresh.setUp(binding.swipeRefresh, new Runnable() {
+            @Override
+            public void run() {
+                reload();
+            }
+        });
         padForSystemBars(binding.reportRoot);
 
         binding.btnBack.setOnClickListener(new View.OnClickListener() {
@@ -114,10 +121,14 @@ public class SessionReportActivity extends BaseActivity {
                     @Override
                     public void onChanged() {
                         render();
+                        if (watcher.ready()) {
+                            ScreenHelper.Refresh.done(binding.swipeRefresh);
+                        }
                     }
 
                     @Override
                     public void onError(String message) {
+                        ScreenHelper.Refresh.done(binding.swipeRefresh);
                         if (deleting) return;
                         Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
                     }
@@ -195,6 +206,11 @@ public class SessionReportActivity extends BaseActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        startLoading();
+    }
+
+    /** Starts the listeners that load this page's data. Also used by swipe down to refresh. */
+    private void startLoading() {
         ClassHelper.SeedCache.load(new Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
@@ -213,7 +229,18 @@ public class SessionReportActivity extends BaseActivity {
     @Override
     protected void onStop() {
         super.onStop();
+        stopLoading();
+    }
+
+    /** Stops the listeners started by startLoading(). */
+    private void stopLoading() {
         watcher.stop();
+    }
+
+    /** Loads the page again: stops the listeners and starts them again (no second listener). */
+    private void reload() {
+        stopLoading();
+        startLoading();
     }
 
     /** Draws the whole page again. */

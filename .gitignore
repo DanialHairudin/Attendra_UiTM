@@ -26,3 +26,7 @@ ui-debug.log
 # Report screenshots and code excerpts (local only)
 report_assets/
 report_assets.zip
+
+# Firebase service account keys (never commit)
+*-firebase-adminsdk-*.json
+serviceAccount*.json

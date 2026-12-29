@@ -68,6 +68,7 @@ public class PhoneCheckActivity extends BaseActivity {
      * The phone ID as a SHA-256 hex text (64 characters). ANDROID_ID itself is never saved.
      */
     // Based on: Android API reference Settings.Secure.ANDROID_ID - https://developer.android.com/reference/android/provider/Settings.Secure#ANDROID_ID
+    // Idea: Crowd-Attendance, the phone ID is saved on first login and the account is locked to that phone (idea only, no code copied) - https://github.com/SupunUdayanga/Crowd-Attendance
     @SuppressLint("HardwareIds")
     public static String deviceHash(Context context) {
         String androidId = Settings.Secure.getString(context.getContentResolver(),

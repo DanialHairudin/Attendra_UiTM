@@ -21,7 +21,6 @@
     <string name="hint_email_student">e.g. 2025123456@student.uitm.edu.my</string>
     <string name="hint_email_staff">e.g. ahmad@uitm.edu.my</string>
     <string name="label_password">Password</string>
-    <string name="hint_password_login">Enter your password</string>
 
     <!-- Log in -->
     <string name="auth_login_eyebrow">Please log in to continue</string>
@@ -678,18 +677,24 @@
 
     <!-- Weekly sessions -->
     <string name="repeat_weekly">Repeat weekly</string>
-    <string name="repeat_week_count">Number of weeks</string>
     <string name="repeat_week1_date">Date of Week 1</string>
+    <string name="repeat_first_date">First class date (sets the day)</string>
+    <string name="repeat_semester">Semester: %1$s</string>
+    <string name="repeat_semester_not_set">Semester dates not set. Week 1 is the date above.</string>
+    <string name="repeat_passed_one">Week 1 has passed</string>
+    <string name="repeat_passed_many">Weeks 1-%1$d have passed</string>
+    <string name="repeat_break_row">%1$s - no class</string>
+    <string name="repeat_break_default">Mid-semester break</string>
+    <string name="repeat_no_weeks_left">No lecture weeks left in this semester.</string>
     <string name="repeat_week">Week %1$d</string>
     <string name="repeat_week_when">%1$s\n%2$s</string>
     <string name="repeat_week_changed">%1$s (changed)</string>
-    <string name="repeat_skip_hint">Untick a week with no class (mid-semester break, public holiday). Tap Edit to move one week.</string>
+    <string name="repeat_skip_hint">Untick a week with no class (e.g. a public holiday). Tap Edit to move one week.</string>
     <string name="repeat_too_few">Tick at least 1 week.</string>
     <string name="repeat_week_over">Week %1$d is already over. Untick it or edit it.</string>
     <string name="repeat_week_late">Week %1$d: the late time must be before it closes.</string>
     <string name="week_edit">Edit</string>
     <string name="week_edit_order">The closing time must be after the opening time.</string>
-    <string name="week_edit_past">Pick a time that has not started yet.</string>
     <string name="review_repeat">Repeats weekly</string>
     <plurals name="review_repeat_value">
         <item quantity="one">%1$d session will be created: Week %2$s</item>

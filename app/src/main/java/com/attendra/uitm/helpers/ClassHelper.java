@@ -5,6 +5,7 @@ import com.attendra.uitm.model.Club;
 import com.attendra.uitm.model.Course;
 import com.attendra.uitm.model.Group;
 import com.attendra.uitm.model.Programme;
+import com.attendra.uitm.model.Semester;
 import com.attendra.uitm.model.TeachingAssignment;
 import com.attendra.uitm.model.Venue;
 import com.google.firebase.database.DataSnapshot;
@@ -232,7 +233,8 @@ public final class ClassHelper {
     // ============================================================
 
     /**
-     * Courses, venues, clubs, programmes and groups from the seed data, read once and kept in memory.
+     * Courses, venues, clubs, programmes, groups and semesters from the seed data, read once and
+     * kept in memory.
      */
     public static final class SeedCache {
     
@@ -244,6 +246,8 @@ public final class ClassHelper {
         private static final Map<String, Club> CLUBS = new HashMap<>();
         private static final Map<String, Programme> PROGRAMMES = new HashMap<>();
         private static final List<Group> GROUPS = new ArrayList<>();
+        /** Semester code ("20264") → its calendar dates. */
+        private static final Map<String, Semester> SEMESTERS = new HashMap<>();
         private static boolean loaded;
     
         private SeedCache() {
@@ -355,15 +359,14 @@ public final class ClassHelper {
             });
         }
     
-        /** Loads the groups. This is the last step. */
+        /** Loads the groups, then the semesters. */
         private static void loadGroups(Callback<Void> callback) {
             new Seed().loadGroups(new Callback<List<Group>>() {
                 @Override
                 public void onSuccess(List<Group> groups) {
                     GROUPS.clear();
                     GROUPS.addAll(groups);
-                    loaded = true;
-                    callback.onSuccess(null);
+                    loadSemesters(callback);
                 }
     
                 @Override
@@ -373,6 +376,62 @@ public final class ClassHelper {
             });
         }
     
+        /**
+         * Loads the semester calendar (semesters/{code}). This is the last step. If it can't be read
+         * (e.g. the node or its rule is not published yet), the app still works: "Repeat weekly"
+         * then shows "Semester dates not set".
+         */
+        private static void loadSemesters(Callback<Void> callback) {
+            FirebaseHelper.Db.readOnce(FirebaseHelper.Db.root().child("semesters"), new Callback<DataSnapshot>() {
+                @Override
+                public void onSuccess(DataSnapshot snapshot) {
+                    SEMESTERS.clear();
+                    for (DataSnapshot child : snapshot.getChildren()) {
+                        // STEP 1: label, week1Monday and lectureWeeks
+                        Semester sem = child.getValue(Semester.class);
+                        if (sem == null) continue;
+                        sem.code = child.getKey();
+                        // STEP 2: breakWeeks one by one (Firebase gives a JSON array back as a list)
+                        for (DataSnapshot b : child.child("breakWeeks").getChildren()) {
+                            Semester.BreakWeek br = b.getValue(Semester.BreakWeek.class);
+                            if (br != null) {
+                                sem.breakWeeks.add(br);
+                            }
+                        }
+                        SEMESTERS.put(sem.code, sem);
+                    }
+                    loaded = true;
+                    callback.onSuccess(null);
+                }
+
+                @Override
+                public void onError(String message) {
+                    loaded = true; // No semester dates: the old week list is used
+                    callback.onSuccess(null);
+                }
+            });
+        }
+
+        /** One semester by its code ("20264"), or null if its dates are not set. */
+        @Nullable
+        public static Semester semester(@Nullable String code) {
+            if (code == null) return null;
+            Semester sem = SEMESTERS.get(code);
+            if (!DateHelper.RecurringWeeks.isUsable(sem)) return null;
+            return sem;
+        }
+
+        /** The semester whose dates contain this time (e.g. today), or null. */
+        @Nullable
+        public static Semester semesterOn(long time) {
+            for (Semester sem : SEMESTERS.values()) {
+                if (DateHelper.RecurringWeeks.contains(sem, time)) {
+                    return sem;
+                }
+            }
+            return null;
+        }
+
         /** One programme by its code, or null. */
         @Nullable
         public static Programme programme(@Nullable String code) {

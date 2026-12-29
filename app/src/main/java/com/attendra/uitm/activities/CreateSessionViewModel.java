@@ -11,6 +11,7 @@ import com.attendra.uitm.helpers.ClassHelper;
 import com.attendra.uitm.model.Building;
 import com.attendra.uitm.model.Course;
 import com.attendra.uitm.model.Registration;
+import com.attendra.uitm.model.Semester;
 import com.attendra.uitm.model.Session;
 import com.attendra.uitm.model.TeachingAssignment;
 import com.attendra.uitm.model.Venue;
@@ -36,10 +37,13 @@ public class CreateSessionViewModel extends ViewModel {
     public static final class Assignment {
         public final String courseId;
         public final String groupId;
+        /** The saved semester label, e.g. "September 2026 – February 2027" (may be null). */
+        public final String semester;
 
-        Assignment(String courseId, String groupId) {
+        Assignment(String courseId, String groupId, String semester) {
             this.courseId = courseId;
             this.groupId = groupId;
+            this.semester = semester;
         }
     }
 
@@ -87,10 +91,13 @@ public class CreateSessionViewModel extends ViewModel {
     public int lateMinutes = 15; // default: late 15 minutes after the start
     /** "Repeat weekly" on the Time step. */
     public boolean repeatWeekly;
-    /** How many weeks (1 to 20). Week 1 is the chosen date. */
-    public int weekCount = DateHelper.RecurringWeeks.DEFAULT_WEEKS;
-    /** One row per week: ticked or not, and its own date and time after [Edit]. */
+    /**
+     * One row per future week: ticked or not, and its own date and time after [Edit]. Break weeks
+     * are rows too (no number, never ticked).
+     */
     public List<DateHelper.RecurringWeeks.Week> weeks = new ArrayList<>();
+    /** For "Weeks 1-10 have passed": 10. 0 = none passed (or no semester dates). */
+    public int lastPassedWeek;
     /** Live eligible-student count from the Participants step, for the Review step. */
     public int eligibleCount;
 
@@ -141,7 +148,7 @@ public class CreateSessionViewModel extends ViewModel {
             public void onSuccess(DataSnapshot snapshot) {
                 // Only this semester's classes can have sessions.
                 for (TeachingAssignment a : ClassHelper.Teaching.current(ClassHelper.Teaching.parse(snapshot))) {
-                    assignments.add(new Assignment(a.courseId, a.groupId));
+                    assignments.add(new Assignment(a.courseId, a.groupId, a.semester));
                 }
                 loadClubs();
             }
@@ -337,9 +344,47 @@ public class CreateSessionViewModel extends ViewModel {
         return day + endMinute * 60_000L;
     }
 
-    /** Builds the week rows again from the Week 1 date, the times and the number of weeks. */
+    /**
+     * The UiTM semester of this session, or null if its dates are not set:
+     * a class, test or SULAM uses the semester of the chosen teaching class;
+     * a club session uses the semester whose dates contain today.
+     */
+    @Nullable
+    public Semester semester() {
+        // SECTION 1: club session (no class): the semester running today
+        if (isType(Session.TYPE_CLUB)) {
+            return ClassHelper.SeedCache.semesterOn(System.currentTimeMillis());
+        }
+        // SECTION 2: the semester saved on the chosen class (label → code, e.g. "20264")
+        for (Assignment a : assignments) {
+            if (a.courseId.equals(courseId) && groups.contains(a.groupId)) {
+                String code = DateHelper.SemesterUtil.codeOf(a.semester);
+                if (code == null) {
+                    // An old class without a semester counts as the current one
+                    code = DateHelper.SemesterUtil.codeOf(DateHelper.SemesterUtil.currentSemester());
+                }
+                return ClassHelper.SeedCache.semester(code);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Builds the week rows again. With semester dates: the UiTM weeks from the chosen day of the
+     * week and times, future weeks only. Without: Week 1 = the chosen date, 14 weeks.
+     */
     public void refreshWeeks() {
-        weeks = DateHelper.RecurringWeeks.build(startTime(), endTime(), weekCount, weeks);
+        Semester sem = semester();
+        if (sem != null) {
+            DateHelper.RecurringWeeks.SemesterWeeks list = DateHelper.RecurringWeeks.build(sem,
+                    startTime(), endTime(), System.currentTimeMillis(), weeks);
+            weeks = list.weeks;
+            lastPassedWeek = list.lastPassedWeek;
+        } else {
+            weeks = DateHelper.RecurringWeeks.build(startTime(), endTime(),
+                    DateHelper.RecurringWeeks.DEFAULT_WEEKS, weeks);
+            lastPassedWeek = 0;
+        }
     }
 
     /** The ticked weeks: one session each (call refreshWeeks() first after a change). */
@@ -391,6 +436,12 @@ public class CreateSessionViewModel extends ViewModel {
         s.end = endTime();
         s.lateAfter = lateAfterTime();
         s.status = Session.STATUS_OPEN;
+        // Weekly sessions: the semester code and its number of lecture weeks ("Week 12 of 14")
+        Semester sem = semester();
+        if (repeatWeekly && sem != null) {
+            s.semesterId = sem.code;
+            s.weekTotal = Math.min(sem.lectureWeeks, DateHelper.RecurringWeeks.MAX_WEEKS);
+        }
         return s;
     }
 }
